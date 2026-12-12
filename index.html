@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnTechnologyCo — Free Browser-Local Web Tools, Exam Simulators &amp; B2B Data APIs</title>
+  <meta name="description" content="100% browser-local interactive tools, certification exam simulators (AWS SAA-C03, SQL/SQLD, Excel/MOS), CAD DXF estimator, SMB business calculators, and 9 production Apify B2B data APIs." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "OnTechnologyCo Tools & APIs Hub",
+    "url": "https://ontechnologyco.github.io/",
+    "description": "100% browser-local interactive web tools, certification exam simulators, and B2B data APIs."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface2: #16213a;
+      --border: #243456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #6366f1;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 72px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.16));
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px 30px; margin-bottom: 22px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
+    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 15px; max-width: 780px; line-height: 1.55; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+    .stat { background: rgba(7,13,25,0.6); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
+    .stat-n { font-size: 22px; font-weight: 800; color: #fff; }
+    .stat-l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    input[type="search"] {
+      flex: 1; min-width: 220px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 11px; padding: 10px 14px; font-size: 13.5px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    button {
+      font-family: inherit; cursor: pointer; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 7px 14px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active { background: var(--accent); border-color: var(--accent); color: #082f49; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cat-tag { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+    .price-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .price-tag.api { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .card h2 { margin: 0 0 7px; font-size: 17px; line-height: 1.35; }
+    .card p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .card-foot { display: flex; gap: 8px; align-items: center; }
+    .launch-btn {
+      display: inline-block; text-decoration: none; font-size: 13px; font-weight: 700;
+      padding: 8px 14px; border-radius: 10px; background: var(--indigo); color: #fff;
+    }
+    .launch-btn:hover { background: #4f46e5; }
+    .repo-link { font-size: 12px; color: var(--muted); text-decoration: none; margin-left: auto; }
+    .repo-link:hover { color: #fff; }
+    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">OnTechnologyCo Ecosystem</span>
+        <span class="badge ok">100% Browser-Local Privacy · Zero Sign-Up</span>
+      </div>
+      <h1>Free Interactive Tools, Exam Simulators &amp; B2B APIs</h1>
+      <p class="sub">Every web tool below runs 100% locally in your browser with zero file uploads. Explore certification simulators, CAD cost estimators, SMB calculators, 9 production Apify B2B data APIs, and focus study audio.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-n" id="st-total">13</div><div class="stat-l">Live Products &amp; Channels</div></div>
+        <div class="stat"><div class="stat-n">11</div><div class="stat-l">Free Browser-Local Apps</div></div>
+        <div class="stat"><div class="stat-n">9</div><div class="stat-l">Live Paid Apify APIs</div></div>
+        <div class="stat"><div class="stat-n">0 B</div><div class="stat-l">User Data Uploaded</div></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="hub-search" type="search" placeholder="Search tools, exams, APIs (e.g. AWS, SQL, DXF, Excel, ATS, Cashflow, Lo-Fi)..." />
+    </div>
+    <div class="pills" id="hub-pills"></div>
+    <main class="grid" id="hub-grid"></main>
+
+    <footer>
+      <span>&copy; 2026 OnTechnologyCo · Built for privacy-first productivity and engineering workflows.</span>
+      <span>
+        <a href="https://www.ontechdev.com/" target="_blank" rel="noopener">Tech Insight Dev Blog</a> ·
+        <a href="https://github.com/OnTechnologyCo" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="sitemap.xml">Sitemap</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        title: 'AWS SAA-C03 Exam Simulator',
+        cat: 'Certification & Education',
+        badge: 'Free App · Pro $12',
+        desc: '30 official-domain scenario questions with 100-1000 scaled scoring, Timed & Study modes, and detailed architecture explanations.',
+        url: 'https://ontechnologyco.github.io/aws-saa-c03-exam-simulator/',
+        repo: 'https://github.com/OnTechnologyCo/aws-saa-c03-exam-simulator',
+        tags: 'aws cloud certification exam simulator anki'
+      },
+      {
+        title: 'SQL Interview & SQLD Simulator',
+        cat: 'Certification & Education',
+        badge: 'Free App · Pro $14',
+        desc: 'FAANG SQL & SQLD prep featuring Window Functions, Anti-Joins, NULL pitfalls, rapid-fire OX traps, and 15 copy-paste SQL patterns.',
+        url: 'https://ontechnologyco.github.io/sql-interview-sqld-simulator/',
+        repo: 'https://github.com/OnTechnologyCo/sql-interview-sqld-simulator',
+        tags: 'sql sqld data analyst interview database postgres'
+      },
+      {
+        title: 'Excel Function & MOS/Exam Simulator',
+        cat: 'Certification & Education',
+        badge: 'Free App · Pro $9',
+        desc: '25 formula-output exam questions, 25 rapid-fire OX certification traps, and 50 searchable Excel 365 functions & keyboard shortcuts.',
+        url: 'https://ontechnologyco.github.io/excel-function-exam-simulator/',
+        repo: 'https://github.com/OnTechnologyCo/excel-function-exam-simulator',
+        tags: 'excel mos certification ox quiz shortcuts'
+      },
+      {
+        title: 'IT & Business English Shadowing Trainer',
+        cat: 'Certification & Education',
+        badge: 'Free App · Pro $12',
+        desc: '60 real-world tech workplace expressions with native Web Speech US/UK audio, 3-second mouth-first shadowing timer, SRS tracking, and 10-Q quiz.',
+        url: 'https://ontechnologyco.github.io/it-business-english-shadowing-trainer/',
+        repo: 'https://github.com/OnTechnologyCo/it-business-english-shadowing-trainer',
+        tags: 'english shadowing speaking standup code review anki'
+      },
+      {
+        title: 'K-12 Math & English Worksheet Generator',
+        cat: 'Certification & Education',
+        badge: 'Free App · Pro $9',
+        desc: 'Instant printable A4 math (Grades 1-6) and elementary English vocabulary worksheets with auto-generated Answer Keys for parents and tutors.',
+        url: 'https://ontechnologyco.github.io/k12-math-english-worksheet-generator/',
+        repo: 'https://github.com/OnTechnologyCo/k12-math-english-worksheet-generator',
+        tags: 'k12 math english worksheet printable homeschool'
+      },
+      {
+        title: 'AI & Excel Office Automation Builder',
+        cat: 'Career & Business',
+        badge: 'Free App · Pro $15',
+        desc: 'Interactive Excel 365 & Google Sheets formula customizer across 5 departments, enterprise-safe AI prompt builder, and weekly hours-saved ROI calculator.',
+        url: 'https://ontechnologyco.github.io/ai-excel-office-automation-builder/',
+        repo: 'https://github.com/OnTechnologyCo/ai-excel-office-automation-builder',
+        tags: 'excel sheets ai prompt automation office roi'
+      },
+      {
+        title: 'ATS Resume Keyword Matcher',
+        cat: 'Career & Business',
+        badge: 'Free App · Pro $14',
+        desc: '100% browser-local 4-pillar ATS resume vs job description keyword matcher with missing hard-skill diagnostics and action-verb scoring.',
+        url: 'https://ontechnologyco.github.io/ats-resume-keyword-matcher/',
+        repo: 'https://github.com/OnTechnologyCo/ats-resume-keyword-matcher',
+        tags: 'resume ats job career interview hr'
+      },
+      {
+        title: 'Cafe & Restaurant Menu Cost Calculator',
+        cat: 'Career & Business',
+        badge: 'Free App · Pro $12',
+        desc: 'Recipe unit costing, food-cost %, delivery app commission margin simulator, and automatic REPRICE alerts for cafe and restaurant owners.',
+        url: 'https://ontechnologyco.github.io/cafe-restaurant-menu-cost-calculator/',
+        repo: 'https://github.com/OnTechnologyCo/cafe-restaurant-menu-cost-calculator',
+        tags: 'cafe restaurant menu food cost margin smb'
+      },
+      {
+        title: '12-Month SMB Cashflow & Runway Forecaster',
+        cat: 'Career & Business',
+        badge: 'Free App · Pro $19',
+        desc: 'Interactive 12-month cashflow, runway, break-even, and Worst/Base/Best stress-test simulator with SVG cash curve and CSV export.',
+        url: 'https://ontechnologyco.github.io/smb-cashflow-runway-forecaster/',
+        repo: 'https://github.com/OnTechnologyCo/smb-cashflow-runway-forecaster',
+        tags: 'cashflow runway finance smb agency startup csv'
+      },
+      {
+        title: 'NDA-Safe DXF Laser Cut Cost Estimator',
+        cat: 'Engineering & CAD',
+        badge: 'Free App + Paid API',
+        desc: 'Browser-local DXF parser computing cut length, pierce count, hole BOM, 2D canvas preview, and USD/KRW fabrication quotes with zero CAD upload.',
+        url: 'https://ontechnologyco.github.io/dxf-laser-cost-estimator/',
+        repo: 'https://github.com/OnTechnologyCo/dxf-laser-cost-estimator',
+        tags: 'cad dxf laser cnc bom manufacturing quote'
+      },
+      {
+        title: 'AI Market Intel & B2B Data APIs (9 Live Actors)',
+        cat: 'Paid B2B APIs',
+        badge: '9 Live Apify APIs',
+        isApi: true,
+        desc: 'Interactive cURL, Python, and Node.js playground for 9 production Pay-Per-Event Apify Actors covering DXF CAD, GitHub, ArXiv, SEC, and SaaS pricing.',
+        url: 'https://ontechnologyco.github.io/ai-market-intel-apis/',
+        repo: 'https://github.com/OnTechnologyCo/ai-market-intel-apis',
+        tags: 'apify api b2b data scraping market intel'
+      },
+      {
+        title: '28-Min Lo-Fi & Jazz Focus Study Album (Vol. 01)',
+        cat: 'Focus Audio',
+        badge: 'YouTube · BGM $9',
+        desc: 'Chaptered 10-track deep work, coding, reading, and night drive focus album on YouTube, with commercial royalty-free WAV/MP3 packs.',
+        url: 'https://youtu.be/cnlynrhqAcM',
+        repo: '',
+        tags: 'youtube lofi jazz music study focus coding bgm'
+      },
+      {
+        title: 'Tech Insight — Dev, AI & Infra Blog',
+        cat: 'Engineering & CAD',
+        badge: 'Live Tech Blog',
+        desc: 'In-depth tutorials and interactive engineering utilities covering Cron KST/UTC, Docker, GitHub Actions, LLM APIs, and CAD automation.',
+        url: 'https://www.ontechdev.com/',
+        repo: '',
+        tags: 'blog devops cron docker ai automation ontechdev'
+      }
+    ];
+
+    let activeCat = 'All';
+    let query = '';
+    const el = (id) => document.getElementById(id);
+
+    function renderPills() {
+      const cats = ['All'];
+      ITEMS.forEach((x) => { if (cats.indexOf(x.cat) === -1) cats.push(x.cat); });
+      const wrap = el('hub-pills');
+      wrap.innerHTML = '';
+      cats.forEach((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = c === activeCat ? 'active' : '';
+        const cnt = c === 'All' ? ITEMS.length : ITEMS.filter((x) => x.cat === c).length;
+        b.textContent = c + ' (' + cnt + ')';
+        b.onclick = () => { activeCat = c; render(); };
+        wrap.appendChild(b);
+      });
+    }
+
+    function render() {
+      renderPills();
+      const q = query.trim().toLowerCase();
+      const list = ITEMS.filter((x) => {
+        if (activeCat !== 'All' && x.cat !== activeCat) return false;
+        if (!q) return true;
+        return (
+          x.title.toLowerCase().indexOf(q) !== -1 ||
+          x.desc.toLowerCase().indexOf(q) !== -1 ||
+          x.tags.toLowerCase().indexOf(q) !== -1 ||
+          x.cat.toLowerCase().indexOf(q) !== -1
+        );
+      });
+      const grid = el('hub-grid');
+      grid.innerHTML = '';
+      list.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        const repoHtml = item.repo ? '<a class="repo-link" href="' + item.repo + '" target="_blank" rel="noopener">GitHub &rarr;</a>' : '';
+        card.innerHTML =
+          '<div>' +
+            '<div class="card-top"><span class="cat-tag"></span><span class="price-tag' + (item.isApi ? ' api' : '') + '"></span></div>' +
+            '<h2></h2>' +
+            '<p></p>' +
+          '</div>' +
+          '<div class="card-foot"><a class="launch-btn" target="_blank" rel="noopener">Launch Live &rarr;</a>' + repoHtml + '</div>';
+        card.querySelector('.cat-tag').textContent = item.cat;
+        card.querySelector('.price-tag').textContent = item.badge;
+        card.querySelector('h2').textContent = item.title;
+        card.querySelector('p').textContent = item.desc;
+        card.querySelector('.launch-btn').href = item.url;
+        grid.appendChild(card);
+      });
+      el('st-total').textContent = String(list.length);
+    }
+
+    el('hub-search').oninput = (e) => { query = e.target.value; render(); };
+    render();
+  </script>
+</body>
+</html>
