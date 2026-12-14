@@ -41,4 +41,5 @@
   <url><loc>https://ontechnologyco.github.io/keda-scaledobject-hpa-autoscaling-simulator/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/temporal-workflow-replay-history-simulator/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/istio-ambient-mesh-ztunnel-waypoint-simulator/</loc><priority>0.9</priority></url>
+  <url><loc>https://ontechnologyco.github.io/kyverno-cel-admission-policy-webhook-simulator/</loc><priority>0.9</priority></url>
 </urlset>
