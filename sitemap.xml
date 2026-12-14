@@ -49,4 +49,5 @@
   <url><loc>https://ontechnologyco.github.io/nats-jetstream-retention-quorum-simulator/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ontechnologyco.github.io/velero-k8s-backup-rpo-rto-simulator/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ontechnologyco.github.io/debezium-cdc-wal-lag-snapshot-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ontechnologyco.github.io/litellm-proxy-routing-fallback-budget-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
