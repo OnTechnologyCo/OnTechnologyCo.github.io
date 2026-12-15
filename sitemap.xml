@@ -57,4 +57,5 @@
   <url><loc>https://ontechnologyco.github.io/grafana-loki-ingestion-cardinality-compactor-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ontechnologyco.github.io/apache-flink-checkpoint-backpressure-rocksdb-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://ontechnologyco.github.io/trino-memory-pool-fte-spilling-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ontechnologyco.github.io/qdrant-hnsw-quantization-segment-memory-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
