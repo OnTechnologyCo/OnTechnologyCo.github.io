@@ -1,63 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ontechnologyco.github.io/</loc><priority>1.0</priority></url>
-  <url><loc>https://ontechnologyco.github.io/aws-saa-c03-exam-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/sql-interview-sqld-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/excel-function-exam-simulator/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/it-business-english-shadowing-trainer/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/k12-math-english-worksheet-generator/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/ai-excel-office-automation-builder/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/ats-resume-keyword-matcher/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/cafe-restaurant-menu-cost-calculator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/smb-cashflow-runway-forecaster/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/dxf-laser-cost-estimator/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/ai-market-intel-apis/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/system-design-capacity-simulator/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/llm-api-cost-finops-calculator/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/n8n-make-zapier-cost-calculator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/saas-mrr-ltv-cac-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/ecommerce-seller-margin-roas-calculator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/pmp-evm-agile-exam-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/comptia-security-plus-cvss-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/python-pandas-data-interview-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/terraform-associate-003-aws-iac-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/docker-k8s-cka-incident-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/linux-rhcsa-chmod-systemd-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/postgresql-explain-index-tuning-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/git-disaster-recovery-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/react19-typescript-zod-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/ccna-cidr-vlsm-subnet-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/owasp-jwt-csp-appsec-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/rag-vector-db-chunking-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/cloud-finops-ri-spot-egress-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/redis-kafka-distributed-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/github-actions-gh200-hardened-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/sre-slo-burn-rate-prometheus-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/vllm-gpu-vram-kvcache-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/snowflake-dbt-finops-incremental-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/cilium-ebpf-networkpolicy-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/argocd-gitops-syncwave-applicationset-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/karpenter-eks-nodepool-consolidation-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/keda-scaledobject-hpa-autoscaling-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/temporal-workflow-replay-history-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/istio-ambient-mesh-ztunnel-waypoint-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/kyverno-cel-admission-policy-webhook-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/crossplane-xrd-composition-reconcile-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/cnpg-postgres-quorum-failover-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/external-secrets-operator-sync-ratelimit-simulator/</loc><priority>0.9</priority></url>
-  <url><loc>https://ontechnologyco.github.io/cert-manager-acme-ratelimit-renewal-simulator/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/nats-jetstream-retention-quorum-simulator/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/velero-k8s-backup-rpo-rto-simulator/</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/debezium-cdc-wal-lag-snapshot-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/litellm-proxy-routing-fallback-budget-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/falco-modern-ebpf-syscall-drop-alert-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/envoy-gateway-backendtrafficpolicy-circuit-breaker-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/kueue-clusterqueue-cohort-preemption-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/etcd-raft-mvcc-compaction-quota-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/grafana-loki-ingestion-cardinality-compactor-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/apache-flink-checkpoint-backpressure-rocksdb-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/trino-memory-pool-fte-spilling-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/qdrant-hnsw-quantization-segment-memory-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/rook-ceph-osd-pg-recovery-backfill-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://ontechnologyco.github.io/scylladb-shard-compaction-tombstone-simulator/</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
