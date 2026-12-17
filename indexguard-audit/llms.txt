@@ -1,0 +1,24 @@
+# IndexGuard Audit
+
+> 100% browser-side, zero-retention Indexing, L1-L2 Bridge, Curation & Staking Solidity Static Security Scanner.
+
+## Live URL
+- Web App: https://ontechnologyco.github.io/indexguard-audit/
+- Source: https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/indexguard-audit
+- Hub: https://ontechnologyco.github.io/
+
+## Security Invariants (IDX-001 ~ IDX-008)
+- IDX-001 (CRITICAL): L1-L2 bridge finalizeInboundTransfer / cross-chain callback missing gateway or counterpart authentication
+- IDX-002 (CRITICAL): Unprotected or unallowlisted delegatecall execution
+- IDX-003 (CRITICAL): Unprotected upgradeTo, acceptUpgrade, initialize, or token rescue entrypoint
+- IDX-004 (HIGH): Reentrancy (CEI violation) in stake/delegation/curation withdrawal or reward claim without nonReentrant
+- IDX-005 (HIGH): Unbounded curation tax, slashing ratio, delegation fee, or thawing period setter
+- IDX-006 (HIGH): Dispute or slashing entrypoint without arbitrator/verifier role or signature verification
+- IDX-007 (MEDIUM): Unchecked narrowing downcast (uint32/64/96/128) in staking, epoch, or curation accounting
+- IDX-008 (MEDIUM): Precision loss via division before multiplication in curation bonding-curve or reward math
+
+## Features
+- Local `.sol` file upload and instant client-side parsing (zero server transmission)
+- 3 generic synthetic test presets (vulnerable indexing/bridge protocol, delegation slasher, hardened protocol)
+- Severity filter (ALL / CRITICAL / HIGH / MEDIUM)
+- JSON and SARIF 2.1.0 report export for GitHub Code Scanning / CI pipelines
