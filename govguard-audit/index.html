@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GovGuard Audit — DAO Governance, Proxy Registry &amp; NFT Voting Static Auditor</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for DAO governance pools, proxy registries, snapshot voting, and NFT voting-power contracts with 8 invariant rules (GOV-001~GOV-008) and SARIF 2.1.0 export." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/govguard-audit/" />
+  <style>
+    :root {
+      --bg: #070d19; --surface: #0f172a; --surface2: #162136; --border: #24324d;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --indigo: #6366f1;
+      --crit: #ef4444; --high: #f97316; --med: #eab308; --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); border: 1px solid var(--border); border-radius: 18px; padding: 24px 26px; margin-bottom: 20px; }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+    .badge.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+    button { font-family: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); padding: 8px 14px; font-size: 13px; font-weight: 600; transition: all 0.15s; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    button.primary:hover { background: #4f46e5; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .panel h2 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    textarea { width: 100%; min-height: 430px; background: #050a14; color: #dbeafe; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; resize: vertical; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi { background: #070d19; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .kpi-n { font-size: 22px; font-weight: 800; }
+    .kpi-l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .crit { color: var(--crit); } .high { color: var(--high); } .med { color: var(--med); } .ok { color: var(--ok); }
+    .finding { background: #070d19; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 11px 13px; margin-bottom: 10px; }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; font-weight: 700; }
+    .sev { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+    .f-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 5px; font-family: ui-monospace, monospace; }
+    .f-fix { font-size: 12px; color: #cbd5e1; }
+    .empty { padding: 24px; text-align: center; color: var(--ok); font-weight: 700; border: 1px dashed rgba(16,185,129,0.4); border-radius: 10px; }
+    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="top-nav">
+        <a class="back-link" href="https://ontechnologyco.github.io/">&larr; OnTechnologyCo Hub</a>
+        <div class="badges">
+          <span class="badge">8 Invariant Rules · GOV-001 ~ GOV-008</span>
+          <span class="badge ok">100% Client-Side · Zero Retention</span>
+          <span class="badge">SARIF 2.1.0 Export</span>
+        </div>
+      </div>
+      <h1>GovGuard Audit</h1>
+      <p class="sub">Client-side Solidity static security scanner for DAO governance pools, proxy registries, snapshot voting, delegation accounting, and NFT voting-power contracts.</p>
+    </header>
+
+    <div class="toolbar">
+      <button id="btn-vuln" type="button">Load Vulnerable Preset</button>
+      <button id="btn-part" type="button">Load Partial Preset</button>
+      <button id="btn-safe" type="button">Load Hardened Preset</button>
+      <button id="btn-scan" class="primary" type="button">Run Static Audit</button>
+      <button id="btn-sarif" type="button">Download SARIF 2.1.0</button>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2><span>Solidity Source Input</span><span id="line-count" style="font-size:12px;color:var(--muted);">0 lines</span></h2>
+        <textarea id="src" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="panel">
+        <h2><span>Audit Findings</span><span id="scan-status" style="font-size:12px;color:var(--muted);">Ready</span></h2>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-n" id="k-total">0</div><div class="kpi-l">Total</div></div>
+          <div class="kpi"><div class="kpi-n crit" id="k-crit">0</div><div class="kpi-l">Critical</div></div>
+          <div class="kpi"><div class="kpi-n high" id="k-high">0</div><div class="kpi-l">High</div></div>
+          <div class="kpi"><div class="kpi-n med" id="k-med">0</div><div class="kpi-l">Medium</div></div>
+        </div>
+        <div id="findings"></div>
+      </section>
+    </div>
+
+    <footer>
+      <span>GovGuard Audit · Pure static analysis in your browser (no code ever leaves your device).</span>
+      <span><a href="llms.txt">llms.txt</a> · <a href="https://ontechnologyco.github.io/">Hub</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      vulnerable: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract VulnerableDaoGovernance {
+    address public registry;
+    address public votingToken;
+    mapping(address => uint256) public balances;
+    mapping(address => uint256) public rewards;
+
+    function initialize(address _registry, address _token) external {
+        registry = _registry;
+        votingToken = _token;
+    }
+
+    function setDependencies(address newRegistry) public {
+        registry = newRegistry;
+    }
+
+    function executeProposal(address target, bytes calldata data) external payable {
+        (bool ok, ) = target.call{value: msg.value}(data);
+        require(ok, "call failed");
+    }
+
+    function vote(uint256 proposalId, uint256 amount) external {
+        balances[msg.sender] += amount;
+    }
+
+    function mint(address to, uint256 amount) external {
+        balances[to] += amount;
+    }
+
+    function claimRewards(address token, uint256 amount) external {
+        uint256 owed = rewards[msg.sender];
+        require(owed >= amount, "low");
+        IERC20(token).transfer(msg.sender, amount);
+        rewards[msg.sender] = owed - amount;
+    }
+
+    function voteBySig(bytes32 digest, uint8 v, bytes32 r, bytes32 s) external returns (address) {
+        address signer = ecrecover(digest, v, r, s);
+        require(signer != address(0), "bad sig");
+        return signer;
+    }
+}`,
+      partial: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract PartialDaoGovernance {
+    address public owner;
+    address public registry;
+    mapping(address => uint256) public rewards;
+    mapping(address => uint256) public nonces;
+
+    modifier onlyOwner() { require(msg.sender == owner, "owner"); _; }
+    modifier initializer() { _; }
+    modifier dependant() { _; }
+
+    function initialize(address _owner) external initializer {
+        owner = _owner;
+    }
+
+    function setDependencies(address newRegistry) public dependant {
+        registry = newRegistry;
+    }
+
+    function executeProposal(address target, bytes calldata data) external onlyOwner {
+        (bool ok, ) = target.call(data);
+        require(ok, "call failed");
+    }
+
+    function delegateTokens(address delegatee, uint256 amount) external {
+        require(delegatee != address(0) && amount > 0, "bad");
+    }
+
+    function mint(address to, uint256 amount) external onlyOwner {
+        rewards[to] += amount;
+    }
+
+    function claimRewards(address token, uint256 amount) external {
+        uint256 owed = rewards[msg.sender];
+        require(owed >= amount, "low");
+        IERC20(token).transfer(msg.sender, amount);
+        rewards[msg.sender] = owed - amount;
+    }
+
+    function voteBySig(bytes32 digest, uint8 v, bytes32 r, bytes32 s) external returns (address) {
+        uint256 n = nonces[msg.sender]++;
+        bytes32 h = keccak256(abi.encode(block.chainid, n, digest));
+        return ecrecover(h, v, r, s);
+    }
+}`,
+      hardened: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+
+contract HardenedDaoGovernance {
+    using SafeERC20 for IERC20;
+
+    address public owner;
+    address public registry;
+    mapping(address => uint256) public rewards;
+    mapping(address => uint256) public nonces;
+
+    modifier onlyOwner() { require(msg.sender == owner, "owner"); _; }
+    modifier onlyGov() { require(msg.sender == owner, "gov"); _; }
+    modifier initializer() { _; }
+    modifier dependant() { _; }
+    modifier nonReentrant() { _; }
+
+    function initialize(address _owner) external initializer {
+        owner = _owner;
+    }
+
+    function setDependencies(address newRegistry) public dependant {
+        registry = newRegistry;
+    }
+
+    function executeProposal(address target, bytes calldata data) external onlyGov nonReentrant {
+        (bool ok, ) = target.call(data);
+        require(ok, "call failed");
+    }
+
+    function vote(uint256 proposalId, uint256 amount) external {
+        uint256 snap = balanceOfAt(msg.sender, proposalId);
+        require(amount <= snap, "exceeds snapshot");
+    }
+
+    function mint(address to, uint256 amount) external onlyGov {
+        rewards[to] += amount;
+    }
+
+    function claimRewards(address token, uint256 amount) external nonReentrant {
+        uint256 owed = rewards[msg.sender];
+        require(owed >= amount, "low");
+        rewards[msg.sender] = owed - amount;
+        IERC20(token).safeTransfer(msg.sender, amount);
+    }
+
+    function voteBySig(bytes32 digest, uint8 v, bytes32 r, bytes32 s) external returns (address) {
+        uint256 n = nonces[msg.sender]++;
+        bytes32 h = keccak256(abi.encode(block.chainid, DOMAIN_SEPARATOR, n, digest));
+        return ecrecover(h, v, r, s);
+    }
+}`
+    };
+
+    function extractFunctions(source) {
+      const fns = [];
+      const re = /function\s+([A-Za-z0-9_]+)\s*\([^)]*\)[^{;]*\{/g;
+      let m;
+      while ((m = re.exec(source)) !== null) {
+        const startIdx = m.index;
+        const line = source.slice(0, startIdx).split('\n').length;
+        let depth = 0;
+        let i = source.indexOf('{', startIdx);
+        for (; i < source.length; i++) {
+          if (source[i] === '{') depth++;
+          else if (source[i] === '}') {
+            depth--;
+            if (depth === 0) { i++; break; }
+          }
+        }
+        const block = source.slice(startIdx, i);
+        const header = block.slice(0, block.indexOf('{'));
+        fns.push({ name: m[1], line, header, body: block });
+      }
+      return fns;
+    }
+
+    function scanSource(source) {
+      const findings = [];
+      const fns = extractFunctions(source);
+      const hasSafeERC20 = /using\s+SafeERC20\b/.test(source);
+      const accessRe = /\b(onlyOwner|onlyGov|onlyThis|onlyInjector|onlyAdmin|onlyRole|onlyMinter|onlyValidatorsContract|onlyTimelock|dependant)\b/;
+
+      for (const fn of fns) {
+        const isPublicExt = /\b(public|external)\b/.test(fn.header);
+        if (!isPublicExt) continue;
+
+        if (/(execute|exec|call)/i.test(fn.name) && /\.(call|delegatecall)\s*(\{|\()/.test(fn.body)) {
+          if (!accessRe.test(fn.header) && !/quorum|timelock|proposalState/i.test(fn.body)) {
+            findings.push({
+              ruleId: 'GOV-001', severity: 'CRITICAL', line: fn.line, fn: fn.name,
+              title: 'Unrestricted Proposal / Arbitrary External Call',
+              fix: 'Gate proposal execution with onlyGov/onlyTimelock and verify quorum/state before low-level .call or .delegatecall.'
+            });
+          }
+        }
+
+        if (/^(setDependencies|upgradeTo|upgradeToAndCall|setImplementation|addProxyPool)$/i.test(fn.name)) {
+          if (!accessRe.test(fn.header) && !/super\.setDependencies\s*\(/.test(fn.body)) {
+            findings.push({
+              ruleId: 'GOV-002', severity: 'CRITICAL', line: fn.line, fn: fn.name,
+              title: 'Unprotected Proxy Upgrade / Dependency Registry Mutation',
+              fix: 'Restrict upgrade and dependency setters with dependant, onlyOwner, onlyGov, or super.setDependencies.'
+            });
+          }
+        }
+
+        if (/^(vote|castVote|voteInternalProposal|voteExternalProposal|delegateTokens|undelegateTokens|delegateNfts|undelegateNfts)$/i.test(fn.name)) {
+          if (!accessRe.test(fn.header) && !/(balanceOfAt|snapshot|maxTokensLocked|hasVoted|locked|votedInProposal)/i.test(fn.body)) {
+            findings.push({
+              ruleId: 'GOV-003', severity: 'CRITICAL', line: fn.line, fn: fn.name,
+              title: 'Voting or Delegation Without Snapshot / Lock Guard',
+              fix: 'Enforce historical snapshot balance (balanceOfAt), lock accounting, or caller authorization before updating vote/delegation state.'
+            });
+          }
+        }
+
+        if (/^(mint|burn|setNftPower|setBaseURI)$/i.test(fn.name)) {
+          if (!accessRe.test(fn.header)) {
+            findings.push({
+              ruleId: 'GOV-004', severity: 'CRITICAL', line: fn.line, fn: fn.name,
+              title: 'Unauthorized Governance Token or Voting-NFT Mint/Burn',
+              fix: 'Restrict mint/burn/power mutators with onlyOwner, onlyGov, onlyMinter, or onlyValidatorsContract.'
+            });
+          }
+        }
+
+        if (/^(initialize|__[A-Za-z0-9_]+_init)$/i.test(fn.name)) {
+          if (!/\b(initializer|reinitializer|onlyInitializing)\b/.test(fn.header) && !accessRe.test(fn.header)) {
+            findings.push({
+              ruleId: 'GOV-005', severity: 'HIGH', line: fn.line, fn: fn.name,
+              title: 'Unprotected Upgradeable Initializer',
+              fix: 'Add OpenZeppelin initializer or reinitializer(n) modifier to prevent takeover after deployment.'
+            });
+          }
+        }
+
+        if (/^(claim|claimRewards|withdrawTreasury|distribute)$/i.test(fn.name)) {
+          if (/\.(transfer|safeTransfer|call)\s*(\(|\{)/.test(fn.body) && !/\bnonReentrant\b/.test(fn.header)) {
+            findings.push({
+              ruleId: 'GOV-006', severity: 'HIGH', line: fn.line, fn: fn.name,
+              title: 'Missing Reentrancy Guard on Treasury / Reward Claim',
+              fix: 'Add nonReentrant modifier and follow Checks-Effects-Interactions before external token/ETH transfers.'
+            });
+          }
+        }
+
+        if (/\b(ecrecover|ECDSA\.recover)\s*\(/.test(fn.body)) {
+          if (!/(nonce|nonces|usedSignatures|usedHashes)/i.test(fn.body) || !/(chainid|DOMAIN_SEPARATOR)/i.test(fn.body)) {
+            findings.push({
+              ruleId: 'GOV-007', severity: 'HIGH', line: fn.line, fn: fn.name,
+              title: 'Weak Off-Chain Vote Signature Replay Protection',
+              fix: 'Bind off-chain signatures to per-signer nonces, block.chainid, and EIP-712 DOMAIN_SEPARATOR.'
+            });
+          }
+        }
+
+        if (/\.(transfer|transferFrom)\s*\(/.test(fn.body) && !/\.safeTransfer(From)?\s*\(/.test(fn.body)) {
+          if (!hasSafeERC20 && !/require\s*\([^;]*\.(transfer|transferFrom)\s*\(/.test(fn.body)) {
+            findings.push({
+              ruleId: 'GOV-008', severity: 'MEDIUM', line: fn.line, fn: fn.name,
+              title: 'Unchecked Raw ERC-20 Transfer in Treasury',
+              fix: 'Use OpenZeppelin SafeERC20 (safeTransfer / safeTransferFrom) to handle non-standard ERC-20 return values.'
+            });
+          }
+        }
+      }
+      return findings;
+    }
+
+    let lastFindings = [];
+
+    function render(findings) {
+      lastFindings = findings;
+      const crit = findings.filter(f => f.severity === 'CRITICAL').length;
+      const high = findings.filter(f => f.severity === 'HIGH').length;
+      const med = findings.filter(f => f.severity === 'MEDIUM').length;
+      document.getElementById('k-total').textContent = String(findings.length);
+      document.getElementById('k-crit').textContent = String(crit);
+      document.getElementById('k-high').textContent = String(high);
+      document.getElementById('k-med').textContent = String(med);
+      document.getElementById('scan-status').textContent = findings.length === 0 ? 'Clean (0 findings)' : `${findings.length} finding(s)`;
+      const box = document.getElementById('findings');
+      if (!findings.length) {
+        box.innerHTML = '<div class="empty">No invariant violations detected (0/8 rules triggered).</div>';
+        return;
+      }
+      box.innerHTML = findings.map(f => `
+        <div class="finding ${f.severity}">
+          <div class="f-head"><span>${f.ruleId}: ${f.title}</span><span class="sev">${f.severity}</span></div>
+          <div class="f-meta">Line ${f.line} · function ${f.fn}()</div>
+          <div class="f-fix">${f.fix}</div>
+        </div>
+      `).join('');
+    }
+
+    function runAudit() {
+      const src = document.getElementById('src').value;
+      document.getElementById('line-count').textContent = `${src.split('\n').length} lines`;
+      render(scanSource(src));
+    }
+
+    function buildSarif() {
+      return {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [{
+          tool: {
+            driver: {
+              name: 'GovGuard Audit',
+              version: '1.0.0',
+              informationUri: 'https://ontechnologyco.github.io/govguard-audit/'
+            }
+          },
+          results: lastFindings.map(f => ({
+            ruleId: f.ruleId,
+            level: f.severity === 'CRITICAL' || f.severity === 'HIGH' ? 'error' : 'warning',
+            message: { text: `${f.title} in ${f.fn}(): ${f.fix}` },
+            locations: [{
+              physicalLocation: {
+                artifactLocation: { uri: 'contract.sol' },
+                region: { startLine: f.line }
+              }
+            }]
+          }))
+        }]
+      };
+    }
+
+    window.__govguardSarif = buildSarif;
+
+    document.getElementById('btn-vuln').addEventListener('click', () => { document.getElementById('src').value = PRESETS.vulnerable; runAudit(); });
+    document.getElementById('btn-part').addEventListener('click', () => { document.getElementById('src').value = PRESETS.partial; runAudit(); });
+    document.getElementById('btn-safe').addEventListener('click', () => { document.getElementById('src').value = PRESETS.hardened; runAudit(); });
+    document.getElementById('btn-scan').addEventListener('click', runAudit);
+    document.getElementById('btn-sarif').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(buildSarif(), null, 2)], { type: 'application/sarif+json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'govguard-audit.sarif';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById('src').value = PRESETS.vulnerable;
+    runAudit();
+  </script>
+</body>
+</html>
