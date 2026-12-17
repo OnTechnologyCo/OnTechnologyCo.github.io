@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBCGuard Audit — IBC v2 Cross-Chain Solidity Static Security Scanner</title>
+  <meta name="description" content="100% browser-side, zero-retention static security scanner for IBC v2 cross-chain Solidity bridges, packet routers, light clients, and ICS-20/ICS-27 handlers with SARIF 2.1.0 export." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/ibcguard-audit/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "IBCGuard Audit",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser",
+    "url": "https://ontechnologyco.github.io/ibcguard-audit/",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Zero-retention, 100% client-side static security scanner for IBC v2 cross-chain Solidity contracts with 8 bridge & packet invariant rules (IBC-001 through IBC-008) and SARIF 2.1.0 export."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface2: #16213a;
+      --border: #243456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #6366f1;
+      --crit: #f43f5e;
+      --high: #f97316;
+      --med: #eab308;
+      --low: #38bdf8;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .back-link:hover { text-decoration: underline; }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.16));
+      border: 1px solid var(--border); border-radius: 18px; padding: 24px 26px; margin-bottom: 18px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
+    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 31px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14.5px; line-height: 1.55; max-width: 860px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 12px; }
+    button, .file-label {
+      font-family: inherit; cursor: pointer; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 8px 13px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover, .file-label:hover { border-color: var(--accent); }
+    button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    button.primary:hover { background: #4f46e5; }
+    button.active { background: var(--accent); border-color: var(--accent); color: #082f49; }
+    input[type="file"] { display: none; }
+    .main-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .panel-title { font-size: 14px; font-weight: 700; color: #e2e8f0; }
+    .meta-hint { font-size: 12px; color: var(--muted); }
+    textarea {
+      width: 100%; min-height: 460px; resize: vertical;
+      background: #060b16; color: #e2e8f0; border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; tab-size: 4;
+    }
+    .score-card {
+      display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center;
+      background: rgba(7,13,25,0.65); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .score-ring {
+      width: 72px; height: 72px; border-radius: 50%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; border: 3px solid var(--ok);
+      font-weight: 800; font-size: 21px; line-height: 1;
+    }
+    .score-ring span { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .kpi-n { font-size: 18px; font-weight: 800; }
+    .kpi-l { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-low { color: var(--low); }
+    .c-ok { color: var(--ok); }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .filters button { padding: 5px 11px; font-size: 12px; border-radius: 999px; }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; padding-right: 2px; }
+    .finding {
+      background: rgba(7,13,25,0.65); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 12px; padding: 12px 13px;
+    }
+    .finding.Critical { border-left-color: var(--crit); }
+    .finding.High { border-left-color: var(--high); }
+    .finding.Medium { border-left-color: var(--med); }
+    .finding.Low { border-left-color: var(--low); }
+    .f-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+    .sev-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+    .sev-pill.Critical { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .sev-pill.High { background: rgba(249,115,22,0.18); color: #fdba74; }
+    .sev-pill.Medium { background: rgba(234,179,8,0.18); color: #fde047; }
+    .sev-pill.Low { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .f-title { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; }
+    .f-desc { font-size: 12.5px; color: #cbd5e1; margin: 0 0 7px; line-height: 1.45; }
+    .f-code {
+      background: #050912; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
+      color: #93c5fd; overflow-x: auto; white-space: pre;
+    }
+    .f-fix { font-size: 12px; color: #6ee7b7; margin-top: 7px; }
+    .empty-ok {
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 12px; padding: 18px; text-align: center; color: #6ee7b7; font-size: 13.5px; font-weight: 600;
+    }
+    .rules-box { margin-top: 18px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; margin-top: 10px; }
+    .rule-card { background: rgba(7,13,25,0.6); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+    .rule-card strong { font-size: 12.5px; color: #fff; }
+    .rule-card p { margin: 5px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="https://ontechnologyco.github.io/">&larr; OnTechnologyCo Hub</a>
+      <span class="meta-hint">100% Client-Side · Zero Telemetry · <a class="back-link" href="llms.txt">llms.txt</a></span>
+    </div>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">IBC v2 · Solidity Static Security</span>
+        <span class="badge ok">Zero-Retention · Browser-Only · SARIF 2.1.0</span>
+      </div>
+      <h1>IBCGuard Audit — IBC v2 Cross-Chain Solidity Security Scanner</h1>
+      <p class="sub">Instant, privacy-first static security analyzer for IBC v2 bridges, ICS-20/ICS-27 packet callbacks, light-client verifiers, and cross-chain escrow contracts. Audits 8 cross-chain invariants (<code>IBC-001</code>&ndash;<code>IBC-008</code>) locally in your browser with JSON &amp; GitHub Code Scanning SARIF 2.1.0 export.</p>
+    </header>
+
+    <div class="toolbar">
+      <button id="btn-preset-vuln" class="active" type="button">Preset 1: Vulnerable IBC Bridge</button>
+      <button id="btn-preset-relay" type="button">Preset 2: Unsafe Light Client &amp; Relay</button>
+      <button id="btn-preset-safe" type="button">Preset 3: Hardened IBC v2 Receiver (100/100)</button>
+      <label class="file-label" for="sol-upload">Upload .sol File</label>
+      <input id="sol-upload" type="file" accept=".sol,.txt" />
+      <button id="btn-scan" class="primary" type="button">Run Audit</button>
+      <button id="btn-json" type="button">Export JSON</button>
+      <button id="btn-sarif" type="button">Export SARIF 2.1.0</button>
+    </div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Solidity Source Input (<span id="file-name">SyntheticIBCBridge.sol</span>)</span>
+          <span class="meta-hint" id="loc-info">0 lines</span>
+        </div>
+        <textarea id="code-input" spellcheck="false" aria-label="Solidity contract source code"></textarea>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Audit Results</span>
+          <span class="meta-hint" id="scan-timing">Ready</span>
+        </div>
+
+        <div class="score-card">
+          <div class="score-ring" id="score-ring"><div id="score-val">100</div><span id="score-grade">GRADE A</span></div>
+          <div class="kpis">
+            <div class="kpi"><div class="kpi-n c-crit" id="cnt-crit">0</div><div class="kpi-l">Critical</div></div>
+            <div class="kpi"><div class="kpi-n c-high" id="cnt-high">0</div><div class="kpi-l">High</div></div>
+            <div class="kpi"><div class="kpi-n c-med" id="cnt-med">0</div><div class="kpi-l">Medium</div></div>
+            <div class="kpi"><div class="kpi-n c-low" id="cnt-low">0</div><div class="kpi-l">Low</div></div>
+          </div>
+        </div>
+
+        <div class="filters" id="sev-filters">
+          <button type="button" class="active" data-sev="All">All</button>
+          <button type="button" data-sev="Critical">Critical</button>
+          <button type="button" data-sev="High">High</button>
+          <button type="button" data-sev="Medium">Medium</button>
+          <button type="button" data-sev="Low">Low</button>
+        </div>
+
+        <div class="findings" id="findings-list"></div>
+      </section>
+    </div>
+
+    <section class="panel rules-box">
+      <div class="panel-head">
+        <span class="panel-title">IBC v2 Security Rule Catalog (IBC-001 &ndash; IBC-008)</span>
+        <span class="meta-hint">Heuristic pre-audit checks &mdash; always complement with Foundry invariant &amp; fuzz tests</span>
+      </div>
+      <div class="rules-grid" id="rules-grid"></div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 OnTechnologyCo · IBCGuard Audit runs 100% locally in your browser. No source code ever leaves your device.</span>
+      <span><a href="https://ontechnologyco.github.io/">All Tools</a> · <a href="llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const RULES = [
+      {
+        id: 'IBC-001',
+        severity: 'Critical',
+        title: 'Packet receive/ack/timeout missing commitment replay guard',
+        desc: 'Packet lifecycle handlers must record or delete a packet commitment / receipt hash to prevent cross-chain packet replay or double-minting.',
+        fix: 'Track packet receipts or delete pending packet commitments before minting or releasing escrowed assets.'
+      },
+      {
+        id: 'IBC-002',
+        severity: 'Critical',
+        title: 'IBC app callback missing router/GMP caller authentication',
+        desc: 'External callbacks (onRecvPacket, onAcknowledgementPacket, onTimeoutPacket, onAckPacket) without router or ICS-27 caller checks allow spoofed packet execution.',
+        fix: 'Restrict callbacks with `onlyIBC`, `onlyRouter`, `_onlyICS27GMP()`, or `require(msg.sender == ibcRouter)`.'
+      },
+      {
+        id: 'IBC-003',
+        severity: 'Critical',
+        title: 'Unauthenticated client update or upgrade entrypoint',
+        desc: 'Light-client state mutation functions (`updateClient`, `upgradeClient`, `misbehaviour`, `migrateClient`) without proof verification or authority checks allow state spoofing.',
+        fix: 'Verify consensus proofs via SP1/Merkle verifier or enforce `onlyOwner` / `restricted` / `onlyIBC` governance checks.'
+      },
+      {
+        id: 'IBC-004',
+        severity: 'High',
+        title: 'Unchecked uint64 downcast on user-supplied IBC timing/sequence',
+        desc: 'Narrowing `uint64(x)` cast on user/packet parameters without `SafeCast.toUint64` can silently wrap timeout timestamps or sequence numbers.',
+        fix: 'Use OpenZeppelin `SafeCast.toUint64(...)` when downcasting external `uint256` values to `uint64`.'
+      },
+      {
+        id: 'IBC-005',
+        severity: 'High',
+        title: 'Timeout comparison allows equality or missing block.timestamp check',
+        desc: 'Off-by-one timeout boundary (`<=` vs `<`) or missing timestamp validation can cause premature packet expiry or stuck escrows.',
+        fix: 'Enforce strict `timeoutTimestamp > block.timestamp` on send and `block.timestamp >= timeoutTimestamp` on timeout.'
+      },
+      {
+        id: 'IBC-006',
+        severity: 'High',
+        title: 'External call or token transfer before state commitment update (CEI)',
+        desc: 'Performing `.call`, `safeTransfer`, or `_mint` before updating/deleting packet receipts enables cross-chain callback reentrancy.',
+        fix: 'Apply Checks-Effects-Interactions (delete/mark commitment first) and add `nonReentrant`.'
+      },
+      {
+        id: 'IBC-007',
+        severity: 'Medium',
+        title: 'Raw ERC20 transfer/transferFrom without SafeERC20 or return check',
+        desc: 'Non-standard ERC20 tokens (e.g. USDT) do not return a boolean or silently return false on failed transfers.',
+        fix: 'Use OpenZeppelin `SafeERC20.safeTransfer` / `safeTransferFrom` for all cross-chain escrow movements.'
+      },
+      {
+        id: 'IBC-008',
+        severity: 'Medium',
+        title: 'Dynamic multi-arg abi.encodePacked inside keccak256',
+        desc: 'Concatenating dynamic types (`string`, `bytes`) with `abi.encodePacked` inside `keccak256` can cause hash collisions across channel/port/denom boundaries.',
+        fix: 'Use `abi.encode(...)` instead of `abi.encodePacked(...)` when hashing variable-length IBC identifiers.'
+      }
+    ];
+
+    const PRESETS = {
+      vuln: {
+        name: 'SyntheticIBCBridge.sol',
+        code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+contract SyntheticIBCBridge {
+    mapping(bytes32 => bool) public receipts;
+    IERC20 public token;
+
+    // IBC-002 (Critical): Missing router caller check
+    // IBC-006 (High): External transfer before state update
+    // IBC-007 (Medium): Raw ERC20 transfer without SafeERC20
+    function onRecvPacket(
+        string calldata sourceClient,
+        string calldata denom,
+        address recipient,
+        uint256 amount
+    ) external returns (bytes memory) {
+        token.transfer(recipient, amount);
+        bytes32 key = keccak256(abi.encodePacked(sourceClient, denom));
+        receipts[key] = true;
+        return abi.encodePacked(uint8(1));
+    }
+
+    // IBC-001 (Critical): Timeout refund without clearing pending commitment
+    // IBC-002 (Critical): Missing router caller check
+    function onTimeoutPacket(address sender, uint256 amount) external {
+        (bool ok, ) = sender.call{value: amount}("");
+        require(ok, "refund failed");
+    }
+
+    // IBC-004 (High): Unchecked uint64 downcast on user input
+    function sendBridgePacket(uint256 rawTimeout, string calldata port, string calldata channel) external pure returns (bytes32, uint64) {
+        uint64 timeoutTs = uint64(rawTimeout);
+        bytes32 routeHash = keccak256(abi.encodePacked(port, channel));
+        return (routeHash, timeoutTs);
+    }
+}`
+      },
+      relay: {
+        name: 'SyntheticLightClientRelay.sol',
+        code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+contract SyntheticLightClientRelay {
+    mapping(uint64 => bytes32) public consensusRoots;
+    uint64 public latestHeight;
+
+    // IBC-003 (Critical): Unauthenticated client state update
+    function updateClient(uint64 height, bytes32 newRoot) external {
+        consensusRoots[height] = newRoot;
+        latestHeight = height;
+    }
+
+    // IBC-005 (High): Off-by-one timeout boundary
+    function canTimeout(uint64 timeoutTimestamp) external view returns (bool) {
+        return timeoutTimestamp <= block.timestamp;
+    }
+
+    // IBC-008 (Medium): Dynamic string packing collision risk
+    function packetKey(string calldata portId, string calldata channelId, string calldata memo) external pure returns (bytes32) {
+        return keccak256(abi.encodePacked(portId, channelId, memo));
+    }
+}`
+      },
+      safe: {
+        name: 'HardenedIBCReceiver.sol',
+        code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+
+import { SafeERC20, IERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import { SafeCast } from "@openzeppelin/contracts/utils/math/SafeCast.sol";
+import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+
+contract HardenedIBCReceiver is ReentrancyGuard {
+    using SafeERC20 for IERC20;
+
+    address public immutable ibcRouter;
+    IERC20 public immutable token;
+    mapping(bytes32 => bool) public packetReceipts;
+    mapping(bytes32 => uint256) public pendingEscrow;
+
+    modifier onlyIBC() {
+        require(msg.sender == ibcRouter, "unauthorized router");
+        _;
+    }
+
+    constructor(address _router, IERC20 _token) {
+        ibcRouter = _router;
+        token = _token;
+    }
+
+    function onRecvPacket(
+        string calldata sourceClient,
+        uint64 sequence,
+        address recipient,
+        uint256 amount
+    ) external onlyIBC nonReentrant returns (bytes memory) {
+        bytes32 key = keccak256(abi.encode(sourceClient, sequence));
+        require(!packetReceipts[key], "packet already processed");
+        packetReceipts[key] = true;
+        token.safeTransfer(recipient, amount);
+        return abi.encode(uint8(1));
+    }
+
+    function onTimeoutPacket(
+        string calldata sourceClient,
+        uint64 sequence,
+        address sender
+    ) external onlyIBC nonReentrant {
+        bytes32 key = keccak256(abi.encode(sourceClient, sequence));
+        uint256 amount = pendingEscrow[key];
+        require(amount > 0, "no pending escrow");
+        delete pendingEscrow[key];
+        token.safeTransfer(sender, amount);
+    }
+
+    function computeTimeout(uint256 rawTimeout) external view returns (uint64) {
+        uint64 ts = SafeCast.toUint64(rawTimeout);
+        require(ts > block.timestamp, "timeout in past");
+        return ts;
+    }
+}`
+      }
+    };
+
+    function extractFunctions(code) {
+      const lines = code.split(/\r?\n/);
+      const funcs = [];
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        const m = line.match(/^\s*function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
+        if (m) {
+          const startLine = i + 1;
+          let sigEnd = i;
+          while (sigEnd < lines.length && !lines[sigEnd].includes('{') && !lines[sigEnd].includes(';')) sigEnd++;
+          if (sigEnd < lines.length && lines[sigEnd].includes('{')) {
+            let depth = 0;
+            let bodyEnd = sigEnd;
+            for (let j = sigEnd; j < lines.length; j++) {
+              for (const ch of lines[j]) {
+                if (ch === '{') depth++;
+                else if (ch === '}') depth--;
+              }
+              bodyEnd = j;
+              if (depth <= 0) break;
+            }
+            const fullText = lines.slice(i, bodyEnd + 1).join('\n');
+            const header = lines.slice(i, sigEnd + 1).join(' ');
+            const body = lines.slice(sigEnd, bodyEnd + 1).join('\n');
+            funcs.push({ name: m[1], startLine, endLine: bodyEnd + 1, header, body, fullText, lines: lines.slice(i, bodyEnd + 1) });
+            i = bodyEnd + 1;
+            continue;
+          }
+        }
+        i++;
+      }
+      return funcs;
+    }
+
+    function scanSolidity(code, fileName) {
+      const t0 = performance.now();
+      const findings = [];
+      const funcs = extractFunctions(code);
+      const allLines = code.split(/\r?\n/);
+
+      const addFinding = (ruleId, line, snippet, detail) => {
+        const rule = RULES.find(r => r.id === ruleId);
+        findings.push({
+          ruleId: rule.id,
+          severity: rule.severity,
+          title: rule.title,
+          file: fileName,
+          line,
+          snippet: (snippet || '').trim(),
+          detail,
+          fix: rule.fix
+        });
+      };
+
+      for (const fn of funcs) {
+        const isExtOrPub = /\b(external|public)\b/.test(fn.header);
+        const isViewOrPure = /\b(view|pure)\b/.test(fn.header);
+
+        // IBC-002: IBC app callback missing router/GMP caller check
+        if (isExtOrPub && /^(onRecvPacket|onAcknowledgementPacket|onTimeoutPacket|onAckPacket)$/.test(fn.name)) {
+          const hasAuth = /\b(onlyIBC|onlyRouter|onlyICS26|restricted|onlyOwner)\b|_onlyICS27GMP|_onlyIBC|msg\.sender\s*==\s*[A-Za-z_]*(router|ibc|ics26|ics27|gmp)/i.test(fn.fullText);
+          if (!hasAuth) {
+            addFinding('IBC-002', fn.startLine, fn.lines[0], `External IBC callback \`${fn.name}\` has no router or ICS-27 caller verification.`);
+          }
+
+          // IBC-001: Missing commitment/receipt replay guard in packet callback
+          const hasReplayGuard = /delete\s+[\w$.\[\]]+|receipts?\s*\[|commitments?\s*\[|processed\s*\[|pending\w*\s*\[|_refundPendingTransfer/i.test(fn.body);
+          if (!hasReplayGuard) {
+            addFinding('IBC-001', fn.startLine, fn.lines[0], `Packet callback \`${fn.name}\` mutates funds/state without recording a receipt or deleting a pending commitment.`);
+          }
+
+          // IBC-006: External call/transfer before state mutation
+          let firstExtCallIdx = -1;
+          let lastStateWriteIdx = -1;
+          fn.lines.forEach((l, idx) => {
+            if (/\.(call|safeTransfer|transfer)\s*[\({]/.test(l)) {
+              if (firstExtCallIdx === -1) firstExtCallIdx = idx;
+            }
+            if (/\bdelete\s+|\w+\[[^\]]+\]\s*=/.test(l) && !/==/.test(l)) {
+              lastStateWriteIdx = idx;
+            }
+          });
+          if (firstExtCallIdx !== -1 && lastStateWriteIdx > firstExtCallIdx) {
+            addFinding('IBC-006', fn.startLine + firstExtCallIdx, fn.lines[firstExtCallIdx], `External call/transfer in \`${fn.name}\` occurs before state commitment update on line ${fn.startLine + lastStateWriteIdx}.`);
+          }
+        }
+
+        // IBC-003: Unauthenticated light-client update/upgrade
+        if (isExtOrPub && !isViewOrPure && /^(updateClient|upgradeClient|misbehaviour|migrateClient)$/.test(fn.name)) {
+          const hasGuard = /\b(onlyIBC|onlyOwner|restricted|onlyGovernance|onlyAuthority)\b|verifyProof|verifyMembership|verifyHeader|sp1Verifier/i.test(fn.fullText);
+          if (!hasGuard) {
+            addFinding('IBC-003', fn.startLine, fn.lines[0], `Light-client state entrypoint \`${fn.name}\` lacks proof verification or governance caller authentication.`);
+          }
+        }
+
+        // IBC-004: Unchecked uint64 downcast (skip safe block.timestamp)
+        fn.lines.forEach((l, idx) => {
+          const m = l.match(/\buint64\s*\(([^)]+)\)/);
+          if (m && !/SafeCast/.test(l) && !/^\s*block\.timestamp\s*$/.test(m[1])) {
+            addFinding('IBC-004', fn.startLine + idx, l, `Unchecked \`uint64(${m[1].trim()})\` downcast in \`${fn.name}\` can silently wrap on overflow.`);
+          }
+        });
+
+        // IBC-005: Off-by-one timeout boundary
+        fn.lines.forEach((l, idx) => {
+          if (/timeout\w*\s*<=\s*block\.timestamp|block\.timestamp\s*>=\s*timeout\w*/i.test(l) && /canTimeout|isExpired|sendPacket|iftTransfer/i.test(fn.name)) {
+            if (/timeout\w*\s*<=\s*block\.timestamp/i.test(l)) {
+              addFinding('IBC-005', fn.startLine + idx, l, `Boundary check \`timeout <= block.timestamp\` in \`${fn.name}\` may trigger off-by-one expiry at the exact timeout second.`);
+            }
+          }
+        });
+
+        // IBC-007: Raw ERC20 transfer/transferFrom
+        fn.lines.forEach((l, idx) => {
+          if (/\.\s*(transfer|transferFrom)\s*\(/.test(l) && !/safeTransfer/.test(l) && !/require\s*\(/.test(l) && !/bool\s+\w+\s*=/.test(l)) {
+            addFinding('IBC-007', fn.startLine + idx, l, `Unchecked ERC20 \`transfer/transferFrom\` in \`${fn.name}\` without \`SafeERC20\`.`);
+          }
+        });
+
+        // IBC-008: Multi-arg abi.encodePacked inside keccak256 with likely dynamic vars
+        fn.lines.forEach((l, idx) => {
+          const m = l.match(/keccak256\s*\(\s*abi\.encodePacked\s*\(([^)]+)\)\s*\)/);
+          if (m) {
+            const args = m[1].split(',').map(s => s.trim()).filter(Boolean);
+            const hasDynamicHint = /\b(string|bytes)\b/.test(fn.header) && args.length >= 2 && !args.every(a => /^(block\.timestamp|msg\.sender|address\(|uint\d+\(|bytes32\()/.test(a));
+            if (hasDynamicHint) {
+              addFinding('IBC-008', fn.startLine + idx, l, `\`keccak256(abi.encodePacked(${args.join(', ')}))\` in \`${fn.name}\` mixes ${args.length} arguments in a function taking dynamic types; use \`abi.encode\`.`);
+            }
+          }
+        });
+      }
+
+      const elapsedMs = Math.max(0.1, performance.now() - t0);
+      const counts = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+      findings.forEach(f => { counts[f.severity]++; });
+      const penalty = counts.Critical * 25 + counts.High * 14 + counts.Medium * 7 + counts.Low * 3;
+      const score = Math.max(0, 100 - penalty);
+      const grade = score >= 90 ? 'GRADE A' : score >= 75 ? 'GRADE B' : score >= 55 ? 'GRADE C' : score >= 35 ? 'GRADE D' : 'GRADE F';
+
+      return {
+        tool: 'IBCGuard Audit',
+        version: '1.0.0',
+        file: fileName,
+        loc: allLines.length,
+        elapsedMs: Number(elapsedMs.toFixed(2)),
+        score,
+        grade,
+        counts,
+        findings
+      };
+    }
+
+    let currentFile = PRESETS.vuln.name;
+    let currentFilter = 'All';
+    let lastReport = null;
+
+    const $ = id => document.getElementById(id);
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderRules() {
+      $('rules-grid').innerHTML = RULES.map(r => `
+        <div class="rule-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong>${r.id}</strong>
+            <span class="sev-pill ${r.severity}">${r.severity}</span>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;margin-top:4px;color:#e2e8f0;">${esc(r.title)}</div>
+          <p>${esc(r.desc)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderReport(report) {
+      lastReport = report;
+      $('file-name').textContent = report.file;
+      $('loc-info').textContent = `${report.loc} lines`;
+      $('scan-timing').textContent = `${report.findings.length} finding(s) in ${report.elapsedMs} ms`;
+      $('score-val').textContent = report.score;
+      $('score-grade').textContent = report.grade;
+      const ring = $('score-ring');
+      ring.style.borderColor = report.score >= 85 ? 'var(--ok)' : report.score >= 60 ? 'var(--med)' : 'var(--crit)';
+      $('cnt-crit').textContent = report.counts.Critical;
+      $('cnt-high').textContent = report.counts.High;
+      $('cnt-med').textContent = report.counts.Medium;
+      $('cnt-low').textContent = report.counts.Low;
+
+      const filtered = currentFilter === 'All' ? report.findings : report.findings.filter(f => f.severity === currentFilter);
+      if (filtered.length === 0) {
+        $('findings-list').innerHTML = `<div class="empty-ok">${report.findings.length === 0 ? 'All 8 IBC v2 static invariants passed (0 findings · 100/100).' : 'No findings match the selected severity filter.'}</div>`;
+        return;
+      }
+      $('findings-list').innerHTML = filtered.map(f => `
+        <article class="finding ${f.severity}">
+          <div class="f-top">
+            <span class="sev-pill ${f.severity}">${f.severity} · ${f.ruleId}</span>
+            <span class="meta-hint">${esc(f.file)}:${f.line}</span>
+          </div>
+          <div class="f-title">${esc(f.title)}</div>
+          <p class="f-desc">${esc(f.detail)}</p>
+          <div class="f-code">${esc(f.snippet)}</div>
+          <div class="f-fix">Remediation: ${esc(f.fix)}</div>
+        </article>
+      `).join('');
+    }
+
+    function runAudit() {
+      const report = scanSolidity($('code-input').value, currentFile);
+      renderReport(report);
+    }
+
+    function loadPreset(key, btnId) {
+      currentFile = PRESETS[key].name;
+      $('code-input').value = PRESETS[key].code;
+      ['btn-preset-vuln', 'btn-preset-relay', 'btn-preset-safe'].forEach(id => $(id).classList.toggle('active', id === btnId));
+      runAudit();
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function toSarif(report) {
+      const levelMap = { Critical: 'error', High: 'error', Medium: 'warning', Low: 'note' };
+      return {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [{
+          tool: {
+            driver: {
+              name: 'IBCGuard Audit',
+              version: report.version,
+              informationUri: 'https://ontechnologyco.github.io/ibcguard-audit/',
+              rules: RULES.map(r => ({
+                id: r.id,
+                shortDescription: { text: r.title },
+                fullDescription: { text: r.desc },
+                defaultConfiguration: { level: levelMap[r.severity] || 'warning' }
+              }))
+            }
+          },
+          results: report.findings.map(f => ({
+            ruleId: f.ruleId,
+            level: levelMap[f.severity] || 'warning',
+            message: { text: `${f.detail} Remediation: ${f.fix}` },
+            locations: [{
+              physicalLocation: {
+                artifactLocation: { uri: f.file },
+                region: { startLine: f.line }
+              }
+            }]
+          }))
+        }]
+      };
+    }
+
+    $('btn-preset-vuln').addEventListener('click', () => loadPreset('vuln', 'btn-preset-vuln'));
+    $('btn-preset-relay').addEventListener('click', () => loadPreset('relay', 'btn-preset-relay'));
+    $('btn-preset-safe').addEventListener('click', () => loadPreset('safe', 'btn-preset-safe'));
+    $('btn-scan').addEventListener('click', runAudit);
+    $('code-input').addEventListener('input', runAudit);
+
+    $('sol-upload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      currentFile = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        $('code-input').value = String(reader.result || '');
+        ['btn-preset-vuln', 'btn-preset-relay', 'btn-preset-safe'].forEach(id => $(id).classList.remove('active'));
+        runAudit();
+      };
+      reader.readAsText(file);
+    });
+
+    $('sev-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sev]');
+      if (!btn) return;
+      currentFilter = btn.dataset.sev;
+      document.querySelectorAll('#sev-filters button').forEach(b => b.classList.toggle('active', b === btn));
+      if (lastReport) renderReport(lastReport);
+    });
+
+    $('btn-json').addEventListener('click', () => {
+      if (!lastReport) runAudit();
+      downloadText('ibcguard-report.json', JSON.stringify(lastReport, null, 2), 'application/json');
+    });
+
+    $('btn-sarif').addEventListener('click', () => {
+      if (!lastReport) runAudit();
+      downloadText('ibcguard-report.sarif.json', JSON.stringify(toSarif(lastReport), null, 2), 'application/sarif+json');
+    });
+
+    renderRules();
+    loadPreset('vuln', 'btn-preset-vuln');
+  </script>
+</body>
+</html>
