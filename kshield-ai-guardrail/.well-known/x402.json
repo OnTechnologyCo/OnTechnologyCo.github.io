@@ -1,0 +1,54 @@
+{
+  "service": "K-Shield AI Guardrail & APAC PII API",
+  "version": "1.0.0",
+  "x402Version": 2,
+  "homepage": "https://ontechnologyco.github.io/kshield-ai-guardrail/",
+  "openapi": "https://ontechnologyco.github.io/kshield-ai-guardrail/openapi.json",
+  "endpoints": [
+    {
+      "x402Version": 2,
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "maxAmountRequired": "2000",
+          "resource": "/v1/pii/redact",
+          "description": "K-Shield APAC PII Checksum Redaction & Tokenization ($0.002 USDC/call)",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 60
+        }
+      ]
+    },
+    {
+      "x402Version": 2,
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "maxAmountRequired": "2000",
+          "resource": "/v1/guard/scan",
+          "description": "K-Shield Bilingual KR/EN Prompt Injection Firewall ($0.002 USDC/call)",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 60
+        }
+      ]
+    },
+    {
+      "x402Version": 2,
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "maxAmountRequired": "2000",
+          "resource": "/v1/mcp/audit",
+          "description": "K-Shield MCP Tool Poisoning Security Auditor ($0.002 USDC/call)",
+          "mimeType": "application/json",
+          "maxTimeoutSeconds": 60
+        }
+      ]
+    }
+  ]
+}

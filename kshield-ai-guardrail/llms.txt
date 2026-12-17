@@ -1,0 +1,26 @@
+# K-Shield AI Guardrail & APAC PII API (v1.0.0)
+
+> Zero-retention, sub-5ms Korean/APAC PII redaction (with real mathematical checksums), bilingual KR/EN prompt injection firewall, and MCP tool poisoning auditor.
+
+## Live Links
+- Live Interactive Playground: https://ontechnologyco.github.io/kshield-ai-guardrail/
+- OpenAPI 3.1 Specification: https://ontechnologyco.github.io/kshield-ai-guardrail/openapi.json
+- x402 Discovery Manifest: https://ontechnologyco.github.io/kshield-ai-guardrail/.well-known/x402.json
+- Privacy Policy (Zero-Retention): https://ontechnologyco.github.io/kshield-ai-guardrail/privacy.html
+- GitHub Repository: https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/kshield-ai-guardrail
+- Release v1.0.0 ZIP: https://ontechnologyco.github.io/
+
+## API Endpoints (Cloudflare Workers Production Entrypoint)
+- GET /v1/health — Service metadata & supported PII types
+- GET /openapi.json — OpenAPI 3.1.0 specification
+- GET /.well-known/x402.json — Machine-readable x402 payment discovery
+- POST /v1/pii/redact — Detect & reversibly tokenize KR/JP/SG/Global PII (13 types incl. KR RRN/Foreigner/BRN/CRN, JP My Number, SG NRIC/FIN, Luhn)
+- POST /v1/pii/restore — Restore tokenized PII after LLM output
+- POST /v1/guard/scan — Bilingual KR/EN prompt injection, jailbreak & KR AI Basic Act high-impact AI detector
+- POST /v1/guard/batch — Batch scan up to 50 prompts
+- POST /v1/mcp/audit — Audit MCP tool definitions for tool poisoning & secret exfiltration
+
+## Monetization
+- Self-Host (MIT): $0/mo on Cloudflare Workers Free Tier (100,000 req/day)
+- RapidAPI Hub: Basic ($0) / Pro ($19.99/mo) / Ultra ($99.99/mo) / Mega ($299/mo)
+- x402 Protocol: $0.002 USDC per call on Base (eip155:8453), 0% protocol fee
