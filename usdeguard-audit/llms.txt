@@ -1,0 +1,20 @@
+# USDeGuard Audit
+> 100% client-side, zero-retention Synthetic Dollar, Mint/Redeem, ERC4626 Staking & Cooldown Solidity static security scanner with 8 invariant rules (USD-001~USD-008) and SARIF 2.1.0 export.
+
+## Live URL
+- https://ontechnologyco.github.io/usdeguard-audit/
+- Parent Hub: https://ontechnologyco.github.io/
+
+## 8 Invariant Rules
+- USD-001 (Critical): EIP-712 / Signature verification missing nonce & expiry replay protection
+- USD-002 (Critical): Unprotected privileged mint, redeem, custody, cooldown, or role configuration
+- USD-003 (Critical): ERC4626 deposit/withdraw/cooldown missing cooldown state or min-shares guard
+- USD-004 (High): Reentrancy (CEI violation) in mint, redeem, unstake, claim, or custody transfer
+- USD-005 (High): Unbounded risk parameter setter (maxMintPerBlock, cooldownDuration, fee, cap)
+- USD-006 (High): Unchecked raw ERC20 transfer / transferFrom / approve return value
+- USD-007 (Medium): Unsafe narrowing downcast (uint104/uint128/uint64/uint32) without SafeCast or bounds
+- USD-008 (Medium): Division-before-multiplication precision loss in yield / share / collateral math
+
+## Privacy & Architecture
+- Runs 100% locally in the browser with zero external network requests or code retention.
+- Exports SARIF 2.1.0 JSON for GitHub Code Scanning and CI/CD pipelines.

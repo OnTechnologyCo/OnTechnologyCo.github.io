@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USDeGuard Audit — Synthetic Dollar, Mint/Redeem &amp; ERC4626 Cooldown Solidity Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Synthetic Dollar, Mint/Redeem, ERC4626 Staking &amp; Cooldown Solidity static security scanner with 8 invariant rules (USD-001~USD-008) and SARIF 2.1.0 export." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/usdeguard-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182341;
+      --border: #26355d;
+      --text: #e8eefc;
+      --muted: #9aa8cc;
+      --accent: #38bdf8;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+    .nav-links a {
+      color: var(--accent); text-decoration: none; font-size: 0.9rem; margin-left: 14px;
+    }
+    .nav-links a:hover { text-decoration: underline; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 0.86rem; cursor: pointer; font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.primary:hover { background: #0369a1; }
+    textarea {
+      width: 100%; min-height: 390px; background: #070b16; color: #dbeafe;
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem;
+      resize: vertical;
+    }
+    .score-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .score-num { font-size: 2rem; font-weight: 800; }
+    .grade {
+      padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 0.95rem;
+      background: #1e293b; border: 1px solid var(--border);
+    }
+    .grade-A { color: var(--ok); border-color: var(--ok); }
+    .grade-B { color: #84cc16; border-color: #84cc16; }
+    .grade-C, .grade-D { color: var(--med); border-color: var(--med); }
+    .grade-F { color: var(--crit); border-color: var(--crit); }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.82rem; }
+    .pill {
+      padding: 3px 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .finding {
+      border-left: 4px solid var(--border); background: #0d1426; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .finding.Critical { border-left-color: var(--crit); }
+    .finding.High { border-left-color: var(--high); }
+    .finding.Medium { border-left-color: var(--med); }
+    .finding-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 0.9rem; }
+    .sev-Critical { color: var(--crit); }
+    .sev-High { color: var(--high); }
+    .sev-Medium { color: var(--med); }
+    .code-snip {
+      margin: 6px 0; padding: 6px 8px; background: #050812; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem;
+      overflow-x: auto; color: #cbd5e1;
+    }
+    .rec { color: var(--muted); font-size: 0.82rem; }
+    .empty {
+      padding: 20px; text-align: center; color: var(--ok); background: #0a1f16;
+      border: 1px solid #14532d; border-radius: 10px; font-weight: 600;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 0.82rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>USDeGuard Audit</h1>
+        <div class="sub">100% Client-Side Synthetic Dollar, Mint/Redeem, ERC4626 Staking &amp; Cooldown Solidity Static Security Scanner (Zero Retention)</div>
+      </div>
+      <div class="nav-links">
+        <a href="https://ontechnologyco.github.io/">All Tools</a>
+        <a href="./llms.txt">llms.txt</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="toolbar">
+          <button id="btn-preset-1" type="button">Preset 1: SyntheticMintRedeem.sol</button>
+          <button id="btn-preset-2" type="button">Preset 2: SyntheticCooldownVault.sol</button>
+          <button id="btn-preset-3" type="button">Preset 3: HardenedSyntheticDollar.sol</button>
+          <button id="btn-scan" class="primary" type="button">Run 8-Invariant Scan</button>
+          <button id="btn-sarif" type="button">Download SARIF 2.1.0</button>
+        </div>
+        <textarea id="code-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <div class="score-box">
+          <div>
+            <div style="color:var(--muted);font-size:0.82rem;">Security Score</div>
+            <div class="score-num" id="score-val">0</div>
+          </div>
+          <div class="grade grade-F" id="grade-badge">GRADE F</div>
+        </div>
+        <div class="pills" id="summary-pills"></div>
+        <div id="findings-list"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px;">
+      <h2 style="margin:0 0 8px;font-size:1.1rem;">8 Invariant Rules Covered (USD-001 ~ USD-008)</h2>
+      <table>
+        <thead>
+          <tr><th>Rule</th><th>Severity</th><th>Invariant Check</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>USD-001</td><td class="sev-Critical">Critical</td><td>EIP-712 / Signature verification missing nonce &amp; expiry replay protection</td></tr>
+          <tr><td>USD-002</td><td class="sev-Critical">Critical</td><td>Unprotected privileged mint, redeem, custody, cooldown, or role configuration</td></tr>
+          <tr><td>USD-003</td><td class="sev-Critical">Critical</td><td>ERC4626 deposit/withdraw/cooldown missing cooldown state or min-shares guard</td></tr>
+          <tr><td>USD-004</td><td class="sev-High">High</td><td>Reentrancy (CEI violation) in mint, redeem, unstake, claim, or custody transfer</td></tr>
+          <tr><td>USD-005</td><td class="sev-High">High</td><td>Unbounded risk parameter setter (maxMintPerBlock, cooldownDuration, fee, cap)</td></tr>
+          <tr><td>USD-006</td><td class="sev-High">High</td><td>Unchecked raw ERC20 transfer / transferFrom / approve return value</td></tr>
+          <tr><td>USD-007</td><td class="sev-Medium">Medium</td><td>Unsafe narrowing downcast (uint104/uint128/uint64/uint32) without SafeCast or bounds</td></tr>
+          <tr><td>USD-008</td><td class="sev-Medium">Medium</td><td>Division-before-multiplication precision loss in yield / share / collateral math</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Runs 100% locally in your browser. Zero code leaves your device. Built by OnTechnologyCo.
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      1: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract SyntheticMintRedeem is ERC4626 {
+    mapping(address => uint256) public balances;
+    mapping(address => uint104) public cooldowns;
+    uint256 public maxMintPerBlock;
+    IERC20 public collateral;
+
+    function verifyAndMint(bytes32 digest, uint8 v, bytes32 r, bytes32 s, uint256 amount) external {
+        address signer = ecrecover(digest, v, r, s);
+        balances[signer] += amount;
+    }
+
+    function transferToCustody(address custodian, uint256 amount) external {
+        collateral.safeTransfer(custodian, amount);
+    }
+
+    function deposit(uint256 assets, address receiver) public override returns (uint256) {
+        uint256 shares = convertToShares(assets);
+        balances[receiver] += shares;
+        return shares;
+    }
+
+    function redeemCollateral(uint256 amount) external {
+        require(balances[msg.sender] >= amount, "low");
+        collateral.safeTransfer(msg.sender, amount);
+        balances[msg.sender] -= amount;
+    }
+
+    function setMaxMintPerBlock(uint256 newMax) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        maxMintPerBlock = newMax;
+    }
+
+    function sweepAsset(address to, uint256 amount) external onlyOwner {
+        collateral.transfer(to, amount);
+    }
+
+    function recordCooldown(address user, uint256 amount) external onlyOwner {
+        cooldowns[user] = uint104(amount);
+    }
+
+    function previewYield(uint256 assets, uint256 rate, uint256 totalSupply) external pure returns (uint256) {
+        return assets / totalSupply * rate;
+    }
+}`,
+      2: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract SyntheticCooldownVault is ERC4626 {
+    uint24 public cooldownDuration;
+    IERC20 public underlying;
+    mapping(address => uint256) public staked;
+
+    function withdraw(uint256 assets, address receiver, address owner) public override returns (uint256) {
+        uint256 shares = convertToShares(assets);
+        staked[owner] -= shares;
+        return shares;
+    }
+
+    function setCooldownDuration(uint24 duration) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        cooldownDuration = duration;
+    }
+
+    function siloRelease(address to, uint256 amount) external onlyStakingVault {
+        underlying.transfer(to, amount);
+    }
+
+    function calculateVesting(uint256 vestingAmount, uint256 elapsed, uint256 period) external pure returns (uint256) {
+        return vestingAmount / period * elapsed;
+    }
+}`,
+      3: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract HardenedSyntheticDollar is ERC4626 {
+    mapping(address => uint256) public balances;
+    mapping(address => uint104) public cooldowns;
+    mapping(uint256 => bool) public usedNonces;
+    uint256 public maxMintPerBlock;
+    uint256 public constant MAX_MINT_CAP = 1_000_000e18;
+    IERC20 public collateral;
+
+    function verifyAndMint(bytes32 digest, uint256 nonce, uint256 expiry, bytes calldata sig, uint256 amount) external nonReentrant {
+        require(block.timestamp <= expiry, "expired");
+        require(!usedNonces[nonce], "replayed");
+        usedNonces[nonce] = true;
+        address signer = ECDSA.recover(digest, sig);
+        balances[signer] += amount;
+    }
+
+    function transferToCustody(address custodian, uint256 amount) external onlyRole(CUSTODIAN_ROLE) nonReentrant {
+        collateral.safeTransfer(custodian, amount);
+    }
+
+    function deposit(uint256 assets, address receiver) public override ensureCooldownOff returns (uint256) {
+        if (assets == 0) revert ZeroAssets();
+        return super.deposit(assets, receiver);
+    }
+
+    function redeemCollateral(uint256 amount) external nonReentrant {
+        require(balances[msg.sender] >= amount, "low");
+        balances[msg.sender] -= amount;
+        collateral.safeTransfer(msg.sender, amount);
+    }
+
+    function setMaxMintPerBlock(uint256 newMax) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        require(newMax <= MAX_MINT_CAP, "cap exceeded");
+        maxMintPerBlock = newMax;
+    }
+
+    function sweepAsset(address to, uint256 amount) external onlyOwner nonReentrant {
+        require(collateral.transfer(to, amount), "transfer failed");
+    }
+
+    function recordCooldown(address user, uint256 amount) external onlyOwner {
+        require(amount <= type(uint104).max, "overflow");
+        cooldowns[user] = uint104(amount);
+    }
+
+    function previewYield(uint256 assets, uint256 rate, uint256 totalSupply) external pure returns (uint256) {
+        return Math.mulDiv(assets, rate, totalSupply);
+    }
+}`
+    };
+
+    function stripCommentsPreserveLines(src) {
+      let out = "";
+      let i = 0;
+      const n = src.length;
+      let inStr = null;
+      while (i < n) {
+        const ch = src[i];
+        const nxt = i + 1 < n ? src[i + 1] : "";
+        if (inStr) {
+          out += ch;
+          if (ch === "\\" && i + 1 < n) { out += src[i + 1]; i += 2; continue; }
+          if (ch === inStr) inStr = null;
+          i++; continue;
+        }
+        if (ch === '"' || ch === "'") { inStr = ch; out += ch; i++; continue; }
+        if (ch === "/" && nxt === "/") {
+          while (i < n && src[i] !== "\n") { out += " "; i++; }
+          continue;
+        }
+        if (ch === "/" && nxt === "*") {
+          out += "  "; i += 2;
+          while (i < n) {
+            if (src[i] === "*" && i + 1 < n && src[i + 1] === "/") { out += "  "; i += 2; break; }
+            out += src[i] === "\n" ? "\n" : " ";
+            i++;
+          }
+          continue;
+        }
+        out += ch;
+        i++;
+      }
+      return out;
+    }
+
+    function extractFunctions(cleanSrc, rawLines) {
+      const re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)\s*([^{;]*)\{/g;
+      const funcs = [];
+      let m;
+      while ((m = re.exec(cleanSrc)) !== null) {
+        const name = m[1], params = m[2], qualifiers = m[3];
+        const startPos = m.index;
+        const bracePos = re.lastIndex - 1;
+        const startLine = cleanSrc.slice(0, startPos).split("\n").length;
+        let depth = 0, endPos = bracePos;
+        for (let i = bracePos; i < cleanSrc.length; i++) {
+          if (cleanSrc[i] === "{") depth++;
+          else if (cleanSrc[i] === "}") { depth--; if (depth === 0) { endPos = i; break; } }
+        }
+        const body = cleanSrc.slice(bracePos + 1, endPos);
+        const snippet = (rawLines[startLine - 1] || "").trim();
+        funcs.push({ name, params, qualifiers, body, startLine, snippet });
+      }
+      return funcs;
+    }
+
+    function scanSource(source) {
+      const rawLines = source.split(/\r?\n/);
+      const cleanSrc = stripCommentsPreserveLines(source);
+      const funcs = extractFunctions(cleanSrc, rawLines);
+      const findings = [];
+
+      const sigRecoverRe = /\b(ecrecover|ECDSA\.recover|SignatureChecker\.isValidSignatureNow)\s*\(/;
+      const nonceRe = /\b(nonce|nonces|_deduplicateOrder|usedOrder|usedHash|isOrderUsed|_orderBitmaps|invalidate)\b/i;
+      const expiryRe = /\b(expiry|deadline|expiration|validUntil|block\.timestamp)\b/i;
+
+      const privRe = /^(mint|redeem|burn|setMinter|setMaxMintPerBlock|setMaxRedeemPerBlock|setCooldownDuration|addSupportedAsset|removeSupportedAsset|addCustodianAddress|removeCustodianAddress|transferToCustody|rescueTokens|transferInRewards|redistributeLockedAmount|addToBlacklist|removeFromBlacklist|setDelegatedSigner|disableMintRedeem|updateVestingPeriod|setFee|pause|unpause)$/i;
+      const acModRe = /\b(onlyOwner|onlyRole|onlyMinter|onlyAdmin|onlyGatekeeper|onlyRewarder|onlyStakingVault|onlyCustodian|onlyGuardian|onlyGovernor|onlyDelegate|onlyBlacklistManager|onlyOperator|onlyWhitelisted|authorized|whenNotPaused)\b/;
+      const acBodyRe = /(_checkRole\s*\(|hasRole\s*\(|_checkOwner\s*\(|msg\.sender\s*[!=]=\s*[A-Za-z_][A-Za-z0-9_]*|_msgSender\(\)\s*[!=]=\s*[A-Za-z_][A-Za-z0-9_]*|verifySignature\s*\(|verifyOrder\s*\()/;
+
+      const vaultFnRe = /^(deposit|mint|withdraw|redeem|cooldownAssets|cooldownShares)$/;
+      const vaultGuardRe = /\b(ensureCooldownOff|ensureCooldownOn|_checkMinShares|MIN_SHARES|cooldownDuration|ZeroShares|ZeroAssets|shares\s*==\s*0|assets\s*==\s*0|super\.(deposit|mint|withdraw|redeem))\b/;
+
+      const reentTargetRe = /(mint|redeem|unstake|withdraw|claim|custody|rescue|distribute|swap)/i;
+      const extCallRe = /(\.call\s*\{|\.call\s*\(|\.transfer\s*\(|\.safeTransfer\s*\(|\.safeTransferFrom\s*\()/;
+      const stateWriteRe = /\b[A-Za-z_][A-Za-z0-9_]*\s*(?:\[[^\]]+\]\s*)*(?:\+=|-=|=)\s*[^=]/;
+
+      const paramSetterRe = /^(setCooldownDuration|setMaxMintPerBlock|setMaxRedeemPerBlock|setVestingPeriod|updateVestingPeriod|setFee|setProtocolFee|setSlippage|setCap|setMintCap|setRedeemCap|setRewardRate)$/i;
+      const boundsRe = /(MAX_|MIN_|<=|>=|<|>|\brequire\s*\(|\brevert\b)/;
+
+      const rawErc20Re = /\.(transfer|transferFrom|approve)\s*\(/g;
+      const downcastRe = /\buint(128|112|104|96|88|80|64|48|40|32|24|16|8)\s*\(/g;
+      const safeCastRe = /\b(SafeCast|type\s*\(\s*uint\d+|MAX_COOLDOWN_DURATION)\b/;
+      const divBeforeMulRe = /\b[A-Za-z0-9_)\]]+\s*\/\s*[A-Za-z0-9_(\[]+(?:\s*[A-Za-z0-9_.)\]]*)?\s*\*\s*[A-Za-z0-9_(]+/g;
+
+      for (const fn of funcs) {
+        const extPub = !/\b(internal|private)\b/.test(fn.qualifiers) && /\b(external|public)\b/.test(fn.qualifiers);
+        const viewPure = /\b(view|pure)\b/.test(fn.qualifiers);
+
+        if (sigRecoverRe.test(fn.body) && !nonceRe.test(fn.body) && !expiryRe.test(fn.body)) {
+          findings.push({
+            rule_id: "USD-001", severity: "Critical",
+            title: "EIP-712 / Signature Verification Missing Nonce & Expiry Replay Protection",
+            line: fn.startLine, func: fn.name, snippet: fn.snippet,
+            recommendation: "Verify order expiry against block.timestamp and deduplicate nonces before executing signed mint/redeem orders."
+          });
+        }
+
+        if (extPub && !viewPure && privRe.test(fn.name) && !(acModRe.test(fn.qualifiers) || acBodyRe.test(fn.body))) {
+          findings.push({
+            rule_id: "USD-002", severity: "Critical",
+            title: `Unprotected Privileged Function \`${fn.name}\` Missing Access Control`,
+            line: fn.startLine, func: fn.name, snippet: fn.snippet,
+            recommendation: "Restrict privileged mint/redeem/custody/configuration functions with an explicit role modifier."
+          });
+        }
+
+        if (extPub && !viewPure && vaultFnRe.test(fn.name) && /\b(ERC4626|totalAssets|convertToShares|convertToAssets|_deposit|_withdraw|cooldowns)\b/.test(cleanSrc)) {
+          if (!vaultGuardRe.test(fn.qualifiers + "\n" + fn.body)) {
+            findings.push({
+              rule_id: "USD-003", severity: "Critical",
+              title: `ERC4626 / Cooldown Function \`${fn.name}\` Missing Cooldown or Min-Shares Guard`,
+              line: fn.startLine, func: fn.name, snippet: fn.snippet,
+              recommendation: "Enforce cooldown modifiers and non-zero/min-share checks to prevent share inflation or cooldown bypass."
+            });
+          }
+        }
+
+        if (extPub && !viewPure && reentTargetRe.test(fn.name) && !/\b(nonReentrant|lock|mutex)\b/.test(fn.qualifiers + " " + fn.body)) {
+          const mCall = extCallRe.exec(fn.body);
+          if (mCall) {
+            const after = fn.body.slice(mCall.index + mCall[0].length)
+              .replace(/\b(?:uint\d*|int\d*|address|bool|bytes\d*|string|memory|storage)\s+[A-Za-z_][A-Za-z0-9_]*\s*=/g, "");
+            if (stateWriteRe.test(after)) {
+              const callLine = fn.startLine + fn.body.slice(0, mCall.index).split("\n").length - 1;
+              findings.push({
+                rule_id: "USD-004", severity: "High",
+                title: `Potential Reentrancy (CEI Violation) in \`${fn.name}\``,
+                line: callLine, func: fn.name, snippet: (rawLines[callLine - 1] || fn.snippet).trim(),
+                recommendation: "Update balances/state before external token/ETH calls and add a nonReentrant guard."
+              });
+            }
+          }
+        }
+
+        if (extPub && !viewPure && paramSetterRe.test(fn.name) && !boundsRe.test(fn.body)) {
+          findings.push({
+            rule_id: "USD-005", severity: "High",
+            title: `Unbounded Risk Parameter Setter \`${fn.name}\``,
+            line: fn.startLine, func: fn.name, snippet: fn.snippet,
+            recommendation: "Enforce explicit upper/lower bounds (e.g., MAX_MINT_CAP or MAX_COOLDOWN_DURATION) on risk parameter updates."
+          });
+        }
+
+        if (!viewPure) {
+          rawErc20Re.lastIndex = 0;
+          let mErc;
+          while ((mErc = rawErc20Re.exec(fn.body)) !== null) {
+            const beforeWord = fn.body.slice(Math.max(0, mErc.index - 8), mErc.index);
+            if (/(safe|force)$/i.test(beforeWord)) continue;
+            const absLine = fn.startLine + fn.body.slice(0, mErc.index).split("\n").length - 1;
+            const lineTxt = (rawLines[absLine - 1] || "").trim();
+            if (/\b(require\s*\(|if\s*\(\s*!|bool\s+\w+\s*=|return\s+|assert\s*\(|SafeERC20|TransferHelper|payable\s*\()/.test(lineTxt)) continue;
+            findings.push({
+              rule_id: "USD-006", severity: "High",
+              title: `Unchecked ERC20 \`${mErc[1]}\` Return Value in \`${fn.name}\``,
+              line: absLine, func: fn.name, snippet: lineTxt,
+              recommendation: "Use OpenZeppelin SafeERC20 (safeTransfer / safeTransferFrom / forceApprove) or check the boolean return value."
+            });
+          }
+
+          downcastRe.lastIndex = 0;
+          let mDc;
+          while ((mDc = downcastRe.exec(fn.body)) !== null) {
+            if (safeCastRe.test(fn.body)) continue;
+            const absLine = fn.startLine + fn.body.slice(0, mDc.index).split("\n").length - 1;
+            const lineTxt = (rawLines[absLine - 1] || "").trim();
+            if (/\b(block\.timestamp|uint\d+\s*\(\s*[01]\s*\))/.test(lineTxt)) continue;
+            findings.push({
+              rule_id: "USD-007", severity: "Medium",
+              title: `Unsafe Narrowing Downcast \`uint${mDc[1]}\` in \`${fn.name}\``,
+              line: absLine, func: fn.name, snippet: lineTxt,
+              recommendation: "Use SafeCast or check value <= type(uintN).max before downcasting."
+            });
+          }
+        }
+
+        divBeforeMulRe.lastIndex = 0;
+        let mDiv;
+        while ((mDiv = divBeforeMulRe.exec(fn.body)) !== null) {
+          const absLine = fn.startLine + fn.body.slice(0, mDiv.index).split("\n").length - 1;
+          const lineTxt = (rawLines[absLine - 1] || "").trim();
+          if (lineTxt.includes("mulDiv")) continue;
+          findings.push({
+            rule_id: "USD-008", severity: "Medium",
+            title: `Division-Before-Multiplication Precision Loss in \`${fn.name}\``,
+            line: absLine, func: fn.name, snippet: lineTxt,
+            recommendation: "Multiply before dividing or use Math.mulDiv to avoid integer truncation loss."
+          });
+        }
+      }
+
+      const order = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+      findings.sort((a, b) => (order[a.severity] - order[b.severity]) || (a.line - b.line));
+      return findings;
+    }
+
+    function computeScore(findings) {
+      let penalty = 0;
+      for (const f of findings) {
+        if (f.severity === "Critical") penalty += 25;
+        else if (f.severity === "High") penalty += 15;
+        else if (f.severity === "Medium") penalty += 8;
+        else penalty += 3;
+      }
+      const score = Math.max(0, 100 - penalty);
+      const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : "F";
+      return { score, grade };
+    }
+
+    let lastFindings = [];
+
+    function renderResults() {
+      const src = document.getElementById("code-input").value;
+      lastFindings = scanSource(src);
+      const { score, grade } = computeScore(lastFindings);
+      document.getElementById("score-val").textContent = String(score);
+      const badge = document.getElementById("grade-badge");
+      badge.textContent = `GRADE ${grade}`;
+      badge.className = `grade grade-${grade}`;
+
+      const counts = { Critical: 0, High: 0, Medium: 0 };
+      lastFindings.forEach(f => { counts[f.severity] = (counts[f.severity] || 0) + 1; });
+      document.getElementById("summary-pills").innerHTML = `
+        <span class="pill">Total: <strong>${lastFindings.length}</strong></span>
+        <span class="pill sev-Critical">Critical: <strong>${counts.Critical}</strong></span>
+        <span class="pill sev-High">High: <strong>${counts.High}</strong></span>
+        <span class="pill sev-Medium">Medium: <strong>${counts.Medium}</strong></span>
+      `;
+
+      const list = document.getElementById("findings-list");
+      if (lastFindings.length === 0) {
+        list.innerHTML = `<div class="empty">0 findings — All 8 Synthetic Dollar / Mint-Redeem / ERC4626 invariants passed.</div>`;
+        return;
+      }
+      list.innerHTML = lastFindings.map(f => `
+        <div class="finding ${f.severity}">
+          <div class="finding-head">
+            <span>[${f.rule_id}] ${f.title}</span>
+            <span class="sev-${f.severity}">${f.severity} · L${f.line}</span>
+          </div>
+          <div class="code-snip">${f.snippet.replace(/</g, "&lt;")}</div>
+          <div class="rec">${f.recommendation}</div>
+        </div>
+      `).join("");
+    }
+
+    function buildSarif(findings) {
+      return {
+        version: "2.1.0",
+        $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+        runs: [{
+          tool: {
+            driver: {
+              name: "USDeGuard Audit",
+              version: "1.0.0",
+              informationUri: "https://ontechnologyco.github.io/usdeguard-audit/"
+            }
+          },
+          results: findings.map(f => ({
+            ruleId: f.rule_id,
+            level: f.severity === "Critical" || f.severity === "High" ? "error" : "warning",
+            message: { text: `${f.title} — ${f.recommendation}` },
+            locations: [{
+              physicalLocation: {
+                artifactLocation: { uri: "contract.sol" },
+                region: { startLine: f.line }
+              }
+            }]
+          }))
+        }]
+      };
+    }
+
+    window.__usdeguard = { scanSource, buildSarif, getLastFindings: () => lastFindings };
+
+    document.getElementById("btn-preset-1").onclick = () => { document.getElementById("code-input").value = PRESETS[1]; renderResults(); };
+    document.getElementById("btn-preset-2").onclick = () => { document.getElementById("code-input").value = PRESETS[2]; renderResults(); };
+    document.getElementById("btn-preset-3").onclick = () => { document.getElementById("code-input").value = PRESETS[3]; renderResults(); };
+    document.getElementById("btn-scan").onclick = renderResults;
+    document.getElementById("btn-sarif").onclick = () => {
+      const sarif = JSON.stringify(buildSarif(lastFindings), null, 2);
+      const blob = new Blob([sarif], { type: "application/sarif+json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "usdeguard-audit.sarif.json";
+      a.click();
+    };
+
+    document.getElementById("code-input").value = PRESETS[1];
+    renderResults();
+  </script>
+</body>
+</html>
