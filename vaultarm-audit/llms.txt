@@ -1,0 +1,18 @@
+# VaultARM Audit
+
+> 100% browser-side, zero-retention Solidity static security scanner for Automated Redemption Managers (ARM), rebase vaults, async withdrawal queues, beacon/Merkle proof verifiers, and price oracle adapters.
+
+- Live Tool: https://ontechnologyco.github.io/vaultarm-audit/
+- Hub: https://ontechnologyco.github.io/
+- Export Format: SARIF 2.1.0 JSON & Raw JSON
+- Privacy: 100% client-side execution; no source code is transmitted or stored.
+
+## Static Security Rules (VAM-001 ~ VAM-008)
+- VAM-001 (CRITICAL): Unprotected initializer, upgrade hook, or privileged ARM/vault setter
+- VAM-002 (CRITICAL): External value transfer before state mutation without nonReentrant
+- VAM-003 (CRITICAL): Beacon or Merkle proof verification missing root/timestamp check or replay guard
+- VAM-004 (CRITICAL): tx.origin authorization or unguarded delegatecall/selfdestruct
+- VAM-005 (HIGH): AMM swap or zap missing slippage / min-output protection
+- VAM-006 (HIGH): Rebase or share accounting precision truncation (division before multiplication)
+- VAM-007 (HIGH): Oracle latestRoundData() missing positive price or staleness check
+- VAM-008 (MEDIUM): Missing zero-address validation on privileged vault/strategy setter

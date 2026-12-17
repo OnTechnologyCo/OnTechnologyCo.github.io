@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultARM Audit — ARM, Rebase Vault &amp; Beacon Proof Solidity Static Auditor</title>
+  <meta name="description" content="100% browser-side, zero-retention Solidity static security scanner for Automated Redemption Managers (ARM), rebase vaults, async withdrawal queues, beacon/Merkle proofs, and oracle adapters (VAM-001~VAM-008) with SARIF 2.1.0 export." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/vaultarm-audit/" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface2: #16213a;
+      --border: #243456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #6366f1;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+    .topbar a { color: var(--accent); text-decoration: none; }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.18));
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px 26px; margin-bottom: 20px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
+    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14px; line-height: 1.55; max-width: 840px; }
+    .layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .panel-title { font-size: 14px; font-weight: 700; color: #e2e8f0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .file-label {
+      font-family: inherit; cursor: pointer; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 7px 12px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+    }
+    button:hover, .file-label:hover { border-color: var(--accent); }
+    button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    button.primary:hover { background: #4f46e5; }
+    textarea {
+      width: 100%; min-height: 410px; resize: vertical;
+      background: #060b16; color: #e2e8f0; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat { background: #080f1f; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-n { font-size: 20px; font-weight: 800; }
+    .stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .finding {
+      background: #080f1f; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 11px 12px; font-size: 12.5px;
+    }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: 700; }
+    .sev-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+    .f-meta { color: var(--muted); font-size: 11.5px; margin-bottom: 5px; font-family: ui-monospace, monospace; }
+    .f-rem { color: #cbd5e1; font-size: 12px; line-height: 1.45; }
+    .empty-ok {
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 10px; padding: 14px; color: #6ee7b7; font-size: 13px; font-weight: 600;
+    }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 18px; }
+    .rule-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; }
+    .rule-card strong { color: var(--accent); }
+    .rule-card p { margin: 5px 0 0; color: var(--muted); line-height: 1.45; }
+    footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="https://ontechnologyco.github.io/">&larr; Back to OnTechnologyCo Hub</a>
+      <span>Zero-Retention Client-Side Scanner &middot; <a href="llms.txt">llms.txt</a></span>
+    </div>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">VaultARM Audit v1.0</span>
+        <span class="badge ok">8 ARM &amp; Rebase Vault Rules (VAM-001~VAM-008)</span>
+        <span class="badge">SARIF 2.1.0 Export</span>
+      </div>
+      <h1>ARM, Rebase Vault &amp; Beacon Proof Solidity Static Auditor</h1>
+      <p class="sub">100% client-side Solidity static analyzer for Automated Redemption Managers (ARM), rebase vaults, async withdrawal queues, beacon/Merkle proof verifiers, and price oracle feeds. All source code stays in your browser.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Solidity Source Input</span>
+          <div class="btn-row">
+            <button type="button" id="btn-preset-vuln">Vulnerable ARM</button>
+            <button type="button" id="btn-preset-partial">Oracle &amp; Rebase</button>
+            <button type="button" id="btn-preset-safe">Hardened ARM</button>
+            <label class="file-label" for="sol-file">Load .sol<input id="sol-file" type="file" accept=".sol,.txt" hidden /></label>
+          </div>
+        </div>
+        <textarea id="source" spellcheck="false" aria-label="Solidity source code"></textarea>
+        <div class="btn-row">
+          <button type="button" class="primary" id="btn-scan">Run Static Audit</button>
+          <button type="button" id="btn-sarif">Export SARIF 2.1.0</button>
+          <button type="button" id="btn-json">Export JSON</button>
+          <button type="button" id="btn-clear">Clear</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Audit Results</span>
+          <span id="scan-status" style="font-size:12px;color:#94a3b8;">Ready</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-n c-crit" id="cnt-crit">0</div><div class="stat-l">Critical</div></div>
+          <div class="stat"><div class="stat-n c-high" id="cnt-high">0</div><div class="stat-l">High</div></div>
+          <div class="stat"><div class="stat-n c-med" id="cnt-med">0</div><div class="stat-l">Medium</div></div>
+          <div class="stat"><div class="stat-n c-ok" id="cnt-total">0</div><div class="stat-l">Total</div></div>
+        </div>
+        <div class="findings" id="findings"></div>
+      </section>
+    </div>
+
+    <div class="rules-grid" id="rules-grid"></div>
+
+    <footer>
+      <span>VaultARM Audit &middot; Pure client-side static heuristics (zero telemetry, zero server calls).</span>
+      <span><a href="https://ontechnologyco.github.io/">OnTechnologyCo Hub</a> &middot; <a href="llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const RULES = [
+      {
+        id: 'VAM-001',
+        sev: 'CRITICAL',
+        title: 'Unprotected Initializer, Upgrade, or Critical ARM/Vault Setter',
+        desc: 'External/public initializer, upgrade hook, or privileged ARM/vault setter lacks an access-control modifier or inline caller guard.',
+        rem: 'Add `onlyOwner`, `onlyGovernor`, `onlyOperatorOrOwner`, `initializer`, or an explicit `msg.sender` authorization check.'
+      },
+      {
+        id: 'VAM-002',
+        sev: 'CRITICAL',
+        title: 'Reentrancy / CEI Violation in Value-Flow Function',
+        desc: 'External value transfer or state-changing call occurs before a storage state update without `nonReentrant`.',
+        rem: 'Apply Checks-Effects-Interactions (update balances/queues before external transfers) and add `nonReentrant`.'
+      },
+      {
+        id: 'VAM-003',
+        sev: 'CRITICAL',
+        title: 'Beacon / Merkle Proof Verification Missing Root or Replay Guard',
+        desc: 'Beacon or Merkle proof verification function lacks root/timestamp validation or a processed/claimed replay guard.',
+        rem: 'Validate the canonical beacon/Merkle root and timestamp window, and mark the proof/leaf as processed before minting or releasing assets.'
+      },
+      {
+        id: 'VAM-004',
+        sev: 'CRITICAL',
+        title: 'tx.origin Authentication or Unguarded delegatecall / selfdestruct',
+        desc: 'Uses `tx.origin` for authorization or performs `delegatecall`/`selfdestruct` without strict caller validation.',
+        rem: 'Replace `tx.origin` with `msg.sender` and restrict `delegatecall` to immutable trusted implementation addresses.'
+      },
+      {
+        id: 'VAM-005',
+        sev: 'HIGH',
+        title: 'Swap or Zap Missing Slippage / Min-Output Protection',
+        desc: 'DEX swap or zap entrypoint lacks a slippage bound (`minOut`, `amountOutMin`, `amountInMax`, `crossPrice`).',
+        rem: 'Require a user-supplied `minAmountOut` (or validated `crossPrice` bound) and revert when execution output falls short.'
+      },
+      {
+        id: 'VAM-006',
+        sev: 'HIGH',
+        title: 'Rebase / Share Accounting Precision Truncation',
+        desc: 'Performs integer division before multiplication in rebase or share-to-asset conversion, risking rounding loss or zero-share minting.',
+        rem: 'Multiply before dividing (e.g. `Math.mulDiv`) and handle zero `totalSupply` / dead-shares inflation protection.'
+      },
+      {
+        id: 'VAM-007',
+        sev: 'HIGH',
+        title: 'Oracle latestRoundData() Missing Positive Price or Staleness Check',
+        desc: 'Consumes Chainlink `latestRoundData()` without verifying `answer > 0` and `updatedAt` freshness.',
+        rem: 'Require `answer > 0`, `updatedAt > 0`, and `block.timestamp - updatedAt <= maxStaleness`.'
+      },
+      {
+        id: 'VAM-008',
+        sev: 'MEDIUM',
+        title: 'Missing Zero-Address Validation on Privileged Setter',
+        desc: 'Privileged setter assigns an address parameter without checking `!= address(0)`.',
+        rem: 'Revert with a custom error when critical vault, strategy, fee collector, or operator addresses equal `address(0)`.'
+      }
+    ];
+
+    const PRESETS = {
+      vuln: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface AggregatorV3Interface {
+    function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80);
+}
+
+contract SyntheticVulnerableARM {
+    address public owner;
+    address public strategy;
+    uint256 public buyPrice;
+    uint256 public totalAssets;
+    uint256 public totalShares;
+    mapping(address => uint256) public pendingRedeem;
+
+    // VAM-001 + VAM-008: Unprotected privileged setter without zero-address check
+    function setStrategy(address newStrategy) external {
+        strategy = newStrategy;
+    }
+
+    // VAM-002: External call before state mutation without nonReentrant
+    function claimRedeem(uint256 amount) external {
+        require(pendingRedeem[msg.sender] >= amount, "insufficient");
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "xfer failed");
+        pendingRedeem[msg.sender] -= amount;
+    }
+
+    // VAM-003: Beacon proof verification missing root check and replay guard
+    function verifyBeaconBalanceProof(bytes32[] calldata proof, uint256 balanceGwei) external {
+        require(proof.length > 0, "empty proof");
+        totalAssets += balanceGwei * 1 gwei;
+    }
+
+    // VAM-004: tx.origin auth
+    function emergencySweep(address to) external {
+        require(tx.origin == owner, "not owner");
+        (bool ok, ) = to.call{value: address(this).balance}("");
+        require(ok);
+    }
+}`,
+      partial: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface AggregatorV3Interface {
+    function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80);
+}
+
+contract SyntheticOracleRebaseVault {
+    address public owner;
+    address public feeRecipient;
+    uint256 public totalAssets;
+    uint256 public totalShares;
+    AggregatorV3Interface public feed;
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "onlyOwner");
+        _;
+    }
+
+    // VAM-008: Protected setter but missing address(0) validation
+    function setFeeRecipient(address nextRecipient) external onlyOwner {
+        feeRecipient = nextRecipient;
+    }
+
+    // VAM-005: Swap missing minOut / slippage bound
+    function swapExactTokens(address router, uint256 amountIn) external returns (uint256 out) {
+        (bool ok, bytes memory res) = router.call(abi.encodeWithSignature("swap(uint256)", amountIn));
+        require(ok, "swap failed");
+        out = abi.decode(res, (uint256));
+    }
+
+    // VAM-006: Division before multiplication in share conversion
+    function previewRebaseShares(uint256 assets) external view returns (uint256) {
+        return (assets / totalAssets) * totalShares;
+    }
+
+    // VAM-007: latestRoundData without positive price or staleness check
+    function getOraclePrice() external view returns (uint256) {
+        (, int256 answer, , , ) = feed.latestRoundData();
+        return uint256(answer);
+    }
+}`,
+      safe: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface AggregatorV3Interface {
+    function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80);
+}
+
+contract SyntheticHardenedARM {
+    address public owner;
+    address public operator;
+    address public strategy;
+    uint256 public constant MAX_STALENESS = 1 hours;
+    uint256 public totalAssets;
+    uint256 public totalShares;
+    bool private _locked;
+    AggregatorV3Interface public feed;
+    mapping(address => uint256) public pendingRedeem;
+    mapping(bytes32 => bool) public processedProofs;
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "onlyOwner");
+        _;
+    }
+
+    modifier onlyOperatorOrOwner() {
+        require(msg.sender == owner || msg.sender == operator, "unauthorized");
+        _;
+    }
+
+    modifier nonReentrant() {
+        require(!_locked, "reentrant");
+        _locked = true;
+        _;
+        _locked = false;
+    }
+
+    function setStrategy(address newStrategy) external onlyOwner {
+        require(newStrategy != address(0), "zero address");
+        strategy = newStrategy;
+    }
+
+    function claimRedeem(uint256 amount) external nonReentrant {
+        require(pendingRedeem[msg.sender] >= amount, "insufficient");
+        pendingRedeem[msg.sender] -= amount;
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        require(ok, "xfer failed");
+    }
+
+    function verifyBeaconBalanceProof(
+        bytes32 beaconRoot,
+        uint256 slotTimestamp,
+        bytes32 leafHash,
+        bytes32[] calldata proof,
+        uint256 balanceGwei
+    ) external onlyOperatorOrOwner {
+        require(beaconRoot != bytes32(0), "invalid root");
+        require(block.timestamp - slotTimestamp <= MAX_STALENESS, "stale root");
+        require(!processedProofs[leafHash], "already processed");
+        require(proof.length > 0, "empty proof");
+        processedProofs[leafHash] = true;
+        totalAssets += balanceGwei * 1 gwei;
+    }
+
+    function swapExactTokens(address router, uint256 amountIn, uint256 minOut) external nonReentrant returns (uint256 out) {
+        (bool ok, bytes memory res) = router.call(abi.encodeWithSignature("swap(uint256)", amountIn));
+        require(ok, "swap failed");
+        out = abi.decode(res, (uint256));
+        require(out >= minOut, "slippage");
+    }
+
+    function previewRebaseShares(uint256 assets) external view returns (uint256) {
+        if (totalAssets == 0 || totalShares == 0) return assets;
+        return (assets * totalShares) / totalAssets;
+    }
+
+    function getOraclePrice() external view returns (uint256) {
+        (, int256 answer, , uint256 updatedAt, ) = feed.latestRoundData();
+        require(answer > 0, "invalid price");
+        require(updatedAt > 0 && block.timestamp - updatedAt <= MAX_STALENESS, "stale price");
+        return uint256(answer);
+    }
+}`
+    };
+
+    function stripCommentsPreserveLines(src) {
+      let out = '';
+      let i = 0;
+      const n = src.length;
+      while (i < n) {
+        if (src[i] === '/' && src[i + 1] === '/') {
+          while (i < n && src[i] !== '\n') i++;
+        } else if (src[i] === '/' && src[i + 1] === '*') {
+          i += 2;
+          while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+            if (src[i] === '\n') out += '\n';
+            i++;
+          }
+          i += 2;
+        } else {
+          out += src[i++];
+        }
+      }
+      return out;
+    }
+
+    function extractFunctions(clean) {
+      const fns = [];
+      const re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)([^{;]*)\{/g;
+      let m;
+      while ((m = re.exec(clean)) !== null) {
+        const name = m[1];
+        const params = m[2];
+        const header = m[3];
+        const startIdx = m.index;
+        const line = clean.slice(0, startIdx).split('\n').length;
+        let depth = 1;
+        let j = re.lastIndex;
+        while (j < clean.length && depth > 0) {
+          if (clean[j] === '{') depth++;
+          else if (clean[j] === '}') depth--;
+          j++;
+        }
+        const body = clean.slice(re.lastIndex, j - 1);
+        fns.push({ name, params, header, body, line });
+      }
+      return fns;
+    }
+
+    function runAudit(rawSource) {
+      const clean = stripCommentsPreserveLines(rawSource);
+      const fns = extractFunctions(clean);
+      const findings = [];
+      const seen = new Set();
+
+      function pushFinding(ruleId, fnName, line, detail) {
+        const key = ruleId + ':' + fnName + ':' + line;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const r = RULES.find((x) => x.id === ruleId);
+        findings.push({
+          ruleId: r.id,
+          severity: r.sev,
+          title: r.title,
+          fn: fnName,
+          line,
+          detail,
+          remediation: r.rem
+        });
+      }
+
+      const authRe = /\b(onlyOwner|onlyGovernor|onlyAdmin|onlyOperator|onlyOperatorOrOwner|onlyARM|onlyVault|onlyRole|onlyStrategist|onlyGuardian|onlyTimelock|initializer|reinitializer|auth)\b/;
+      const inlineAuthRe = /(msg\.sender\s*==|hasRole\s*\(|_checkOwner|_checkRole|_onlyOwner|isGovernor)/;
+      const privNameRe = /^(initialize|init|upgradeTo|upgradeToAndCall|_authorizeUpgrade|set[A-Z]|update[A-Z]|add[A-Z]|remove[A-Z]|pause|unpause|sweep|rescue|mint|burn|claimGovernance)/;
+
+      for (const fn of fns) {
+        const isExtPub = /\b(external|public)\b/.test(fn.header);
+        const isViewPure = /\b(view|pure)\b/.test(fn.header);
+        const hasAuth = authRe.test(fn.header) || inlineAuthRe.test(fn.body);
+
+        // VAM-001: Unprotected initializer, upgrade, or privileged setter
+        if (isExtPub && !isViewPure && privNameRe.test(fn.name) && !hasAuth) {
+          pushFinding(
+            'VAM-001',
+            fn.name,
+            fn.line,
+            'External/public `' + fn.name + '` lacks an access-control modifier or inline caller authorization guard.'
+          );
+        }
+
+        // VAM-002: External call/transfer before state mutation without nonReentrant
+        if (isExtPub && !isViewPure && !/\bnonReentrant\b/.test(fn.header)) {
+          const extCallMatch = fn.body.match(/(\.call\s*(\{[^}]*\})?\s*\(|\.transfer\s*\(|\.safeTransfer\s*\(|\.transferFrom\s*\()/);
+          if (extCallMatch) {
+            const afterCall = fn.body.slice(extCallMatch.index + extCallMatch[0].length);
+            if (/[A-Za-z_][A-Za-z0-9_\[\]\.]*\s*(\+=|-=|=[^=])/.test(afterCall) && !/^\s*(bool|uint|int|address|bytes|string)\b/.test(afterCall.trim())) {
+              const stateLines = afterCall.split('\n').filter((ln) => {
+                const t = ln.trim();
+                if (!t || t.startsWith('require(') || t.startsWith('if ') || t.startsWith('emit ') || t.startsWith('return')) return false;
+                if (/^(bool|uint\d*|int\d*|address|bytes\d*|string|memory)\b/.test(t)) return false;
+                return /\b[A-Za-z_][A-Za-z0-9_]*(\[[^\]]+\])?\s*(\+=|-=|=[^=])/.test(t);
+              });
+              if (stateLines.length > 0) {
+                pushFinding(
+                  'VAM-002',
+                  fn.name,
+                  fn.line,
+                  '`' + fn.name + '` performs an external value transfer/call before mutating storage state without `nonReentrant`.'
+                );
+              }
+            }
+          }
+        }
+
+        // VAM-003: Beacon / Merkle proof verification missing root/timestamp or replay guard
+        if (/(proof|beacon|merkle)/i.test(fn.name) && isExtPub && !isViewPure) {
+          const hasRootCheck = /(root|timestamp|slot|epoch)/i.test(fn.body) && /(require\s*\(|revert\b)/.test(fn.body);
+          const hasReplayGuard = /(processed|claimed|used|verified|nullifier)[A-Za-z0-9_]*\s*\[/i.test(fn.body);
+          if (!hasRootCheck || !hasReplayGuard) {
+            pushFinding(
+              'VAM-003',
+              fn.name,
+              fn.line,
+              '`' + fn.name + '` handles beacon/Merkle proof verification without both root/freshness validation and a replay guard.'
+            );
+          }
+        }
+
+        // VAM-004: tx.origin or unguarded delegatecall / selfdestruct
+        if (/\btx\.origin\b/.test(fn.body)) {
+          pushFinding(
+            'VAM-004',
+            fn.name,
+            fn.line,
+            '`' + fn.name + '` relies on `tx.origin`, which is vulnerable to phishing/intermediary-contract bypass.'
+          );
+        } else if (/\b(delegatecall|selfdestruct)\b/.test(fn.body) && !hasAuth) {
+          pushFinding(
+            'VAM-004',
+            fn.name,
+            fn.line,
+            '`' + fn.name + '` executes `delegatecall` or `selfdestruct` without strict caller access control.'
+          );
+        }
+
+        // VAM-005: Swap or zap missing slippage / min-output protection
+        if (/(swap|zap)/i.test(fn.name) && isExtPub && !isViewPure) {
+          const hasSlippage = /(minOut|amountOutMin|minAmount|minReturn|amountInMax|maxAmountIn|crossPrice|slippage)/i.test(fn.params + ' ' + fn.body);
+          if (!hasSlippage) {
+            pushFinding(
+              'VAM-005',
+              fn.name,
+              fn.line,
+              '`' + fn.name + '` executes a swap/zap without an explicit slippage or minimum-output parameter.'
+            );
+          }
+        }
+
+        // VAM-006: Rebase / share accounting division before multiplication
+        if (/(rebase|share|asset|convert|preview|redeem|mint|deposit)/i.test(fn.name)) {
+          if (/\([^()\n]*\/[^()\n]*\)\s*\*/.test(fn.body)) {
+            pushFinding(
+              'VAM-006',
+              fn.name,
+              fn.line,
+              '`' + fn.name + '` performs division before multiplication `(a / b) * c`, causing precision truncation in share/rebase math.'
+            );
+          }
+        }
+
+        // VAM-007: Oracle latestRoundData() missing positive price or staleness check
+        if (/latestRoundData\s*\(/.test(fn.body)) {
+          const hasPosCheck = /(answer|price)\s*>\s*0|(answer|price)\s*<=\s*0/.test(fn.body);
+          const hasStaleCheck = /(updatedAt|staleness|heartbeat|MAX_STALENESS|maxDelay)/i.test(fn.body) && /(block\.timestamp|updatedAt\s*==\s*0|updatedAt\s*>\s*0)/.test(fn.body);
+          if (!hasPosCheck || !hasStaleCheck) {
+            pushFinding(
+              'VAM-007',
+              fn.name,
+              fn.line,
+              '`' + fn.name + '` reads `latestRoundData()` without validating both positive price (`answer > 0`) and `updatedAt` freshness.'
+            );
+          }
+        }
+
+        // VAM-008: Missing zero-address validation on privileged address setter
+        if (/^set[A-Z]/.test(fn.name) && isExtPub && /\baddress\s+([A-Za-z_][A-Za-z0-9_]*)/.test(fn.params)) {
+          const hasZeroCheck = /address\s*\(\s*0\s*\)/.test(fn.body);
+          if (!hasZeroCheck) {
+            pushFinding(
+              'VAM-008',
+              fn.name,
+              fn.line,
+              '`' + fn.name + '` updates a privileged address parameter without checking `!= address(0)`.'
+            );
+          }
+        }
+      }
+
+      return findings;
+    }
+
+    function clearEl(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function renderRules() {
+      const grid = document.getElementById('rules-grid');
+      clearEl(grid);
+      for (const r of RULES) {
+        const card = document.createElement('div');
+        card.className = 'rule-card';
+        const strong = document.createElement('strong');
+        strong.textContent = r.id + ' (' + r.sev + ') — ' + r.title;
+        const p = document.createElement('p');
+        p.textContent = r.desc;
+        card.appendChild(strong);
+        card.appendChild(p);
+        grid.appendChild(card);
+      }
+    }
+
+    let lastFindings = [];
+
+    function renderFindings(findings) {
+      lastFindings = findings;
+      const crit = findings.filter((f) => f.severity === 'CRITICAL').length;
+      const high = findings.filter((f) => f.severity === 'HIGH').length;
+      const med = findings.filter((f) => f.severity === 'MEDIUM').length;
+
+      document.getElementById('cnt-crit').textContent = String(crit);
+      document.getElementById('cnt-high').textContent = String(high);
+      document.getElementById('cnt-med').textContent = String(med);
+      document.getElementById('cnt-total').textContent = String(findings.length);
+      document.getElementById('scan-status').textContent =
+        findings.length === 0 ? 'Clean (0 findings)' : findings.length + ' finding(s) detected';
+
+      const wrap = document.getElementById('findings');
+      clearEl(wrap);
+      if (findings.length === 0) {
+        const ok = document.createElement('div');
+        ok.className = 'empty-ok';
+        ok.textContent = 'No static invariant violations detected across VAM-001~VAM-008.';
+        wrap.appendChild(ok);
+        return;
+      }
+
+      for (const f of findings) {
+        const box = document.createElement('div');
+        box.className = 'finding ' + f.severity;
+
+        const head = document.createElement('div');
+        head.className = 'f-head';
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = f.ruleId + ' · ' + f.title;
+        const pill = document.createElement('span');
+        pill.className = 'sev-pill';
+        pill.textContent = f.severity;
+        head.appendChild(titleSpan);
+        head.appendChild(pill);
+
+        const meta = document.createElement('div');
+        meta.className = 'f-meta';
+        meta.textContent = 'function ' + f.fn + '() · line ' + f.line;
+
+        const det = document.createElement('div');
+        det.className = 'f-rem';
+        det.textContent = f.detail + ' Remediation: ' + f.remediation;
+
+        box.appendChild(head);
+        box.appendChild(meta);
+        box.appendChild(det);
+        wrap.appendChild(box);
+      }
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSarif() {
+      const sarif = {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [
+          {
+            tool: {
+              driver: {
+                name: 'VaultARM Audit',
+                version: '1.0.0',
+                informationUri: 'https://ontechnologyco.github.io/vaultarm-audit/',
+                rules: RULES.map((r) => ({
+                  id: r.id,
+                  name: r.title,
+                  shortDescription: { text: r.title },
+                  fullDescription: { text: r.desc },
+                  help: { text: r.rem }
+                }))
+              }
+            },
+            results: lastFindings.map((f) => ({
+              ruleId: f.ruleId,
+              level: f.severity === 'MEDIUM' ? 'warning' : 'error',
+              message: { text: f.detail },
+              locations: [
+                {
+                  physicalLocation: {
+                    artifactLocation: { uri: 'input.sol' },
+                    region: { startLine: f.line }
+                  }
+                }
+              ]
+            }))
+          }
+        ]
+      };
+      downloadFile('vaultarm-audit.sarif.json', JSON.stringify(sarif, null, 2), 'application/sarif+json');
+    }
+
+    const srcEl = document.getElementById('source');
+    function doScan() {
+      renderFindings(runAudit(srcEl.value));
+    }
+
+    document.getElementById('btn-preset-vuln').addEventListener('click', () => {
+      srcEl.value = PRESETS.vuln;
+      doScan();
+    });
+    document.getElementById('btn-preset-partial').addEventListener('click', () => {
+      srcEl.value = PRESETS.partial;
+      doScan();
+    });
+    document.getElementById('btn-preset-safe').addEventListener('click', () => {
+      srcEl.value = PRESETS.safe;
+      doScan();
+    });
+    document.getElementById('btn-scan').addEventListener('click', doScan);
+    document.getElementById('btn-sarif').addEventListener('click', exportSarif);
+    document.getElementById('btn-json').addEventListener('click', () => {
+      downloadFile('vaultarm-audit.json', JSON.stringify({ tool: 'VaultARM Audit', findings: lastFindings }, null, 2), 'application/json');
+    });
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      srcEl.value = '';
+      renderFindings([]);
+    });
+    document.getElementById('sol-file').addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        srcEl.value = String(reader.result || '');
+        doScan();
+      };
+      reader.readAsText(f);
+    });
+
+    renderRules();
+    srcEl.value = PRESETS.vuln;
+    doScan();
+  })();
+  </script>
+</body>
+</html>

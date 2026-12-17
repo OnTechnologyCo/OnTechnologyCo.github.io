@@ -30,6 +30,8 @@
   <url><loc>https://ontechnologyco.github.io/govguard-audit/llms.txt</loc><priority>0.7</priority></url>
   <url><loc>https://ontechnologyco.github.io/bridgeguard-audit/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/bridgeguard-audit/llms.txt</loc><priority>0.7</priority></url>
+  <url><loc>https://ontechnologyco.github.io/vaultarm-audit/</loc><priority>0.9</priority></url>
+  <url><loc>https://ontechnologyco.github.io/vaultarm-audit/llms.txt</loc><priority>0.7</priority></url>
   <url><loc>https://ontechnologyco.github.io/comfyui-workflow-guard/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/agentic-trust-web/</loc><priority>0.9</priority></url>
 </urlset>
