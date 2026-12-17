@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treasury Policy Audit — Client-Side Modular Treasury &amp; Policy Solidity Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for modular treasury kernels, policy modules, minters, bond auctions, oracles, and cross-chain token pools (TPA-001~TPA-008, SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/treasury-policy-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182341;
+      --border: #263459;
+      --text: #e6edf8;
+      --muted: #9fb0d0;
+      --accent: #4f8cff;
+      --accent-2: #38d9a9;
+      --crit: #ff5c7a;
+      --high: #ff9f43;
+      --med: #ffd166;
+      --ok: #38d9a9;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #101935 0%, #0b1020 100%);
+      padding: 20px 24px;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(79, 140, 255, 0.16);
+      color: #8cb6ff;
+      border: 1px solid rgba(79, 140, 255, 0.35);
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 13px; margin-left: 14px; }
+    nav a:hover { color: var(--text); }
+    main { padding: 20px 24px 48px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button, .file-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover, .file-btn:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { filter: brightness(1.08); }
+    button.active { background: rgba(79, 140, 255, 0.22); border-color: var(--accent); color: #cfe0ff; }
+    textarea {
+      width: 100%;
+      min-height: 410px;
+      background: #080d1a;
+      color: #dbe7ff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-n { font-size: 22px; font-weight: 700; }
+    .stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .finding {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .finding-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
+    .sev-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .sev-CRITICAL { background: rgba(255, 92, 122, 0.18); color: var(--crit); }
+    .sev-HIGH { background: rgba(255, 159, 67, 0.18); color: var(--high); }
+    .sev-MEDIUM { background: rgba(255, 209, 102, 0.18); color: var(--med); }
+    .finding-msg { margin: 6px 0; font-size: 12.5px; color: var(--muted); }
+    .finding-code {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #cfe0ff;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .empty {
+      padding: 22px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 18px; }
+    .rule-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+    }
+    .rule-item strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 24px;
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+    }
+    footer a { color: #8cb6ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-bar">
+        <div class="brand">
+          <h1>Treasury Policy Audit</h1>
+          <span class="badge">100% Client-Side · Zero Retention</span>
+        </div>
+        <nav>
+          <a href="https://ontechnologyco.github.io/">All Tools</a>
+          <a href="https://ontechnologyco.github.io/treasury-policy-audit/llms.txt">llms.txt</a>
+        </nav>
+      </div>
+      <p class="subtitle">
+        Browser-side Solidity static security scanner for modular treasury kernels, policy modules, minters, bond auctions, price oracles, and cross-chain token pools (8 rules: TPA-001~TPA-008 · SARIF 2.1.0 &amp; JSON export).
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Solidity Contract Source</h2>
+        <div class="toolbar">
+          <button type="button" id="btn-preset-treasury">Preset 1: Treasury &amp; Policy</button>
+          <button type="button" id="btn-preset-auction">Preset 2: Auction &amp; Bridge</button>
+          <button type="button" id="btn-preset-safe">Preset 3: Safe Policy</button>
+          <label class="file-btn">
+            Upload .sol
+            <input type="file" id="file-input" accept=".sol,.txt" style="display:none" />
+          </label>
+          <button type="button" class="primary" id="btn-scan">Run Audit</button>
+        </div>
+        <textarea id="code-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Audit Findings</h2>
+        <div class="stats">
+          <div class="stat"><div class="stat-n" id="st-total">0</div><div class="stat-l">Total</div></div>
+          <div class="stat"><div class="stat-n c-crit" id="st-crit">0</div><div class="stat-l">Critical</div></div>
+          <div class="stat"><div class="stat-n c-high" id="st-high">0</div><div class="stat-l">High</div></div>
+          <div class="stat"><div class="stat-n c-med" id="st-med">0</div><div class="stat-l">Medium</div></div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="active" data-sev="ALL">All</button>
+          <button type="button" data-sev="CRITICAL">Critical</button>
+          <button type="button" data-sev="HIGH">High</button>
+          <button type="button" data-sev="MEDIUM">Medium</button>
+          <button type="button" id="btn-export-sarif">Export SARIF 2.1.0</button>
+          <button type="button" id="btn-export-json">Export JSON</button>
+        </div>
+        <div id="findings-list"></div>
+      </section>
+    </div>
+
+    <section style="margin-top: 22px;">
+      <h2 style="font-size: 16px; margin-bottom: 10px;">Invariant Rule Reference (TPA-001 ~ TPA-008)</h2>
+      <div class="rules-grid" id="rules-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    Built by <a href="https://ontechnologyco.github.io/">OnTechnologyCo</a> · Runs 100% locally in your browser · No source code leaves your device.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var RULES = [
+        {
+          id: 'TPA-001',
+          severity: 'CRITICAL',
+          title: 'Unprotected Treasury / Minter / Policy Action',
+          desc: 'External/public reserve withdrawal, mint, burn, rescue, or policy dependency hook lacks access-control modifier or inline authorization check.'
+        },
+        {
+          id: 'TPA-002',
+          severity: 'CRITICAL',
+          title: 'External Call Before State Update (CEI Reentrancy)',
+          desc: 'External value transfer or low-level call occurs before storage state mutation inside a function without a reentrancy guard.'
+        },
+        {
+          id: 'TPA-003',
+          severity: 'CRITICAL',
+          title: 'Unchecked Oracle Staleness or Non-Positive Price',
+          desc: 'Oracle latestRoundData() result is consumed without checking updatedAt staleness or answer <= 0.'
+        },
+        {
+          id: 'TPA-004',
+          severity: 'HIGH',
+          title: 'Unsafe Narrow Downcast or Precision-Loss Division',
+          desc: 'Unbounded downcast to uint32/uint48/uint96/uint128 or division-before-multiplication risks silent truncation.'
+        },
+        {
+          id: 'TPA-005',
+          severity: 'HIGH',
+          title: 'Missing Slippage or Minimum Output Guard',
+          desc: 'Auction bid, swap, convert, or reclaim entrypoint lacks a minimum output (minOut) or maximum input bound check.'
+        },
+        {
+          id: 'TPA-006',
+          severity: 'HIGH',
+          title: 'Unchecked Cross-Chain Message Origin',
+          desc: 'Cross-chain receiver (ccipReceive/lzReceive) executes mint/release without validating trusted source chain selector or sender.'
+        },
+        {
+          id: 'TPA-007',
+          severity: 'HIGH',
+          title: 'Unchecked ERC20 Return Value',
+          desc: 'Raw ERC20 transfer/transferFrom/approve call ignores return boolean instead of using SafeERC20.'
+        },
+        {
+          id: 'TPA-008',
+          severity: 'MEDIUM',
+          title: 'Governance Setter Missing Zero-Address / Bounds Check',
+          desc: 'Privileged configuration setter updates critical address or parameter without zero-address or upper-bound validation.'
+        }
+      ];
+
+      var PRESETS = {
+        treasury: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'contract SampleTreasuryPolicy {',
+          '    mapping(address => uint256) public balances;',
+          '    address public reserveToken;',
+          '    address public priceFeed;',
+          '',
+          '    // TPA-001: Missing access control on sensitive treasury action',
+          '    function withdrawReserves(address to, uint256 amount) external {',
+          '        // TPA-007: Unchecked ERC20 transfer return value',
+          '        IERC20(reserveToken).transfer(to, amount);',
+          '    }',
+          '',
+          '    // TPA-002: External call before state update without nonReentrant',
+          '    function claimReward(address recipient) external {',
+          '        uint256 owed = balances[msg.sender];',
+          '        (bool ok, ) = recipient.call{value: owed}("");',
+          '        require(ok, "transfer failed");',
+          '        balances[msg.sender] = 0;',
+          '    }',
+          '',
+          '    // TPA-003: Oracle latestRoundData without staleness or answer > 0 check',
+          '    function getSpotPrice() external view returns (uint256) {',
+          '        (, int256 answer, , , ) = IAggregator(priceFeed).latestRoundData();',
+          '        return uint256(answer);',
+          '    }',
+          '}'
+        ].join('\n'),
+
+        auction: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'contract SampleAuctionBridgePolicy {',
+          '    address public treasury;',
+          '    uint48 public lastTick;',
+          '    uint256 public totalFilled;',
+          '',
+          '    // TPA-004: Division before multiplication and unchecked downcast',
+          '    function computeScaledPayout(uint256 amount, uint256 rate, uint256 denom) external returns (uint256) {',
+          '        lastTick = uint48(amount);',
+          '        return (amount / denom) * rate;',
+          '    }',
+          '',
+          '    // TPA-005: Auction bid missing minOut slippage guard',
+          '    function bid(uint256 depositAmount) external returns (uint256 out) {',
+          '        totalFilled += depositAmount;',
+          '        out = depositAmount;',
+          '    }',
+          '',
+          '    // TPA-006: Cross-chain receiver missing source chain/sender validation',
+          '    function ccipReceive(bytes calldata payload) external {',
+          '        totalFilled += payload.length;',
+          '    }',
+          '',
+          '    // TPA-008: Admin setter missing zero-address check',
+          '    function setTreasury(address newTreasury) external onlyAdmin {',
+          '        treasury = newTreasury;',
+          '    }',
+          '}'
+        ].join('\n'),
+
+        safe: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'contract SafeTreasuryPolicy {',
+          '    mapping(address => uint256) public balances;',
+          '    address public treasury;',
+          '    uint256 public constant MAX_AGE = 3600;',
+          '',
+          '    modifier onlyAdmin() { require(msg.sender == treasury, "auth"); _; }',
+          '    modifier nonReentrant() { _; }',
+          '',
+          '    function withdrawReserves(address to, uint256 amount) external onlyAdmin nonReentrant {',
+          '        require(to != address(0), "zero");',
+          '        IERC20(treasury).safeTransfer(to, amount);',
+          '    }',
+          '',
+          '    function claimReward(address recipient) external nonReentrant {',
+          '        uint256 owed = balances[msg.sender];',
+          '        balances[msg.sender] = 0;',
+          '        (bool ok, ) = recipient.call{value: owed}("");',
+          '        require(ok, "fail");',
+          '    }',
+          '',
+          '    function getSpotPrice(address feed) external view returns (uint256) {',
+          '        (, int256 answer, , uint256 updatedAt, ) = IAggregator(feed).latestRoundData();',
+          '        require(answer > 0 && block.timestamp - updatedAt <= MAX_AGE, "stale");',
+          '        return uint256(answer);',
+          '    }',
+          '',
+          '    function bid(uint256 depositAmount, uint256 minOut) external nonReentrant returns (uint256 out) {',
+          '        out = (depositAmount * 1e18) / 1e18;',
+          '        require(out >= minOut, "slippage");',
+          '    }',
+          '',
+          '    function setTreasury(address newTreasury) external onlyAdmin {',
+          '        require(newTreasury != address(0), "zero");',
+          '        treasury = newTreasury;',
+          '    }',
+          '}'
+        ].join('\n')
+      };
+
+      var lastFindings = [];
+      var activeSeverity = 'ALL';
+
+      function stripComments(src) {
+        return src
+          .replace(/\/\*[\s\S]*?\*\//g, function (m) { return m.replace(/[^\n]/g, ' '); })
+          .replace(/\/\/[^\n]*/g, function (m) { return ' '.repeat(m.length); });
+      }
+
+      function lineNumberAt(src, index) {
+        return src.slice(0, index).split('\n').length;
+      }
+
+      function extractFunctions(cleanSrc, rawLines) {
+        var fns = [];
+        var re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)([^{;]*)\{/g;
+        var m;
+        while ((m = re.exec(cleanSrc)) !== null) {
+          var startIdx = m.index;
+          var braceIdx = cleanSrc.indexOf('{', m.index + m[0].length - 1);
+          var depth = 0;
+          var endIdx = braceIdx;
+          for (var i = braceIdx; i < cleanSrc.length; i++) {
+            if (cleanSrc[i] === '{') depth++;
+            else if (cleanSrc[i] === '}') {
+              depth--;
+              if (depth === 0) { endIdx = i; break; }
+            }
+          }
+          var line = lineNumberAt(cleanSrc, startIdx);
+          fns.push({
+            name: m[1],
+            params: m[2],
+            header: m[3],
+            body: cleanSrc.slice(braceIdx, endIdx + 1),
+            bodyStart: braceIdx,
+            line: line,
+            snippet: (rawLines[line - 1] || '').trim()
+          });
+        }
+        return fns;
+      }
+
+      function analyze(source) {
+        var findings = [];
+        var clean = stripComments(source);
+        var rawLines = source.split('\n');
+        var fns = extractFunctions(clean, rawLines);
+        var seen = {};
+
+        function pushFinding(ruleId, line, msg, snippet) {
+          var key = ruleId + ':' + line;
+          if (seen[key]) return;
+          seen[key] = true;
+          var meta = RULES.filter(function (r) { return r.id === ruleId; })[0];
+          findings.push({
+            ruleId: ruleId,
+            severity: meta.severity,
+            title: meta.title,
+            line: line,
+            message: msg,
+            snippet: snippet || (rawLines[line - 1] || '').trim()
+          });
+        }
+
+        fns.forEach(function (fn) {
+          var isPublic = /\b(external|public)\b/.test(fn.header);
+          var hasAuth = /\b(onlyOwner|onlyAdmin|onlyRole|onlyKernel|onlyGovernance|permissioned|onlyGuardian|onlyManager|onlyOperator|onlyAuthorized)\b/i.test(fn.header)
+            || /(_authorize|require\s*\(\s*msg\.sender|if\s*\(\s*msg\.sender\s*!=)/i.test(fn.body);
+          var hasReentrancyGuard = /\bnonReentrant\b/.test(fn.header);
+
+          // TPA-001: Unprotected sensitive treasury/minter/policy action
+          if (isPublic && /^(withdrawReserves|mint|mintOhm|burn|burnOhm|rescue|sweep|configureDependencies|emergencyWithdraw|drain)$/i.test(fn.name) && !hasAuth) {
+            pushFinding('TPA-001', fn.line, 'Sensitive function "' + fn.name + '" is publicly callable without access-control guard.', fn.snippet);
+          }
+
+          // TPA-002: CEI Reentrancy (external call before state mutation)
+          if (isPublic && !hasReentrancyGuard) {
+            var callMatch = /(\.call\s*\{|\.call\s*\(|safeTransfer\s*\(|safeTransferFrom\s*\()/.exec(fn.body);
+            if (callMatch) {
+              var afterCall = fn.body.slice(callMatch.index + callMatch[0].length);
+              var mutMatch = /\b[A-Za-z_][A-Za-z0-9_]*(\[[^\]]+\])?\s*(\+|-)?=\s*[^=]/.exec(afterCall);
+              if (mutMatch && !/^\s*(bool|uint|int|address|bytes)\b/.test(mutMatch[0])) {
+                var callLine = lineNumberAt(clean, fn.bodyStart + callMatch.index);
+                pushFinding('TPA-002', callLine, 'State mutation occurs after external call in "' + fn.name + '" without nonReentrant.', (rawLines[callLine - 1] || '').trim());
+              }
+            }
+          }
+
+          // TPA-003: Oracle staleness / non-positive check
+          var oracleMatch = /\blatestRoundData\s*\(/.exec(fn.body);
+          if (oracleMatch) {
+            var hasStale = /(updatedAt|stale|MAX_AGE|heartbeat|answeredInRound)/i.test(fn.body);
+            var hasPos = /(answer\s*>\s*0|answer\s*<=\s*0|price\s*>\s*0|price\s*<=\s*0)/i.test(fn.body);
+            if (!hasStale || !hasPos) {
+              var oLine = lineNumberAt(clean, fn.bodyStart + oracleMatch.index);
+              pushFinding('TPA-003', oLine, 'latestRoundData() in "' + fn.name + '" missing staleness (updatedAt) or positive answer check.', (rawLines[oLine - 1] || '').trim());
+            }
+          }
+
+          // TPA-004: Unsafe narrow downcast or division-before-multiplication
+          var castMatch = /\b(uint32|uint48|uint64|uint96|uint128)\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\s*\)/.exec(fn.body);
+          if (castMatch && !/(SafeCast|type\s*\(\s*uint|<=|>=|<|>)/.test(fn.body)) {
+            var cLine = lineNumberAt(clean, fn.bodyStart + castMatch.index);
+            pushFinding('TPA-004', cLine, 'Unchecked narrow downcast "' + castMatch[0] + '" in "' + fn.name + '".', (rawLines[cLine - 1] || '').trim());
+          }
+          var divMulMatch = /\([^)]*\/[^)]*\)\s*\*/.exec(fn.body);
+          if (divMulMatch) {
+            var dLine = lineNumberAt(clean, fn.bodyStart + divMulMatch.index);
+            pushFinding('TPA-004', dLine, 'Division before multiplication in "' + fn.name + '" may cause precision loss.', (rawLines[dLine - 1] || '').trim());
+          }
+
+          // TPA-005: Missing slippage / minOut guard
+          if (isPublic && /^(bid|swap|convert|reclaim|redeemFor|exchange)$/i.test(fn.name)) {
+            var hasSlippage = /(minOut|minAmount|minOhmOut|maxIn|slippage|minReturn)/i.test(fn.params + ' ' + fn.body);
+            if (!hasSlippage) {
+              pushFinding('TPA-005', fn.line, 'Market/conversion function "' + fn.name + '" lacks a minimum output (minOut) slippage guard.', fn.snippet);
+            }
+          }
+
+          // TPA-006: Unchecked cross-chain message origin
+          if (/^(ccipReceive|_ccipReceive|lzReceive|_lzReceive|onMessageReceived)$/i.test(fn.name)) {
+            var hasOriginCheck = /(sourceChainSelector|trustedRemote|srcChain|allowlisted|onlyRouter)/i.test(fn.header + ' ' + fn.body);
+            if (!hasOriginCheck) {
+              pushFinding('TPA-006', fn.line, 'Cross-chain receiver "' + fn.name + '" lacks source chain selector or trusted sender validation.', fn.snippet);
+            }
+          }
+
+          // TPA-007: Unchecked ERC20 transfer/transferFrom/approve
+          var ercRe = /\.(transfer|transferFrom|approve)\s*\(/g;
+          var em;
+          while ((em = ercRe.exec(fn.body)) !== null) {
+            var lineStart = fn.body.lastIndexOf('\n', em.index) + 1;
+            var lineText = fn.body.slice(lineStart, fn.body.indexOf('\n', em.index) === -1 ? fn.body.length : fn.body.indexOf('\n', em.index));
+            if (!/(require\s*\(|if\s*\(|bool\s+|super\.|safeTransfer|safeApprove|forceApprove)/.test(lineText)) {
+              var eLine = lineNumberAt(clean, fn.bodyStart + em.index);
+              pushFinding('TPA-007', eLine, 'Raw ERC20 .' + em[1] + '() return value is unchecked in "' + fn.name + '". Use SafeERC20.', (rawLines[eLine - 1] || '').trim());
+            }
+          }
+
+          // TPA-008: Governance setter missing zero-address check
+          if (isPublic && /^set[A-Z]/.test(fn.name) && /\baddress\b/.test(fn.params)) {
+            if (!/(address\s*\(\s*0\s*\)|ZeroAddress|InvalidAddress|InvalidRecipient)/i.test(fn.body)) {
+              pushFinding('TPA-008', fn.line, 'Address setter "' + fn.name + '" lacks a zero-address validation check.', fn.snippet);
+            }
+          }
+        });
+
+        var order = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 };
+        findings.sort(function (a, b) {
+          return (order[a.severity] - order[b.severity]) || (a.line - b.line);
+        });
+        return findings;
+      }
+
+      function renderRules() {
+        var grid = document.getElementById('rules-grid');
+        grid.replaceChildren();
+        RULES.forEach(function (r) {
+          var box = document.createElement('div');
+          box.className = 'rule-item';
+          var title = document.createElement('strong');
+          title.textContent = r.id + ' [' + r.severity + '] · ' + r.title;
+          var p = document.createElement('div');
+          p.style.color = '#9fb0d0';
+          p.textContent = r.desc;
+          box.appendChild(title);
+          box.appendChild(p);
+          grid.appendChild(box);
+        });
+      }
+
+      function renderFindings() {
+        var crit = 0, high = 0, med = 0;
+        lastFindings.forEach(function (f) {
+          if (f.severity === 'CRITICAL') crit++;
+          else if (f.severity === 'HIGH') high++;
+          else med++;
+        });
+        document.getElementById('st-total').textContent = String(lastFindings.length);
+        document.getElementById('st-crit').textContent = String(crit);
+        document.getElementById('st-high').textContent = String(high);
+        document.getElementById('st-med').textContent = String(med);
+
+        var filtered = activeSeverity === 'ALL'
+          ? lastFindings
+          : lastFindings.filter(function (f) { return f.severity === activeSeverity; });
+
+        var list = document.getElementById('findings-list');
+        list.replaceChildren();
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = lastFindings.length === 0
+            ? 'No TPA-001~TPA-008 findings detected. Contract passed static checks.'
+            : 'No findings match the selected severity filter.';
+          list.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (f) {
+          var card = document.createElement('div');
+          card.className = 'finding ' + f.severity;
+
+          var head = document.createElement('div');
+          head.className = 'finding-head';
+
+          var left = document.createElement('span');
+          left.textContent = f.ruleId + ' · ' + f.title + ' (Line ' + f.line + ')';
+
+          var pill = document.createElement('span');
+          pill.className = 'sev-pill sev-' + f.severity;
+          pill.textContent = f.severity;
+
+          head.appendChild(left);
+          head.appendChild(pill);
+
+          var msg = document.createElement('div');
+          msg.className = 'finding-msg';
+          msg.textContent = f.message;
+
+          var code = document.createElement('div');
+          code.className = 'finding-code';
+          code.textContent = 'L' + f.line + ': ' + f.snippet;
+
+          card.appendChild(head);
+          card.appendChild(msg);
+          card.appendChild(code);
+          list.appendChild(card);
+        });
+      }
+
+      function runScan() {
+        var src = document.getElementById('code-input').value;
+        lastFindings = analyze(src);
+        renderFindings();
+      }
+
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportSarif() {
+        var levelMap = { CRITICAL: 'error', HIGH: 'error', MEDIUM: 'warning' };
+        var sarif = {
+          $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+          version: '2.1.0',
+          runs: [{
+            tool: {
+              driver: {
+                name: 'TreasuryPolicyAudit',
+                version: '1.0.0',
+                informationUri: 'https://ontechnologyco.github.io/treasury-policy-audit/',
+                rules: RULES.map(function (r) {
+                  return {
+                    id: r.id,
+                    name: r.title,
+                    shortDescription: { text: r.title },
+                    fullDescription: { text: r.desc },
+                    defaultConfiguration: { level: levelMap[r.severity] || 'warning' }
+                  };
+                })
+              }
+            },
+            results: lastFindings.map(function (f) {
+              return {
+                ruleId: f.ruleId,
+                level: levelMap[f.severity] || 'warning',
+                message: { text: f.message },
+                locations: [{
+                  physicalLocation: {
+                    artifactLocation: { uri: 'contract.sol' },
+                    region: { startLine: f.line }
+                  }
+                }]
+              };
+            })
+          }]
+        };
+        downloadFile('treasury-policy-audit.sarif', JSON.stringify(sarif, null, 2), 'application/sarif+json');
+      }
+
+      function exportJson() {
+        var payload = {
+          tool: 'TreasuryPolicyAudit',
+          version: '1.0.0',
+          total: lastFindings.length,
+          findings: lastFindings
+        };
+        downloadFile('treasury-policy-audit.json', JSON.stringify(payload, null, 2), 'application/json');
+      }
+
+      document.getElementById('btn-preset-treasury').addEventListener('click', function () {
+        document.getElementById('code-input').value = PRESETS.treasury;
+        runScan();
+      });
+      document.getElementById('btn-preset-auction').addEventListener('click', function () {
+        document.getElementById('code-input').value = PRESETS.auction;
+        runScan();
+      });
+      document.getElementById('btn-preset-safe').addEventListener('click', function () {
+        document.getElementById('code-input').value = PRESETS.safe;
+        runScan();
+      });
+      document.getElementById('btn-scan').addEventListener('click', runScan);
+      document.getElementById('btn-export-sarif').addEventListener('click', exportSarif);
+      document.getElementById('btn-export-json').addEventListener('click', exportJson);
+
+      document.getElementById('file-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          document.getElementById('code-input').value = String(ev.target.result || '');
+          runScan();
+        };
+        reader.readAsText(file);
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll('button[data-sev]')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeSeverity = btn.getAttribute('data-sev');
+          Array.prototype.slice.call(document.querySelectorAll('button[data-sev]')).forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderFindings();
+        });
+      });
+
+      renderRules();
+      document.getElementById('code-input').value = PRESETS.treasury;
+      runScan();
+    })();
+  </script>
+</body>
+</html>
