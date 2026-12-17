@@ -1,0 +1,24 @@
+# DVTGuard Audit
+
+> 100% browser-side, zero-retention Distributed Validator Technology (DVT), Validator Cluster, Operator Fee & Staking Solidity Static Security Scanner.
+
+## Live URL
+- Web App: https://ontechnologyco.github.io/dvtguard-audit/
+- Source: https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/dvtguard-audit
+- Hub: https://ontechnologyco.github.io/
+
+## Security Invariants (DVT-001 ~ DVT-008)
+- DVT-001 (CRITICAL): Unprotected module delegatecall without access control or allowlisted registry
+- DVT-002 (CRITICAL): Unprotected UUPS _authorizeUpgrade or unguarded public initialize
+- DVT-003 (HIGH): Cluster/operator withdrawal or liquidation reentrancy (CEI violation without nonReentrant)
+- DVT-004 (HIGH): Unchecked low-level .call or raw ERC20 transfer/transferFrom return value
+- DVT-005 (HIGH): Operator/network fee or liquidation threshold mutation without bounds check
+- DVT-006 (HIGH): Cluster balance/validator mutation missing cluster hash or active/solvency validation
+- DVT-007 (MEDIUM): Unsafe narrowing downcast (uint32/64/96/128) on accounting/fee/balance values
+- DVT-008 (MEDIUM): Precision loss via division before multiplication in reward/fee/burn-rate math
+
+## Features
+- Local `.sol` file upload and instant client-side parsing (zero server transmission)
+- 3 generic synthetic test presets (vulnerable registry, vulnerable cluster, hardened registry)
+- Severity filter (ALL / CRITICAL / HIGH / MEDIUM)
+- JSON and SARIF 2.1.0 report export for GitHub Code Scanning / CI pipelines
