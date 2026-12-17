@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liquid Staking Audit — Validator Vault &amp; Pool Solidity Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for liquid staking pools, validator withdrawal vaults, node operator registries, exchange-rate oracles, and collateral slashing modules (LST-001~LST-008, SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/liquid-staking-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel2: #182342;
+      --border: #26355d;
+      --text: #e6edf9;
+      --muted: #9fb0d3;
+      --accent: #38bdf8;
+      --crit: #f43f5e;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #101830 0%, #0b1020 100%);
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--panel);
+    }
+    main { padding: 20px 24px 40px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button, .file-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button:hover, .file-btn:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    button.active { border-color: var(--accent); background: #1e3a5f; }
+    input[type="file"] { display: none; }
+    textarea {
+      width: 100%;
+      min-height: 410px;
+      background: #080d1a;
+      color: #dbeafe;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 700; font-family: var(--mono); }
+    .stat .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .finding {
+      background: #0d1528;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .finding.sev-CRITICAL { border-left-color: var(--crit); }
+    .finding.sev-HIGH { border-left-color: var(--high); }
+    .finding.sev-MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: var(--panel2);
+    }
+    .badge.CRITICAL { color: #fecdd3; background: rgba(244,63,94,0.22); }
+    .badge.HIGH { color: #fed7aa; background: rgba(249,115,22,0.22); }
+    .badge.MEDIUM { color: #fef08a; background: rgba(234,179,8,0.2); }
+    .f-title { font-weight: 600; font-size: 0.9rem; margin-top: 4px; }
+    .f-msg { font-size: 0.83rem; color: var(--muted); margin-top: 4px; }
+    .f-code {
+      margin-top: 6px;
+      background: #070b15;
+      border: 1px solid #1e2a4a;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--ok);
+      border: 1px dashed #1f4d36;
+      border-radius: 8px;
+      background: rgba(34,197,94,0.06);
+      font-size: 0.9rem;
+    }
+    .rules-list {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .rule-item {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .rule-item strong { font-family: var(--mono); color: var(--accent); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 16px 24px 28px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <h1>Liquid Staking Audit</h1>
+        <div class="nav-links">
+          <a href="https://ontechnologyco.github.io/">All Tools Hub</a>
+          <a href="https://ontechnologyco.github.io/liquid-staking-audit/llms.txt">llms.txt</a>
+        </div>
+      </div>
+      <div class="sub">100% client-side, zero-retention Solidity static security scanner for liquid staking pools, validator withdrawal vaults, node registries, exchange-rate oracles, and collateral slashing modules (LST-001 ~ LST-008).</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Solidity Source Input</h2>
+        <div class="toolbar">
+          <button type="button" id="btn-preset-vuln">Preset: Vulnerable Vault</button>
+          <button type="button" id="btn-preset-safe">Preset: Hardened Vault</button>
+          <button type="button" id="btn-preset-edge">Preset: Edge Cases</button>
+          <label class="file-btn" for="file-sol">Upload .sol</label>
+          <input type="file" id="file-sol" accept=".sol,.txt" />
+          <button type="button" class="primary" id="btn-scan">Run Audit</button>
+        </div>
+        <textarea id="source-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Audit Findings</h2>
+        <div class="stats">
+          <div class="stat"><div class="num" id="cnt-total">0</div><div class="lbl">Total</div></div>
+          <div class="stat"><div class="num c-crit" id="cnt-crit">0</div><div class="lbl">Critical</div></div>
+          <div class="stat"><div class="num c-high" id="cnt-high">0</div><div class="lbl">High</div></div>
+          <div class="stat"><div class="num c-med" id="cnt-med">0</div><div class="lbl">Medium</div></div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="filter-btn active" data-sev="ALL">All</button>
+          <button type="button" class="filter-btn" data-sev="CRITICAL">Critical</button>
+          <button type="button" class="filter-btn" data-sev="HIGH">High</button>
+          <button type="button" class="filter-btn" data-sev="MEDIUM">Medium</button>
+          <button type="button" id="btn-json">Export JSON</button>
+          <button type="button" id="btn-sarif">Export SARIF 2.1.0</button>
+        </div>
+        <div id="findings-list" class="findings"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Rule Reference (LST-001 ~ LST-008)</h2>
+      <div id="rules-ref" class="rules-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    Runs completely locally in your browser. No source code is uploaded or retained.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RULES = [
+        {
+          id: 'LST-001',
+          severity: 'CRITICAL',
+          title: 'Unchecked Native ETH Low-Level Transfer',
+          desc: 'Low-level .call{value:...} return boolean is ignored, risking silent ETH payout failure in withdrawal or reward vaults.'
+        },
+        {
+          id: 'LST-002',
+          severity: 'CRITICAL',
+          title: 'Unprotected Validator Registry, Pool Parameter, or Initializer Setter',
+          desc: 'External/public initialize, set*, update*, or register* function lacks access-control or initializer guard.'
+        },
+        {
+          id: 'LST-003',
+          severity: 'CRITICAL',
+          title: 'Exchange Rate or Oracle Report Missing Bounds or Quorum Guard',
+          desc: 'Exchange-rate or balance report function updates accounting without rate-change bounds, quorum check, or inspection guard.'
+        },
+        {
+          id: 'LST-004',
+          severity: 'HIGH',
+          title: 'Raw ERC20 transfer / transferFrom / approve Without Safe Wrapper',
+          desc: 'Direct ERC20 call ignores return value instead of checking bool or using SafeERC20.'
+        },
+        {
+          id: 'LST-005',
+          severity: 'HIGH',
+          title: 'Withdrawal Claim or Validator Settlement Missing Reentrancy Guard',
+          desc: 'External claim, withdraw, or settle function performs an external call without nonReentrant protection.'
+        },
+        {
+          id: 'LST-006',
+          severity: 'HIGH',
+          title: 'Slashing or Collateral Auction Action Missing Cap or Sufficiency Check',
+          desc: 'Slashing or auction bid/lot function lacks collateral cap, minimum bid, or balance sufficiency check.'
+        },
+        {
+          id: 'LST-007',
+          severity: 'MEDIUM',
+          title: 'Upgradeable Staking Contract Missing _disableInitializers()',
+          desc: 'Contract inheriting Initializable or UUPSUpgradeable omits _disableInitializers() in its constructor.'
+        },
+        {
+          id: 'LST-008',
+          severity: 'MEDIUM',
+          title: 'Deposit, Stake, or Unstake Entry Missing Zero-Amount or Slippage Guard',
+          desc: 'Public stake, deposit, or requestWithdraw entrypoint lacks zero-amount or minimum-shares slippage validation.'
+        }
+      ];
+
+      const PRESETS = {
+        vuln: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract VulnerableLiquidStakingVault is Initializable {',
+          '    address public oracle;',
+          '    uint256 public exchangeRate;',
+          '    mapping(address => uint256) public collateral;',
+          '    IERC20 public bondToken;',
+          '',
+          '    function initialize(address _oracle) external {',
+          '        oracle = _oracle;',
+          '    }',
+          '',
+          '    function deposit(uint256 minShares) external payable {',
+          '        exchangeRate = exchangeRate;',
+          '    }',
+          '',
+          '    function submitExchangeRate(uint256 newTotalEth, uint256 newSupply) external {',
+          '        exchangeRate = (newTotalEth * 1e18) / newSupply;',
+          '    }',
+          '',
+          '    function claimWithdrawal(address payable recipient, uint256 amount) external {',
+          '        recipient.call{value: amount}("");',
+          '    }',
+          '',
+          '    function approveBondSpender(address spender) external {',
+          '        bondToken.approve(spender, type(uint256).max);',
+          '    }',
+          '',
+          '    function slashOperator(address operator, uint256 penalty) external {',
+          '        collateral[operator] -= penalty;',
+          '    }',
+          '}'
+        ].join('\n'),
+        safe: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract HardenedLiquidStakingVault is Initializable, ReentrancyGuard {',
+          '    using SafeERC20 for IERC20;',
+          '    address public admin;',
+          '    uint256 public exchangeRate;',
+          '    uint256 public maxRateChangeBps;',
+          '    mapping(address => uint256) public collateral;',
+          '    IERC20 public bondToken;',
+          '',
+          '    constructor() {',
+          '        _disableInitializers();',
+          '    }',
+          '',
+          '    function initialize(address _admin) external initializer {',
+          '        require(_admin != address(0), "zero");',
+          '        admin = _admin;',
+          '    }',
+          '',
+          '    function deposit(uint256 minShares) external payable nonReentrant {',
+          '        require(msg.value > 0, "zero deposit");',
+          '        uint256 shares = (msg.value * 1e18) / exchangeRate;',
+          '        require(shares >= minShares, "slippage");',
+          '    }',
+          '',
+          '    function submitExchangeRate(uint256 newRate, uint256 quorumCount) external onlyRole(ORACLE_ROLE) {',
+          '        require(quorumCount >= 3, "quorum");',
+          '        require(newRate <= exchangeRate + maxRateChangeBps, "rate bound");',
+          '        exchangeRate = newRate;',
+          '    }',
+          '',
+          '    function claimWithdrawal(address payable recipient, uint256 amount) external nonReentrant {',
+          '        require(amount > 0, "zero");',
+          '        (bool ok, ) = recipient.call{value: amount}("");',
+          '        require(ok, "eth transfer failed");',
+          '    }',
+          '',
+          '    function approveBondSpender(address spender) external onlyRole(MANAGER_ROLE) {',
+          '        bondToken.safeApprove(spender, type(uint256).max);',
+          '    }',
+          '',
+          '    function slashOperator(address operator, uint256 penalty) external onlyRole(SLASHER_ROLE) nonReentrant {',
+          '        uint256 capped = penalty > collateral[operator] ? collateral[operator] : penalty;',
+          '        require(capped > 0, "no collateral");',
+          '        collateral[operator] -= capped;',
+          '    }',
+          '}'
+        ].join('\n'),
+        edge: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract EdgeValidatorVault is ReentrancyGuard {',
+          '    IERC20 public rewardToken;',
+          '    mapping(address => uint256) public shares;',
+          '',
+          '    function settleValidator(address payable to, uint256 amount) external {',
+          '        (bool sent, ) = to.call{value: amount}("");',
+          '        require(sent, "failed");',
+          '    }',
+          '',
+          '    function sweepReward(address to, uint256 amount) external onlyOwner {',
+          '        rewardToken.transfer(to, amount);',
+          '    }',
+          '',
+          '    function stake(uint256 amount) external {',
+          '        shares[msg.sender] += amount;',
+          '    }',
+          '}'
+        ].join('\n')
+      };
+
+      function stripCommentsPreserveLines(src) {
+        let out = '';
+        let i = 0;
+        const n = src.length;
+        while (i < n) {
+          if (src[i] === '/' && src[i + 1] === '/') {
+            while (i < n && src[i] !== '\n') { out += ' '; i++; }
+          } else if (src[i] === '/' && src[i + 1] === '*') {
+            out += '  ';
+            i += 2;
+            while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+              out += src[i] === '\n' ? '\n' : ' ';
+              i++;
+            }
+            if (i < n) { out += '  '; i += 2; }
+          } else {
+            out += src[i];
+            i++;
+          }
+        }
+        return out;
+      }
+
+      function lineNumberAt(text, idx) {
+        let line = 1;
+        for (let i = 0; i < idx && i < text.length; i++) {
+          if (text[i] === '\n') line++;
+        }
+        return line;
+      }
+
+      function extractFunctions(clean) {
+        const funcs = [];
+        const re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)([^{;]*)\{/g;
+        let m;
+        while ((m = re.exec(clean)) !== null) {
+          const start = m.index;
+          let depth = 0;
+          let i = clean.indexOf('{', m.index);
+          const bodyStart = i;
+          while (i < clean.length) {
+            if (clean[i] === '{') depth++;
+            else if (clean[i] === '}') {
+              depth--;
+              if (depth === 0) break;
+            }
+            i++;
+          }
+          const body = clean.slice(bodyStart, i + 1);
+          funcs.push({
+            name: m[1],
+            params: m[2],
+            header: m[3],
+            body: body,
+            start: start,
+            line: lineNumberAt(clean, start)
+          });
+        }
+        return funcs;
+      }
+
+      function runAudit(rawSource, fileName) {
+        const clean = stripCommentsPreserveLines(rawSource);
+        const rawLines = rawSource.split(/\r?\n/);
+        const findings = [];
+        const funcs = extractFunctions(clean);
+
+        function add(ruleId, line, msg) {
+          const r = RULES.find((x) => x.id === ruleId);
+          findings.push({
+            ruleId: r.id,
+            severity: r.severity,
+            title: r.title,
+            file: fileName || 'Contract.sol',
+            line: line,
+            message: msg,
+            snippet: (rawLines[line - 1] || '').trim()
+          });
+        }
+
+        // LST-001: Unchecked low-level .call{value:...}
+        const callRe = /\.call\s*\{[^}]*value\s*:[^}]*\}\s*\([^)]*\)/g;
+        let cm;
+        while ((cm = callRe.exec(clean)) !== null) {
+          const before = clean.slice(Math.max(0, cm.index - 120), cm.index);
+          const after = clean.slice(cm.index, Math.min(clean.length, cm.index + 240));
+          const assignMatch = before.match(/\(\s*(?:bool\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*,?\s*[^)]*\)\s*=\s*[^;{}]+$/);
+          let checked = false;
+          if (assignMatch) {
+            const varName = assignMatch[1];
+            const checkRe = new RegExp('\\b(require|if)\\s*\\(\\s*!?' + varName + '\\b');
+            checked = checkRe.test(after);
+          }
+          if (!checked) {
+            add('LST-001', lineNumberAt(clean, cm.index), 'Low-level ETH .call{value:...} return boolean is not validated.');
+          }
+        }
+
+        // Function-level checks
+        const accessRe = /\b(onlyOwner|onlyRole|onlyAdmin|onlyManager|onlyOperator|onlyGovernance|onlyAuth|onlyPool|onlyVault|onlyProtocolContract|onlyActiveOperator|initializer|reinitializer|auth)\b/;
+        const inlineAccessRe = /(msg\.sender\s*==|msg\.sender\s*!=|hasRole\s*\(|onlyManagerRole|onlyOperatorRole|onlyProtocolContract|onlyActiveOperator|getOperatorForValidSender)/;
+
+        for (const fn of funcs) {
+          const isExtPub = /\b(external|public)\b/.test(fn.header) && !/\b(view|pure)\b/.test(fn.header);
+          if (!isExtPub) continue;
+
+          // LST-002: Unprotected setter / initializer / registry update
+          if (/^(initialize|init|set[A-Z]|update[A-Z]|register[A-Z]|addValidator|removeValidator)/.test(fn.name)) {
+            if (!accessRe.test(fn.header) && !inlineAccessRe.test(fn.body)) {
+              add('LST-002', fn.line, 'Function "' + fn.name + '" mutates privileged or registry state without an access-control or initializer guard.');
+            }
+          }
+
+          // LST-003: Exchange rate / oracle report missing bounds or quorum
+          if (/(submitExchangeRate|updateExchangeRate|reportBalance|updateOracleRate|reportRewards)/i.test(fn.name)) {
+            const hasGuard = /(quorum|minTrusted|trustedNode|maxRateChange|changeLimit|checkERInspection|inspectionMode|require\s*\([^)]*(bound|limit|quorum|deviation))/i.test(fn.header + ' ' + fn.body);
+            if (!hasGuard) {
+              add('LST-003', fn.line, 'Oracle/rate function "' + fn.name + '" lacks rate-change bounds, quorum validation, or inspection guard.');
+            }
+          }
+
+          // LST-005: Withdrawal / settlement missing reentrancy guard
+          if (/(claim|withdraw|settle|redeem|finalizeWithdraw)/i.test(fn.name)) {
+            const hasExtCall = /(\.call\s*\{|\.transfer\s*\(|\.safeTransfer\s*\()/.test(fn.body);
+            const hasReent = /\bnonReentrant\b/.test(fn.header);
+            if (hasExtCall && !hasReent) {
+              add('LST-005', fn.line, 'Withdrawal/settlement function "' + fn.name + '" executes an external transfer without nonReentrant.');
+            }
+          }
+
+          // LST-006: Slashing / auction missing cap or sufficiency check
+          if (/(slash|createLot|placeBid|auction)/i.test(fn.name)) {
+            const hasCap = /(Math\.min|min\s*\(|\?.*:|require\s*\(|revert\s+[A-Za-z_])/i.test(fn.body);
+            if (!hasCap) {
+              add('LST-006', fn.line, 'Slashing/auction function "' + fn.name + '" lacks collateral cap or bid sufficiency validation.');
+            }
+          }
+
+          // LST-008: Deposit / stake / unstake missing zero-amount or slippage guard
+          if (/^(deposit|stake|unstake|requestWithdraw)$/i.test(fn.name)) {
+            const hasValGuard = /(require\s*\([^)]*(>\s*0|>=\s*min|!=\s*0)|if\s*\([^)]*(==\s*0|<\s*min))/i.test(fn.body);
+            if (!hasValGuard) {
+              add('LST-008', fn.line, 'Entrypoint "' + fn.name + '" lacks zero-amount or minimum-shares slippage check.');
+            }
+          }
+        }
+
+        // LST-004: Raw ERC20 transfer / transferFrom / approve without return check
+        const ercRe = /\.(transfer|transferFrom|approve)\s*\([^;]*\)\s*;/g;
+        let em;
+        while ((em = ercRe.exec(clean)) !== null) {
+          const lineStart = clean.lastIndexOf('\n', em.index) + 1;
+          const lineText = clean.slice(lineStart, em.index + em[0].length);
+          const isSafe = /\.(safeTransfer|safeTransferFrom|safeApprove|forceApprove)\s*\(/.test(lineText);
+          const isChecked = /(require\s*\(|if\s*\(\s*!|bool\s+[A-Za-z_][A-Za-z0-9_]*\s*=|return\s+)/.test(lineText);
+          const isPayableEth = /payable\s*\([^)]*\)\s*\.transfer\s*\(/.test(lineText);
+          if (!isSafe && !isChecked && !isPayableEth) {
+            add('LST-004', lineNumberAt(clean, em.index), 'Direct ERC20 .' + em[1] + '() return value is unchecked; use SafeERC20 or validate boolean return.');
+          }
+        }
+
+        // LST-007: Upgradeable contract missing _disableInitializers()
+        const upgRe = /\bcontract\s+([A-Za-z_][A-Za-z0-9_]*)\s+is\s+[^{]*(Initializable|UUPSUpgradeable|TransparentUpgradeableProxy)/g;
+        let um;
+        while ((um = upgRe.exec(clean)) !== null) {
+          if (!/_disableInitializers\s*\(\s*\)/.test(clean)) {
+            add('LST-007', lineNumberAt(clean, um.index), 'Upgradeable contract "' + um[1] + '" does not call _disableInitializers() in its constructor.');
+          }
+        }
+
+        return findings;
+      }
+
+      let currentFindings = [];
+      let activeFilter = 'ALL';
+      let currentFileName = 'SyntheticVault.sol';
+
+      const sourceEl = document.getElementById('source-input');
+      const listEl = document.getElementById('findings-list');
+      const cntTotal = document.getElementById('cnt-total');
+      const cntCrit = document.getElementById('cnt-crit');
+      const cntHigh = document.getElementById('cnt-high');
+      const cntMed = document.getElementById('cnt-med');
+
+      function renderRulesRef() {
+        const container = document.getElementById('rules-ref');
+        container.replaceChildren();
+        for (const r of RULES) {
+          const card = document.createElement('div');
+          card.className = 'rule-item';
+          const head = document.createElement('div');
+          const code = document.createElement('strong');
+          code.textContent = r.id + ' (' + r.severity + ')';
+          head.appendChild(code);
+          const t = document.createElement('div');
+          t.style.fontWeight = '600';
+          t.style.marginTop = '3px';
+          t.textContent = r.title;
+          const d = document.createElement('div');
+          d.style.color = '#9fb0d3';
+          d.style.marginTop = '3px';
+          d.textContent = r.desc;
+          card.append(head, t, d);
+          container.appendChild(card);
+        }
+      }
+
+      function renderFindings() {
+        const crit = currentFindings.filter((f) => f.severity === 'CRITICAL').length;
+        const high = currentFindings.filter((f) => f.severity === 'HIGH').length;
+        const med = currentFindings.filter((f) => f.severity === 'MEDIUM').length;
+        cntTotal.textContent = String(currentFindings.length);
+        cntCrit.textContent = String(crit);
+        cntHigh.textContent = String(high);
+        cntMed.textContent = String(med);
+
+        const filtered = activeFilter === 'ALL'
+          ? currentFindings
+          : currentFindings.filter((f) => f.severity === activeFilter);
+
+        listEl.replaceChildren();
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = currentFindings.length === 0
+            ? 'No invariant violations detected (0 findings).'
+            : 'No findings match the selected severity filter.';
+          listEl.appendChild(empty);
+          return;
+        }
+
+        for (const f of filtered) {
+          const box = document.createElement('div');
+          box.className = 'finding sev-' + f.severity;
+
+          const head = document.createElement('div');
+          head.className = 'f-head';
+
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + f.severity;
+          badge.textContent = f.ruleId + ' · ' + f.severity;
+
+          const loc = document.createElement('span');
+          loc.style.fontFamily = 'var(--mono)';
+          loc.style.fontSize = '0.76rem';
+          loc.style.color = '#9fb0d3';
+          loc.textContent = f.file + ':' + f.line;
+
+          head.append(badge, loc);
+
+          const title = document.createElement('div');
+          title.className = 'f-title';
+          title.textContent = f.title;
+
+          const msg = document.createElement('div');
+          msg.className = 'f-msg';
+          msg.textContent = f.message;
+
+          box.append(head, title, msg);
+
+          if (f.snippet) {
+            const code = document.createElement('div');
+            code.className = 'f-code';
+            code.textContent = f.snippet;
+            box.appendChild(code);
+          }
+          listEl.appendChild(box);
+        }
+      }
+
+      function executeScan() {
+        currentFindings = runAudit(sourceEl.value, currentFileName);
+        renderFindings();
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function buildSarif() {
+        return {
+          $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+          version: '2.1.0',
+          runs: [
+            {
+              tool: {
+                driver: {
+                  name: 'Liquid Staking Audit',
+                  informationUri: 'https://ontechnologyco.github.io/liquid-staking-audit/',
+                  rules: RULES.map((r) => ({
+                    id: r.id,
+                    name: r.title,
+                    shortDescription: { text: r.title },
+                    fullDescription: { text: r.desc },
+                    defaultConfiguration: {
+                      level: r.severity === 'MEDIUM' ? 'warning' : 'error'
+                    }
+                  }))
+                }
+              },
+              results: currentFindings.map((f) => ({
+                ruleId: f.ruleId,
+                level: f.severity === 'MEDIUM' ? 'warning' : 'error',
+                message: { text: f.message },
+                locations: [
+                  {
+                    physicalLocation: {
+                      artifactLocation: { uri: f.file },
+                      region: { startLine: f.line }
+                    }
+                  }
+                ]
+              }))
+            }
+          ]
+        };
+      }
+
+      document.getElementById('btn-preset-vuln').addEventListener('click', function () {
+        currentFileName = 'VulnerableLiquidStakingVault.sol';
+        sourceEl.value = PRESETS.vuln;
+        executeScan();
+      });
+      document.getElementById('btn-preset-safe').addEventListener('click', function () {
+        currentFileName = 'HardenedLiquidStakingVault.sol';
+        sourceEl.value = PRESETS.safe;
+        executeScan();
+      });
+      document.getElementById('btn-preset-edge').addEventListener('click', function () {
+        currentFileName = 'EdgeValidatorVault.sol';
+        sourceEl.value = PRESETS.edge;
+        executeScan();
+      });
+      document.getElementById('btn-scan').addEventListener('click', executeScan);
+
+      document.getElementById('file-sol').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        currentFileName = file.name;
+        const reader = new FileReader();
+        reader.onload = function () {
+          sourceEl.value = String(reader.result || '');
+          executeScan();
+        };
+        reader.readAsText(file);
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-sev') || 'ALL';
+          document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          renderFindings();
+        });
+      });
+
+      document.getElementById('btn-json').addEventListener('click', function () {
+        const payload = {
+          tool: 'Liquid Staking Audit',
+          file: currentFileName,
+          total: currentFindings.length,
+          findings: currentFindings
+        };
+        downloadFile('liquid-staking-audit.json', JSON.stringify(payload, null, 2), 'application/json');
+      });
+
+      document.getElementById('btn-sarif').addEventListener('click', function () {
+        downloadFile('liquid-staking-audit.sarif', JSON.stringify(buildSarif(), null, 2), 'application/sarif+json');
+      });
+
+      renderRulesRef();
+      sourceEl.value = PRESETS.vuln;
+      executeScan();
+    })();
+  </script>
+</body>
+</html>
