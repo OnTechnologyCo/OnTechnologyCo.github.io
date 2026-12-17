@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALM Vault Audit — ALM Proxy, Rate-Limited Controller &amp; ERC-4626 Vault Solidity Security Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for Asset-Liability Management (ALM) proxies, rate-limited relayer controllers, and ERC-4626 vaults. Detects 8 critical invariants (AVA-001~AVA-008) with SARIF 2.1.0 &amp; JSON export." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/alm-vault-audit/" />
+  <meta property="og:title" content="ALM Vault Audit — ALM Proxy &amp; ERC-4626 Vault Solidity Security Scanner" />
+  <meta property="og:description" content="Zero-upload browser Solidity static analyzer for ALM proxy calls, relayer rate limits, slippage bounds, forceApprove safety, and freeze-list enforcement. SARIF 2.1.0 export." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/alm-vault-audit/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ALM Vault Audit",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "url": "https://ontechnologyco.github.io/alm-vault-audit/",
+    "description": "100% client-side Solidity static security scanner for ALM proxies, rate-limited controllers, and ERC-4626 vaults with 8 invariant rules (AVA-001~AVA-008) and SARIF 2.1.0 export."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel2: #172240;
+      --border: #25345c;
+      --text: #e6ecf8;
+      --muted: #93a4c9;
+      --accent: #38bdf8;
+      --crit: #f43f5e;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #101830 0%, #0b1020 100%);
+      padding: 20px 24px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 11px; font-weight: 700; letter-spacing: .04em;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(56,189,248,.14); color: var(--accent); border: 1px solid rgba(56,189,248,.35);
+    }
+    h1 { margin: 8px 0 6px; font-size: 24px; }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; }
+    nav a { color: var(--accent); text-decoration: none; font-size: 13px; margin-left: 14px; }
+    nav a:hover { text-decoration: underline; }
+    main { padding: 20px 24px 48px; }
+    .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button, .file-label {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-family: var(--sans);
+    }
+    button:hover, .file-label:hover { border-color: var(--accent); color: #fff; }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    button.primary:hover { background: #0369a1; }
+    input[type="file"] { display: none; }
+    textarea {
+      width: 100%; min-height: 410px; background: #080d1a; color: #dbe7ff;
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: var(--mono); font-size: 12.5px; line-height: 1.5; resize: vertical;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-n { font-size: 20px; font-weight: 700; }
+    .stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-bar button.active { border-color: var(--accent); background: rgba(56,189,248,.16); color: #fff; }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; }
+    .finding {
+      background: #0d1428; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .finding.Critical { border-left-color: var(--crit); }
+    .finding.High { border-left-color: var(--high); }
+    .finding.Medium { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .f-title { font-weight: 600; font-size: 13.5px; }
+    .sev-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .sev-pill.Critical { background: rgba(244,63,94,.18); color: var(--crit); }
+    .sev-pill.High { background: rgba(249,115,22,.18); color: var(--high); }
+    .sev-pill.Medium { background: rgba(234,179,8,.18); color: var(--med); }
+    .f-meta { font-size: 12px; color: var(--muted); margin: 4px 0; font-family: var(--mono); }
+    .f-code {
+      background: #070b16; border: 1px solid #1e2a4a; border-radius: 6px;
+      padding: 6px 8px; font-family: var(--mono); font-size: 12px; overflow-x: auto; margin: 6px 0;
+    }
+    .f-fix { font-size: 12.5px; color: #b6c8eb; margin: 4px 0 0; }
+    .empty { padding: 24px; text-align: center; color: var(--ok); background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.28); border-radius: 8px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 18px; }
+    .rule-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .rule-card h3 { margin: 0 0 4px; font-size: 13.5px; }
+    .rule-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 16px 24px; color: var(--muted); font-size: 12.5px; text-align: center; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-bar">
+        <div class="brand">
+          <span class="badge">100% CLIENT-SIDE · ZERO UPLOAD</span>
+          <span class="badge">SARIF 2.1.0</span>
+        </div>
+        <nav>
+          <a href="https://ontechnologyco.github.io/">All Tools</a>
+          <a href="https://ontechnologyco.github.io/alm-vault-audit/llms.txt">llms.txt</a>
+          <a href="https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/alm-vault-audit">Source</a>
+        </nav>
+      </div>
+      <h1>ALM Vault Audit</h1>
+      <p class="sub">Static Solidity security scanner for ALM proxy executors, rate-limited treasury controllers, and ERC-4626 vaults (8 rules: AVA-001 ~ AVA-008).</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Solidity Contract Input</h2>
+        <div class="toolbar">
+          <button type="button" id="btn-preset-vuln">Preset: Vulnerable ALM Controller</button>
+          <button type="button" id="btn-preset-vault">Preset: Vault Freeze-Bypass</button>
+          <button type="button" id="btn-preset-safe">Preset: Hardened Controller</button>
+          <label class="file-label" for="sol-upload">Upload .sol</label>
+          <input type="file" id="sol-upload" accept=".sol,.txt" />
+          <button type="button" class="primary" id="btn-scan">Run Audit</button>
+        </div>
+        <textarea id="sol-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Audit Findings</h2>
+        <div class="stats">
+          <div class="stat"><div class="stat-n" id="st-total">0</div><div class="stat-l">Total</div></div>
+          <div class="stat"><div class="stat-n c-crit" id="st-crit">0</div><div class="stat-l">Critical</div></div>
+          <div class="stat"><div class="stat-n c-high" id="st-high">0</div><div class="stat-l">High</div></div>
+          <div class="stat"><div class="stat-n c-med" id="st-med">0</div><div class="stat-l">Medium</div></div>
+        </div>
+        <div class="toolbar">
+          <div class="filter-bar" id="filter-bar">
+            <button type="button" class="active" data-sev="ALL">All</button>
+            <button type="button" data-sev="Critical">Critical</button>
+            <button type="button" data-sev="High">High</button>
+            <button type="button" data-sev="Medium">Medium</button>
+          </div>
+          <button type="button" id="btn-export-sarif">Export SARIF 2.1.0</button>
+          <button type="button" id="btn-export-json">Export JSON</button>
+        </div>
+        <div class="findings" id="findings-list" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="rules-grid" id="rules-catalog" aria-label="Rule catalog"></section>
+  </main>
+
+  <footer>
+    ALM Vault Audit runs strictly in your browser — no Solidity source code ever leaves your device.
+    Maintained by <a href="https://ontechnologyco.github.io/">OnTechnologyCo</a>.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var RULES = [
+        {
+          id: 'AVA-001',
+          severity: 'Critical',
+          title: 'Unprotected Arbitrary Proxy / Low-Level Call',
+          desc: 'External function invokes proxy.doCall/execute or low-level .call without role or owner access control.',
+          fix: 'Enforce onlyRole(...) / _checkRole(...) / onlyOwner before executing arbitrary proxy or low-level calls.'
+        },
+        {
+          id: 'AVA-002',
+          severity: 'Critical',
+          title: 'Missing Rate-Limit Guard on Privileged Treasury Action',
+          desc: 'External treasury action (mint, burn, deposit, withdraw, swap, bridge) lacks rate-limit enforcement.',
+          fix: 'Apply a rate-limit modifier or internal _rateLimited(...) check bound to the target asset/action ID.'
+        },
+        {
+          id: 'AVA-003',
+          severity: 'Critical',
+          title: 'Unbounded Slippage / Zero minAmountOut',
+          desc: 'Swap or vault deposit/redeem passes 0 as minimum output or omits slippage verification.',
+          fix: 'Accept a caller-supplied minAmountOut / minSharesOut > 0 and enforce require(received >= minOut).'
+        },
+        {
+          id: 'AVA-004',
+          severity: 'High',
+          title: 'Unsafe Direct ERC-20 approve() Without Zero-Reset',
+          desc: 'Direct IERC20.approve() call can revert on non-standard tokens (e.g. USDT) when changing a non-zero allowance.',
+          fix: 'Use OpenZeppelin SafeERC20.forceApprove() or a wrapper that resets allowance to 0 and retries on failure.'
+        },
+        {
+          id: 'AVA-005',
+          severity: 'High',
+          title: 'Missing Freeze / Sanction Check on Share Transfer or Redeem',
+          desc: 'Vault defines frozen/restricted account state but transfer/transferFrom/redeem does not verify account status.',
+          fix: 'Check frozen/restricted status for both sender and recipient inside the shared internal _transfer / _withdraw path.'
+        },
+        {
+          id: 'AVA-006',
+          severity: 'High',
+          title: 'Unchecked Low-Level Call Return Value',
+          desc: 'Low-level .call(...) ignores the boolean success return value.',
+          fix: 'Capture (bool ok, bytes memory ret) = target.call(...); and require(ok, "call-failed");.'
+        },
+        {
+          id: 'AVA-007',
+          severity: 'Medium',
+          title: 'Missing Reentrancy Guard on Asset-Moving External Function',
+          desc: 'External function moving tokens or invoking external pools lacks nonReentrant protection.',
+          fix: 'Add ReentrancyGuard nonReentrant modifier and follow Checks-Effects-Interactions.'
+        },
+        {
+          id: 'AVA-008',
+          severity: 'Medium',
+          title: 'Missing Zero-Address Check in Admin / Proxy Setter',
+          desc: 'Admin setter updates proxy, vault, controller, or treasury address without checking != address(0).',
+          fix: 'Validate require(newAddr != address(0), "zero-address"); before updating critical state pointers.'
+        }
+      ];
+
+      var PRESETS = {
+        vuln: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'contract SyntheticALMController {',
+          '    address public proxy;',
+          '    address public treasuryVault;',
+          '',
+          '    function setProxy(address newProxy) external onlyRole(ADMIN) {',
+          '        proxy = newProxy;',
+          '    }',
+          '',
+          '    function executeArbitrary(address target, bytes calldata data) external {',
+          '        target.call(data);',
+          '    }',
+          '',
+          '    function depositToPool(address token, address pool, uint256 amount) external onlyRole(RELAYER) {',
+          '        IERC20(token).approve(pool, amount);',
+          '        IPool(pool).deposit(token, amount, 0);',
+          '    }',
+          '',
+          '    function swapTreasury(address router, address tokenIn, uint256 amountIn) external onlyRole(RELAYER) {',
+          '        IERC20(tokenIn).approve(router, amountIn);',
+          '        IRouter(router).swapExactTokens(tokenIn, amountIn, 0);',
+          '    }',
+          '}'
+        ].join('\n'),
+        vault: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'contract SyntheticRestrictedVault {',
+          '    mapping(address => bool) public isFrozen;',
+          '    mapping(address => uint256) public balanceOf;',
+          '',
+          '    function transfer(address to, uint256 amount) external returns (bool) {',
+          '        balanceOf[msg.sender] -= amount;',
+          '        balanceOf[to] += amount;',
+          '        return true;',
+          '    }',
+          '',
+          '    function redeem(uint256 shares, address receiver) external returns (uint256 assets) {',
+          '        balanceOf[msg.sender] -= shares;',
+          '        assets = shares;',
+          '        receiver.call("");',
+          '    }',
+          '}'
+        ].join('\n'),
+        safe: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'contract HardenedALMController {',
+          '    address public proxy;',
+          '    mapping(address => bool) public isFrozen;',
+          '',
+          '    function setProxy(address newProxy) external onlyRole(ADMIN) {',
+          '        require(newProxy != address(0), "zero-address");',
+          '        proxy = newProxy;',
+          '    }',
+          '',
+          '    function depositToPool(address token, address pool, uint256 amount, uint256 minSharesOut)',
+          '        external',
+          '        nonReentrant',
+          '        onlyRole(RELAYER)',
+          '        rateLimitedAddress(LIMIT_DEPOSIT, pool, amount)',
+          '    {',
+          '        require(minSharesOut > 0, "min-out");',
+          '        SafeERC20.forceApprove(IERC20(token), pool, amount);',
+          '        uint256 shares = IPool(pool).deposit(token, amount, minSharesOut);',
+          '        require(shares >= minSharesOut, "slippage");',
+          '    }',
+          '}'
+        ].join('\n')
+      };
+
+      var currentFindings = [];
+      var activeFilter = 'ALL';
+
+      function stripComments(src) {
+        return src.replace(/\/\*[\s\S]*?\*\//g, function (m) {
+          return m.replace(/[^\n]/g, ' ');
+        }).replace(/\/\/[^\n]*/g, '');
+      }
+
+      function extractFunctions(src) {
+        var clean = stripComments(src);
+        var funcs = [];
+        var re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)([^{;]*)\{/g;
+        var m;
+        while ((m = re.exec(clean)) !== null) {
+          var startIdx = m.index;
+          var line = clean.slice(0, startIdx).split('\n').length;
+          var bracePos = clean.indexOf('{', startIdx);
+          var depth = 0;
+          var endPos = bracePos;
+          for (var i = bracePos; i < clean.length; i++) {
+            if (clean[i] === '{') depth++;
+            else if (clean[i] === '}') {
+              depth--;
+              if (depth === 0) { endPos = i; break; }
+            }
+          }
+          funcs.push({
+            name: m[1],
+            params: m[2],
+            header: m[3],
+            body: clean.slice(bracePos + 1, endPos),
+            line: line,
+            sigLine: src.split('\n')[line - 1] || ''
+          });
+        }
+        return funcs;
+      }
+
+      function scanSolidity(src) {
+        var findings = [];
+        var clean = stripComments(src);
+        var lines = src.split('\n');
+        var funcs = extractFunctions(src);
+        var hasFreezeModel = /\b(isFrozen|accountStatus|FROZEN|blacklisted|sanctioned)\b/.test(clean);
+
+        function push(ruleId, line, snippet, detail) {
+          var meta = RULES.filter(function (r) { return r.id === ruleId; })[0];
+          findings.push({
+            ruleId: ruleId,
+            severity: meta.severity,
+            title: meta.title,
+            line: line,
+            snippet: (snippet || '').trim(),
+            detail: detail || meta.desc,
+            fix: meta.fix
+          });
+        }
+
+        funcs.forEach(function (fn) {
+          var isExternal = /\b(external|public)\b/.test(fn.header) && !/\b(view|pure)\b/.test(fn.header);
+          var hasAuth = /\b(onlyRole|onlyOwner|onlyAdmin|onlyController|onlyGuardian|auth|_checkRole)\b/.test(fn.header + '\n' + fn.body);
+          var hasRateLimit = /\b(rateLimit|rateLimited|_rateLimited|rateLimitedAddress|_cancelRateLimit|rateLimits)\b/i.test(fn.header + '\n' + fn.body);
+          var hasReentrancy = /\b(nonReentrant|lock|reentrancyGuard)\b/.test(fn.header + '\n' + fn.body);
+
+          // AVA-001: Unprotected arbitrary proxy or low-level call
+          if (isExternal && /(\bdoCall\b|\bexecute\b|\.call\s*[({])/.test(fn.body) && !hasAuth) {
+            push('AVA-001', fn.line, fn.sigLine, 'Function ' + fn.name + '() executes a proxy or low-level call without role/owner access control.');
+          }
+
+          // AVA-002: Missing rate limit on privileged treasury action
+          if (isExternal && /^(mint|burn|deposit|withdraw|swap|bridge|transfer.*CCTP|allocate)/i.test(fn.name) && hasAuth && !hasRateLimit) {
+            push('AVA-002', fn.line, fn.sigLine, 'Privileged treasury action ' + fn.name + '() does not enforce a rate-limit check.');
+          }
+
+          // AVA-003: Unbounded slippage / zero minOut
+          if (isExternal && /(swap|deposit|redeem|withdraw)/i.test(fn.name)) {
+            if (/\.(swap\w*|deposit|redeem)\s*\([^)]*,\s*0\s*\)/.test(fn.body)) {
+              push('AVA-003', fn.line, fn.sigLine, 'Function ' + fn.name + '() passes a literal 0 minimum-output bound.');
+            }
+          }
+
+          // AVA-005: Missing freeze check on transfer/redeem when freeze state exists
+          if (hasFreezeModel && isExternal && /^(transfer|transferFrom|redeem|withdraw)$/.test(fn.name)) {
+            var checksFreeze = /\b(isFrozen|accountStatus|FROZEN|blacklisted|sanctioned|_transfer\s*\()\b/.test(fn.body);
+            if (!checksFreeze) {
+              push('AVA-005', fn.line, fn.sigLine, 'Function ' + fn.name + '() moves vault shares without checking frozen/restricted account status.');
+            }
+          }
+
+          // AVA-006: Unchecked low-level .call return value
+          var bodyLines = fn.body.split('\n');
+          for (var b = 0; b < bodyLines.length; b++) {
+            var bl = bodyLines[b];
+            if (/\.call\s*[({]/.test(bl) && !/(\(\s*bool|\bbool\s+\w+\s*=|\brequire\s*\()/.test(bl)) {
+              push('AVA-006', fn.line + b, bl, 'Low-level .call() in ' + fn.name + '() ignores the boolean success return value.');
+            }
+          }
+
+          // AVA-007: Missing reentrancy guard on asset-moving external function
+          if (isExternal && /^(deposit|withdraw|redeem|swap|mint|burn|bridge)/i.test(fn.name) && !hasReentrancy) {
+            push('AVA-007', fn.line, fn.sigLine, 'External asset-moving function ' + fn.name + '() lacks a nonReentrant guard.');
+          }
+
+          // AVA-008: Missing zero-address check in admin setter
+          if (isExternal && /^set(Proxy|Vault|Controller|Treasury|Admin|RateLimits|Router|Oracle)/i.test(fn.name)) {
+            if (!/!=\s*address\s*\(\s*0\s*\)|==\s*address\s*\(\s*0\s*\)/.test(fn.body)) {
+              push('AVA-008', fn.line, fn.sigLine, 'Admin setter ' + fn.name + '() updates a critical address without zero-address validation.');
+            }
+          }
+        });
+
+        // AVA-004: Direct .approve() without forceApprove / safeApprove / ApproveLib
+        for (var idx = 0; idx < lines.length; idx++) {
+          var rawLine = lines[idx];
+          var cleanLine = clean.split('\n')[idx] || '';
+          if (/\.approve\s*\(/.test(cleanLine) && !/(forceApprove|safeApprove|ApproveLib\.approve)/.test(cleanLine)) {
+            push('AVA-004', idx + 1, rawLine, 'Direct ERC-20 approve() call without zero-reset / forceApprove fallback.');
+          }
+        }
+
+        return findings;
+      }
+
+      function renderRulesCatalog() {
+        var container = document.getElementById('rules-catalog');
+        container.textContent = '';
+        RULES.forEach(function (r) {
+          var card = document.createElement('div');
+          card.className = 'rule-card';
+          var h = document.createElement('h3');
+          h.textContent = r.id + ' [' + r.severity + '] — ' + r.title;
+          var p = document.createElement('p');
+          p.textContent = r.desc;
+          card.appendChild(h);
+          card.appendChild(p);
+          container.appendChild(card);
+        });
+      }
+
+      function renderFindings() {
+        var list = document.getElementById('findings-list');
+        list.textContent = '';
+
+        var crit = 0, high = 0, med = 0;
+        currentFindings.forEach(function (f) {
+          if (f.severity === 'Critical') crit++;
+          else if (f.severity === 'High') high++;
+          else med++;
+        });
+        document.getElementById('st-total').textContent = String(currentFindings.length);
+        document.getElementById('st-crit').textContent = String(crit);
+        document.getElementById('st-high').textContent = String(high);
+        document.getElementById('st-med').textContent = String(med);
+
+        var filtered = activeFilter === 'ALL'
+          ? currentFindings
+          : currentFindings.filter(function (f) { return f.severity === activeFilter; });
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = currentFindings.length === 0
+            ? 'Clean scan: 0 ALM/Vault invariant violations detected across AVA-001 ~ AVA-008.'
+            : 'No findings match the selected severity filter.';
+          list.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (f) {
+          var box = document.createElement('article');
+          box.className = 'finding ' + f.severity;
+
+          var head = document.createElement('div');
+          head.className = 'f-head';
+          var title = document.createElement('span');
+          title.className = 'f-title';
+          title.textContent = f.ruleId + ' · ' + f.title;
+          var pill = document.createElement('span');
+          pill.className = 'sev-pill ' + f.severity;
+          pill.textContent = f.severity;
+          head.appendChild(title);
+          head.appendChild(pill);
+
+          var meta = document.createElement('div');
+          meta.className = 'f-meta';
+          meta.textContent = 'Line ' + f.line + ' — ' + f.detail;
+
+          var code = document.createElement('pre');
+          code.className = 'f-code';
+          code.textContent = f.snippet;
+
+          var fix = document.createElement('p');
+          fix.className = 'f-fix';
+          fix.textContent = 'Remediation: ' + f.fix;
+
+          box.appendChild(head);
+          box.appendChild(meta);
+          box.appendChild(code);
+          box.appendChild(fix);
+          list.appendChild(box);
+        });
+      }
+
+      function runAudit() {
+        var src = document.getElementById('sol-input').value || '';
+        currentFindings = scanSolidity(src);
+        renderFindings();
+      }
+
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function buildSarif() {
+        var sevMap = { Critical: 'error', High: 'error', Medium: 'warning' };
+        return {
+          $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+          version: '2.1.0',
+          runs: [{
+            tool: {
+              driver: {
+                name: 'ALM Vault Audit',
+                version: '1.0.0',
+                informationUri: 'https://ontechnologyco.github.io/alm-vault-audit/',
+                rules: RULES.map(function (r) {
+                  return {
+                    id: r.id,
+                    name: r.title,
+                    shortDescription: { text: r.title },
+                    fullDescription: { text: r.desc },
+                    help: { text: r.fix }
+                  };
+                })
+              }
+            },
+            results: currentFindings.map(function (f) {
+              return {
+                ruleId: f.ruleId,
+                level: sevMap[f.severity] || 'warning',
+                message: { text: f.detail },
+                locations: [{
+                  physicalLocation: {
+                    artifactLocation: { uri: 'contract.sol' },
+                    region: { startLine: f.line }
+                  }
+                }]
+              };
+            })
+          }]
+        };
+      }
+
+      document.getElementById('btn-preset-vuln').addEventListener('click', function () {
+        document.getElementById('sol-input').value = PRESETS.vuln;
+        runAudit();
+      });
+      document.getElementById('btn-preset-vault').addEventListener('click', function () {
+        document.getElementById('sol-input').value = PRESETS.vault;
+        runAudit();
+      });
+      document.getElementById('btn-preset-safe').addEventListener('click', function () {
+        document.getElementById('sol-input').value = PRESETS.safe;
+        runAudit();
+      });
+      document.getElementById('btn-scan').addEventListener('click', runAudit);
+      document.getElementById('sol-upload').addEventListener('change', function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          document.getElementById('sol-input').value = String(reader.result || '');
+          runAudit();
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('filter-bar').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-sev]');
+        if (!btn) return;
+        activeFilter = btn.getAttribute('data-sev');
+        var buttons = document.querySelectorAll('#filter-bar button');
+        for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('active');
+        btn.classList.add('active');
+        renderFindings();
+      });
+      document.getElementById('btn-export-sarif').addEventListener('click', function () {
+        downloadFile('alm-vault-audit.sarif.json', JSON.stringify(buildSarif(), null, 2), 'application/sarif+json');
+      });
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        downloadFile('alm-vault-audit.json', JSON.stringify({ tool: 'ALM Vault Audit', total: currentFindings.length, findings: currentFindings }, null, 2), 'application/json');
+      });
+
+      renderRulesCatalog();
+      document.getElementById('sol-input').value = PRESETS.vuln;
+      runAudit();
+    })();
+  </script>
+</body>
+</html>
