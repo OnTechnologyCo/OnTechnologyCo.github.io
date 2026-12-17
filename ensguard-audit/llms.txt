@@ -1,0 +1,20 @@
+# ENSGuard Audit — Web3 Naming, Registry & AA Solidity Static Security Scanner
+
+> Zero-retention, 100% client-side static security scanner for Web3 naming registries, ERC-1155/ERC-721 migration receivers, role-bitmask access controllers, UUPS upgraders, and session-key Solidity contracts.
+
+## Live URL
+- Web App: https://ontechnologyco.github.io/ensguard-audit/
+- Parent Hub: https://ontechnologyco.github.io/
+
+## Capabilities
+- Runs 100% locally in the browser with zero backend and zero code transmission.
+- Scans pasted Solidity source code or uploaded `.sol` files against 8 Web3 naming & registry security rules (`ENS-001` through `ENS-008`):
+  - `ENS-001` (Critical): Unauthenticated ERC-1155/ERC-721 receiver callback mutating registry/migration state
+  - `ENS-002` (Critical): Payable loop or delegatecall multicall `msg.value` reuse risk
+  - `ENS-003` (Critical): Unchecked `ecrecover` zero-address return
+  - `ENS-004` (Critical): Unprotected UUPS `_authorizeUpgrade` or arbitrary public/external `delegatecall`
+  - `ENS-005` (High): Unsafe `uint64` expiry/timestamp arithmetic truncation without `SafeCast` or bounds check
+  - `ENS-006` (High): Unprotected role-bitmask grant (`_grantRoles` / `_grantRootRoles` / `_setRoles`) escalation
+  - `ENS-007` (Medium): Unchecked low-level ETH `.call{value: ...}(...)` return value
+  - `ENS-008` (Medium): Multi-argument `abi.encodePacked` inside `keccak256` with dynamic naming identifiers
+- Exports audit findings in JSON and GitHub Code Scanning-compatible SARIF 2.1.0 format.

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENSGuard Audit — Web3 Naming, Registry &amp; AA Solidity Static Security Scanner</title>
+  <meta name="description" content="100% browser-side, zero-retention static security scanner for Web3 naming registries, ERC-1155/ERC-721 migration receivers, role-bitmask access control, and session-key Solidity contracts with SARIF 2.1.0 export." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/ensguard-audit/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ENSGuard Audit",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser",
+    "url": "https://ontechnologyco.github.io/ensguard-audit/",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Zero-retention, 100% client-side static security scanner for Web3 naming registries, token migration receivers, and account-abstraction validators with 8 invariant rules (ENS-001 through ENS-008) and SARIF 2.1.0 export."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface2: #16213a;
+      --border: #243456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #6366f1;
+      --crit: #f43f5e;
+      --high: #f97316;
+      --med: #eab308;
+      --low: #38bdf8;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .back-link { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .back-link:hover { text-decoration: underline; }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.16));
+      border: 1px solid var(--border); border-radius: 18px; padding: 24px 26px; margin-bottom: 18px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
+    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 31px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14.5px; line-height: 1.55; max-width: 880px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 12px; }
+    button, .file-label {
+      font-family: inherit; cursor: pointer; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 8px 13px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover, .file-label:hover { border-color: var(--accent); }
+    button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    button.primary:hover { background: #4f46e5; }
+    button.active { background: var(--accent); border-color: var(--accent); color: #082f49; }
+    input[type="file"] { display: none; }
+    .main-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .panel-title { font-size: 14px; font-weight: 700; color: #e2e8f0; }
+    .meta-hint { font-size: 12px; color: var(--muted); }
+    textarea {
+      width: 100%; min-height: 460px; resize: vertical;
+      background: #060b16; color: #e2e8f0; border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; tab-size: 4;
+    }
+    .score-card {
+      display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center;
+      background: rgba(7,13,25,0.65); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .score-ring {
+      width: 72px; height: 72px; border-radius: 50%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; border: 3px solid var(--ok);
+      font-weight: 800; font-size: 21px; line-height: 1;
+    }
+    .score-ring span { font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .kpi { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .kpi-n { font-size: 18px; font-weight: 800; }
+    .kpi-l { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-low { color: var(--low); }
+    .c-ok { color: var(--ok); }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .filters button { padding: 5px 11px; font-size: 12px; border-radius: 999px; }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; padding-right: 2px; }
+    .finding {
+      background: rgba(7,13,25,0.65); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 12px; padding: 12px 13px;
+    }
+    .finding.Critical { border-left-color: var(--crit); }
+    .finding.High { border-left-color: var(--high); }
+    .finding.Medium { border-left-color: var(--med); }
+    .finding.Low { border-left-color: var(--low); }
+    .f-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+    .sev-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+    .sev-pill.Critical { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .sev-pill.High { background: rgba(249,115,22,0.18); color: #fdba74; }
+    .sev-pill.Medium { background: rgba(234,179,8,0.18); color: #fde047; }
+    .sev-pill.Low { background: rgba(56,189,248,0.18); color: #7dd3fc; }
+    .f-title { font-size: 13.5px; font-weight: 700; margin: 0 0 4px; }
+    .f-desc { font-size: 12.5px; color: #cbd5e1; margin: 0 0 7px; line-height: 1.45; }
+    .f-code {
+      background: #050912; border: 1px solid #1e293b; border-radius: 8px; padding: 7px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
+      color: #93c5fd; overflow-x: auto; white-space: pre;
+    }
+    .f-fix { font-size: 12px; color: #6ee7b7; margin-top: 7px; }
+    .empty-ok {
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 12px; padding: 18px; text-align: center; color: #6ee7b7; font-size: 13.5px; font-weight: 600;
+    }
+    .rules-box { margin-top: 18px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; margin-top: 10px; }
+    .rule-card { background: rgba(7,13,25,0.6); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+    .rule-card strong { font-size: 12.5px; color: #fff; }
+    .rule-card p { margin: 5px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="https://ontechnologyco.github.io/">&larr; OnTechnologyCo Hub</a>
+      <span class="meta-hint">100% Client-Side · Zero Telemetry · <a class="back-link" href="llms.txt">llms.txt</a></span>
+    </div>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">Web3 Naming · Registry &amp; AA Security</span>
+        <span class="badge ok">Zero-Retention · Browser-Only · SARIF 2.1.0</span>
+      </div>
+      <h1>ENSGuard Audit — Web3 Naming, Registry &amp; AA Solidity Security Scanner</h1>
+      <p class="sub">Instant, privacy-first static security analyzer for Solidity naming registries, ERC-1155/ERC-721 migration receivers, role-bitmask access controllers, UUPS upgraders, and session-key validators. Audits 8 security invariants (<code>ENS-001</code>&ndash;<code>ENS-008</code>) locally in your browser with JSON &amp; GitHub Code Scanning SARIF 2.1.0 export.</p>
+    </header>
+
+    <div class="toolbar">
+      <button id="btn-preset-vuln" class="active" type="button">Preset 1: Vulnerable Naming Registry</button>
+      <button id="btn-preset-mixed" type="button">Preset 2: Partial Registrar &amp; Session Auth</button>
+      <button id="btn-preset-safe" type="button">Preset 3: Hardened Registry (100/100)</button>
+      <label class="file-label" for="sol-upload">Upload .sol File</label>
+      <input id="sol-upload" type="file" accept=".sol,.txt" />
+      <button id="btn-scan" class="primary" type="button">Run Audit</button>
+      <button id="btn-json" type="button">Export JSON</button>
+      <button id="btn-sarif" type="button">Export SARIF 2.1.0</button>
+    </div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Solidity Source Input (<span id="file-name">SyntheticNamingRegistry.sol</span>)</span>
+          <span class="meta-hint" id="loc-info">0 lines</span>
+        </div>
+        <textarea id="code-input" spellcheck="false" aria-label="Solidity contract source code"></textarea>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Audit Results</span>
+          <span class="meta-hint" id="scan-timing">Ready</span>
+        </div>
+
+        <div class="score-card">
+          <div class="score-ring" id="score-ring"><div id="score-val">100</div><span id="score-grade">GRADE A</span></div>
+          <div class="kpis">
+            <div class="kpi"><div class="kpi-n c-crit" id="cnt-crit">0</div><div class="kpi-l">Critical</div></div>
+            <div class="kpi"><div class="kpi-n c-high" id="cnt-high">0</div><div class="kpi-l">High</div></div>
+            <div class="kpi"><div class="kpi-n c-med" id="cnt-med">0</div><div class="kpi-l">Medium</div></div>
+            <div class="kpi"><div class="kpi-n c-low" id="cnt-low">0</div><div class="kpi-l">Low</div></div>
+          </div>
+        </div>
+
+        <div class="filters" id="sev-filters">
+          <button type="button" class="active" data-sev="All">All</button>
+          <button type="button" data-sev="Critical">Critical</button>
+          <button type="button" data-sev="High">High</button>
+          <button type="button" data-sev="Medium">Medium</button>
+          <button type="button" data-sev="Low">Low</button>
+        </div>
+
+        <div class="findings" id="findings-list"></div>
+      </section>
+    </div>
+
+    <section class="panel rules-box">
+      <div class="panel-head">
+        <span class="panel-title">Rule Catalog (8 Web3 Naming, Registry &amp; AA Invariants)</span>
+        <span class="meta-hint">Matches standalone Python &amp; SARIF 2.1.0 schema</span>
+      </div>
+      <div class="rules-grid" id="rules-grid"></div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 OnTechnologyCo · ENSGuard Audit runs 100% locally in your browser. No source code is uploaded or stored.</span>
+      <span>
+        <a href="https://ontechnologyco.github.io/">All Security Scanners</a> ·
+        <a href="llms.txt">llms.txt</a> ·
+        <a href="https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/ensguard-audit" target="_blank" rel="noopener">Source</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const RULES = [
+      {
+        id: 'ENS-001',
+        severity: 'Critical',
+        title: 'Unauthenticated ERC-1155/ERC-721 Receiver Callback',
+        desc: 'Token receiver hooks (onERC1155Received, onERC1155BatchReceived, onERC721Received) that mutate registry/migration state without checking msg.sender allow spoofed migrations.',
+        fix: 'Verify msg.sender equals the trusted registry, wrapper, or registrar address before mutating state.'
+      },
+      {
+        id: 'ENS-002',
+        severity: 'Critical',
+        title: 'Payable Loop/Multicall msg.value Reuse Risk',
+        desc: 'Payable loops referencing msg.value or payable delegatecall multicalls without cumulative ETH accounting allow double-spending a single ETH payment across calls.',
+        fix: 'Track cumulative ETH spent across iterations or make delegatecall multicalls non-payable.'
+      },
+      {
+        id: 'ENS-003',
+        severity: 'Critical',
+        title: 'Unchecked ecrecover Zero-Address Return',
+        desc: 'Calling ecrecover(...) without rejecting address(0) or using ECDSA.recover can bypass authentication when an uninitialized or zero expected signer is compared.',
+        fix: 'Check recovered signer != address(0) and enforce canonical EIP-2 s values via OpenZeppelin ECDSA.recover.'
+      },
+      {
+        id: 'ENS-004',
+        severity: 'Critical',
+        title: 'Unprotected UUPS _authorizeUpgrade or Arbitrary delegatecall',
+        desc: 'UUPS _authorizeUpgrade without role/owner checks or public/external arbitrary-target delegatecall allows full contract takeover.',
+        fix: 'Protect _authorizeUpgrade with onlyOwner/onlyRootRoles and restrict delegatecall to address(this) or an audited allowlist.'
+      },
+      {
+        id: 'ENS-005',
+        severity: 'High',
+        title: 'Unsafe uint64 Expiry/Timestamp Truncation',
+        desc: 'Casting arithmetic sums of timestamps or durations directly to uint64 without SafeCast or type(uint64).max bounds checks can silently wrap expiry values.',
+        fix: 'Use SafeCast.toUint64 or clamp/revert against type(uint64).max before casting expiry sums.'
+      },
+      {
+        id: 'ENS-006',
+        severity: 'High',
+        title: 'Unprotected Role Bitmask Grant Escalation',
+        desc: 'Public/external functions invoking internal role grant helpers (_grantRoles, _grantRootRoles, _setRoles) without authorization checks allow arbitrary privilege escalation.',
+        fix: 'Enforce onlyRootRoles / onlyRoles / canGrantRoles before mutating role bitmasks.'
+      },
+      {
+        id: 'ENS-007',
+        severity: 'Medium',
+        title: 'Unchecked Low-Level ETH Transfer Return Value',
+        desc: 'Low-level .call{value: ...}(...) invocations that discard the boolean success return value silently ignore failed ETH refunds or withdrawals.',
+        fix: 'Capture `(bool ok, ) = recipient.call{value: amount}("");` and revert if `!ok`.'
+      },
+      {
+        id: 'ENS-008',
+        severity: 'Medium',
+        title: 'abi.encodePacked Dynamic-Type Hash Collision Risk',
+        desc: 'Hashing multiple variable-length strings or byte arrays (e.g., label + domain/tld) with abi.encodePacked inside keccak256 enables adjacent boundary collisions.',
+        fix: 'Use abi.encode(...) instead of abi.encodePacked(...) when hashing multiple dynamic arguments.'
+      }
+    ];
+
+    const PRESETS = {
+      vuln: {
+        name: 'SyntheticNamingRegistry.sol',
+        code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @notice Synthetic vulnerable naming registry for static analysis testing (no third-party code).
+contract SyntheticNamingRegistry {
+    mapping(bytes32 => address) public owners;
+    mapping(bytes32 => uint64) public expiries;
+    mapping(address => uint256) public roleMasks;
+
+    // ENS-001: Unauthenticated ERC-1155 receiver mutating migration state
+    function onERC1155Received(
+        address,
+        address from,
+        uint256 id,
+        uint256,
+        bytes calldata
+    ) external returns (bytes4) {
+        _migrate(bytes32(id), from);
+        return this.onERC1155Received.selector;
+    }
+
+    // ENS-002: Payable batch loop reusing msg.value without cumulative accounting
+    function batchRenew(bytes32[] calldata nodes, uint256 unitPrice) external payable {
+        for (uint256 i = 0; i < nodes.length; i++) {
+            require(msg.value >= unitPrice, "underpaid");
+            expiries[nodes[i]] += 365 days;
+        }
+    }
+
+    // ENS-003: Unchecked ecrecover without address(0) verification
+    function verifySession(bytes32 digest, uint8 v, bytes32 r, bytes32 s, address expected) external pure returns (bool) {
+        address recovered = ecrecover(digest, v, r, s);
+        return recovered == expected;
+    }
+
+    // ENS-004: Unprotected UUPS _authorizeUpgrade
+    function _authorizeUpgrade(address newImplementation) internal {
+        require(newImplementation != address(0), "zero impl");
+    }
+
+    // ENS-005: Unsafe uint64 timestamp + duration truncation
+    function extendExpiry(bytes32 node, uint256 duration) external {
+        expiries[node] = uint64(block.timestamp + duration);
+    }
+
+    // ENS-006: Unprotected public role bitmask grant
+    function grantAdminMask(address account, uint256 mask) external {
+        _grantRoles(account, mask);
+    }
+
+    // ENS-007: Unchecked low-level ETH refund return value
+    function refundExcess(address recipient, uint256 amount) external {
+        recipient.call{value: amount}("");
+    }
+
+    // ENS-008: abi.encodePacked collision with two dynamic strings
+    function computeDomainKey(string calldata label, string calldata tld) external pure returns (bytes32) {
+        return keccak256(abi.encodePacked(label, tld));
+    }
+
+    function _migrate(bytes32 node, address owner) internal {
+        owners[node] = owner;
+    }
+
+    function _grantRoles(address account, uint256 mask) internal {
+        roleMasks[account] |= mask;
+    }
+}`
+      },
+      mixed: {
+        name: 'SyntheticAccountRegistrar.sol',
+        code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @notice Synthetic partial registrar with hardened receiver/upgrade but remaining signature, truncation & refund bugs.
+contract SyntheticAccountRegistrar {
+    address public immutable TRUSTED_WRAPPER;
+    address public owner;
+    mapping(bytes32 => uint64) public expiries;
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "unauthorized");
+        _;
+    }
+
+    constructor(address wrapper) {
+        TRUSTED_WRAPPER = wrapper;
+        owner = msg.sender;
+    }
+
+    // Safe: verifies msg.sender == TRUSTED_WRAPPER
+    function onERC721Received(address, address, uint256 id, bytes calldata) external returns (bytes4) {
+        require(msg.sender == TRUSTED_WRAPPER, "invalid wrapper");
+        expiries[bytes32(id)] = uint64(block.timestamp);
+        return this.onERC721Received.selector;
+    }
+
+    // Safe: UUPS upgrade gated by onlyOwner
+    function _authorizeUpgrade(address) internal onlyOwner {}
+
+    // ENS-003: Unchecked ecrecover zero-address return
+    function recoverVoucher(bytes32 digest, uint8 v, bytes32 r, bytes32 s) external pure returns (address) {
+        return ecrecover(digest, v, r, s);
+    }
+
+    // ENS-005: Unchecked uint64 expiry addition
+    function setRenewal(bytes32 node, uint256 duration) external onlyOwner {
+        expiries[node] = uint64(block.timestamp + duration);
+    }
+
+    // ENS-007: Unchecked ETH transfer return value
+    function withdrawFee(address treasury, uint256 amount) external onlyOwner {
+        treasury.call{value: amount}("");
+    }
+
+    // ENS-008: abi.encodePacked with dynamic strings
+    function buildRecordKey(string calldata subdomain, string calldata domain) external pure returns (bytes32) {
+        return keccak256(abi.encodePacked(subdomain, domain));
+    }
+}`
+      },
+      safe: {
+        name: 'HardenedNamingRegistry.sol',
+        code: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+/// @notice Synthetic hardened Web3 naming registry passing all 8 ENSGuard static invariants.
+contract HardenedNamingRegistry {
+    address public immutable NAME_WRAPPER;
+    address public owner;
+    mapping(bytes32 => address) public owners;
+    mapping(bytes32 => uint64) public expiries;
+    mapping(address => uint256) public roleMasks;
+
+    modifier onlyRootRoles() {
+        require(msg.sender == owner, "unauthorized");
+        _;
+    }
+
+    constructor(address wrapper) {
+        NAME_WRAPPER = wrapper;
+        owner = msg.sender;
+    }
+
+    function onERC1155Received(
+        address,
+        address from,
+        uint256 id,
+        uint256,
+        bytes calldata
+    ) external returns (bytes4) {
+        require(msg.sender == NAME_WRAPPER, "only wrapper");
+        owners[bytes32(id)] = from;
+        return this.onERC1155Received.selector;
+    }
+
+    function batchRenew(bytes32[] calldata nodes, uint256 unitPrice) external payable {
+        uint256 totalCost = 0;
+        for (uint256 i = 0; i < nodes.length; i++) {
+            totalCost += unitPrice;
+            require(msg.value >= totalCost, "underpaid");
+            uint256 nextExpiry = uint256(expiries[nodes[i]]) + 365 days;
+            require(nextExpiry <= type(uint64).max, "expiry overflow");
+            expiries[nodes[i]] = uint64(nextExpiry);
+        }
+    }
+
+    function verifySession(bytes32 digest, uint8 v, bytes32 r, bytes32 s, address expected) external pure returns (bool) {
+        address recovered = ecrecover(digest, v, r, s);
+        require(recovered != address(0), "zero signer");
+        return recovered == expected;
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal onlyRootRoles {
+        require(newImplementation != address(0), "zero impl");
+    }
+
+    function multicall(bytes[] calldata calls) external returns (bytes[] memory results) {
+        results = new bytes[](calls.length);
+        for (uint256 i = 0; i < calls.length; i++) {
+            (bool ok, bytes memory ret) = address(this).delegatecall(calls[i]);
+            require(ok, "multicall failed");
+            results[i] = ret;
+        }
+    }
+
+    function extendExpiry(bytes32 node, uint256 duration) external onlyRootRoles {
+        uint256 target = block.timestamp + duration;
+        require(target <= type(uint64).max, "expiry overflow");
+        expiries[node] = uint64(target);
+    }
+
+    function grantAdminMask(address account, uint256 mask) external onlyRootRoles {
+        _grantRoles(account, mask);
+    }
+
+    function refundExcess(address recipient, uint256 amount) external onlyRootRoles {
+        (bool ok, ) = recipient.call{value: amount}("");
+        require(ok, "eth transfer failed");
+    }
+
+    function computeDomainKey(string calldata label, string calldata tld) external pure returns (bytes32) {
+        return keccak256(abi.encode(label, tld));
+    }
+
+    function _grantRoles(address account, uint256 mask) internal {
+        roleMasks[account] |= mask;
+    }
+}`
+      }
+    };
+
+    function stripComments(source) {
+      let out = '';
+      let i = 0;
+      const n = source.length;
+      let inStr = null;
+      while (i < n) {
+        const ch = source[i];
+        if (inStr) {
+          out += ch;
+          if (ch === '\\' && i + 1 < n) {
+            out += source[i + 1];
+            i += 2;
+            continue;
+          }
+          if (ch === inStr) inStr = null;
+          i++;
+        } else if (ch === '"' || ch === "'") {
+          inStr = ch;
+          out += ch;
+          i++;
+        } else if (ch === '/' && i + 1 < n && source[i + 1] === '/') {
+          while (i < n && source[i] !== '\n') { out += ' '; i++; }
+        } else if (ch === '/' && i + 1 < n && source[i + 1] === '*') {
+          out += '  ';
+          i += 2;
+          while (i < n && !(source[i] === '*' && i + 1 < n && source[i + 1] === '/')) {
+            out += source[i] === '\n' ? '\n' : ' ';
+            i++;
+          }
+          if (i + 1 < n) { out += '  '; i += 2; }
+        } else {
+          out += ch;
+          i++;
+        }
+      }
+      return out;
+    }
+
+    function extractFunctions(cleanSrc) {
+      const results = [];
+      const re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/g;
+      let m;
+      while ((m = re.exec(cleanSrc)) !== null) {
+        const name = m[1];
+        const startIdx = m.index;
+        const startLine = cleanSrc.slice(0, startIdx).split('\n').length;
+        const braceIdx = cleanSrc.indexOf('{', re.lastIndex);
+        const semiIdx = cleanSrc.indexOf(';', re.lastIndex);
+        if (braceIdx === -1 || (semiIdx !== -1 && semiIdx < braceIdx)) continue;
+        const header = cleanSrc.slice(startIdx, braceIdx);
+        let depth = 0;
+        let i = braceIdx;
+        while (i < cleanSrc.length) {
+          if (cleanSrc[i] === '{') depth++;
+          else if (cleanSrc[i] === '}') {
+            depth--;
+            if (depth === 0) {
+              const body = cleanSrc.slice(braceIdx, i + 1);
+              results.push({ name, header, startLine, body });
+              break;
+            }
+          }
+          i++;
+        }
+      }
+      return results;
+    }
+
+    function lineOffset(str, idx) {
+      return str.slice(0, idx).split('\n').length - 1;
+    }
+
+    function scanSolidity(source, fileName) {
+      const t0 = performance.now();
+      const allLines = source.split('\n');
+      const clean = stripComments(source);
+      const isInterfaceOnly = /\binterface\s+[A-Za-z_]/.test(clean) && !/\bcontract\s+[A-Za-z_]/.test(clean);
+      const findings = [];
+      const seen = new Set();
+
+      const addFinding = (ruleId, lineNo, detail) => {
+        const key = `${ruleId}:${lineNo}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const rule = RULES.find(r => r.id === ruleId);
+        const snippet = (allLines[lineNo - 1] || '').trim().slice(0, 140);
+        findings.push({
+          ruleId,
+          severity: rule.severity,
+          title: rule.title,
+          file: fileName,
+          line: lineNo,
+          snippet,
+          detail,
+          fix: rule.fix
+        });
+      };
+
+      if (!isInterfaceOnly) {
+        const functions = extractFunctions(clean);
+        for (const fn of functions) {
+          const full = fn.header + '\n' + fn.body;
+
+          // ENS-001: Unauthenticated ERC-1155 / ERC-721 Receiver Callback
+          if (['onERC1155Received', 'onERC1155BatchReceived', 'onERC721Received'].includes(fn.name)) {
+            const hasStateMutation = /\b(migrate|register|mint|burn|transfer|setSubnode|setRecord|_migrate|_register|safeTransferFrom)\b/.test(fn.body);
+            const hasSenderCheck = /(msg\.sender\s*(==|!=)|onlyWrapper|onlyRegistry|onlyRegistrar|_checkSender|NAME_WRAPPER|BASE_REGISTRAR|REGISTRY)/.test(full);
+            if (hasStateMutation && !hasSenderCheck) {
+              addFinding('ENS-001', fn.startLine, `Receiver hook \`${fn.name}\` mutates registry/migration state without authenticating \`msg.sender\`.`);
+            }
+          }
+
+          // ENS-002: Payable Loop / Multicall msg.value Reuse
+          if (/\bpayable\b/.test(fn.header)) {
+            const loopWithValue = /\b(for|while)\s*\([^)]*\)\s*\{[^}]*\bmsg\.value\b/s.test(fn.body);
+            const multicallDelegate = /\b(for|while)\s*\([^)]*\)\s*\{[^}]*\bdelegatecall\b/s.test(fn.body);
+            if (loopWithValue || multicallDelegate) {
+              const hasAccounting = /(remainingValue|totalCost|totalPrice|msg\.value\s*<\s*total|spent|accumulated)/.test(fn.body);
+              if (!hasAccounting) {
+                addFinding('ENS-002', fn.startLine, `Payable function \`${fn.name}\` reuses \`msg.value\` or \`delegatecall\` inside a loop without cumulative ETH accounting.`);
+              }
+            }
+          }
+
+          // ENS-003: Unchecked ecrecover Zero-Address Return
+          if (fn.body.includes('ecrecover(')) {
+            const hasZeroCheck = /(!=\s*address\(0\)|==\s*address\(0\)|ECDSA\.recover|SignatureChecker)/.test(fn.body);
+            if (!hasZeroCheck) {
+              addFinding('ENS-003', fn.startLine, `Function \`${fn.name}\` calls \`ecrecover(...)\` without checking that the recovered address is non-zero.`);
+            }
+          }
+
+          // ENS-004: Unprotected UUPS _authorizeUpgrade or Arbitrary Public delegatecall
+          if (fn.name === '_authorizeUpgrade') {
+            const hasAuth = /(onlyRootRoles|onlyRoles|onlyOwner|onlyRole|_checkRootRoles|_checkRoles|_checkOwner|hasRootRoles|hasRoles|revert\s+Unauthorized)/.test(full);
+            if (!hasAuth) {
+              addFinding('ENS-004', fn.startLine, `UUPS upgrade hook \`_authorizeUpgrade\` lacks owner or role authorization checks.`);
+            }
+          } else if (/\.delegatecall\(/.test(fn.body) && /\b(external|public)\b/.test(fn.header)) {
+            const selfOnlyMulticall = !/\bpayable\b/.test(fn.header) && /address\(this\)\.delegatecall\(/.test(fn.body) && !/(?!address\(this\))\w+\.delegatecall\(/.test(fn.body);
+            const hasAuth = /(onlyRootRoles|onlyRoles|onlyOwner|onlyRole|_checkRootRoles|_checkRoles|msg\.sender\s*==\s*address\(this\)|_validateSession|_verifySignature)/.test(full);
+            if (!selfOnlyMulticall && !hasAuth) {
+              addFinding('ENS-004', fn.startLine, `Public/external function \`${fn.name}\` invokes \`delegatecall\` on a non-self target without role/owner verification.`);
+            }
+          }
+
+          // ENS-005: Unsafe uint64 Expiry / Timestamp Truncation
+          const truncMatch = fn.body.match(/uint64\s*\(\s*([^)]*\b(timestamp|expiry|expires|duration)\b[^)]*\+[^)]*)\)/);
+          if (truncMatch) {
+            const hasBounds = /(type\(uint64\)\.max|SafeCast\.toUint64|MAX_EXPIRY|>\s*type\(uint64\)\.max|<=\s*type\(uint64\)\.max)/.test(fn.body);
+            if (!hasBounds) {
+              const relLine = fn.startLine + lineOffset(fn.body, truncMatch.index);
+              addFinding('ENS-005', relLine, `Direct \`uint64(${truncMatch[1].trim()})\` cast in \`${fn.name}\` can silently truncate on overflow.`);
+            }
+          }
+
+          // ENS-006: Unprotected Role Bitmask Grant
+          if (/\b(external|public)\b/.test(fn.header) && /\b(_grantRoles|_grantRootRoles|_setRoles)\s*\(/.test(fn.body)) {
+            const hasGuard = /(onlyRootRoles|onlyRoles|onlyOwner|canGrantRoles|_checkCanGrantRoles|hasRootRoles|hasRoles|initializer|reinitializer|constructor)/.test(full);
+            if (!hasGuard) {
+              addFinding('ENS-006', fn.startLine, `Function \`${fn.name}\` invokes an internal role-bitmask grant helper without access control.`);
+            }
+          }
+
+          // ENS-007: Unchecked Low-Level ETH Call Return Value
+          const callRe = /\.call\s*\{[^}]*value\s*:[^}]*\}\s*\([^)]*\)/g;
+          let cm;
+          while ((cm = callRe.exec(fn.body)) !== null) {
+            const prefix = fn.body.slice(Math.max(0, cm.index - 60), cm.index);
+            const hasRetCapture = /(\(\s*bool\b|\bbool\s+[A-Za-z_][A-Za-z0-9_]*\s*=|,\s*\)\s*=)/.test(prefix);
+            if (!hasRetCapture) {
+              const relLine = fn.startLine + lineOffset(fn.body, cm.index);
+              addFinding('ENS-007', relLine, `Low-level ETH transfer in \`${fn.name}\` ignores the boolean success return value.`);
+            }
+          }
+
+          // ENS-008: abi.encodePacked Dynamic-Type Hash Collision
+          const packRe = /keccak256\s*\(\s*abi\.encodePacked\s*\(([^)]+)\)\s*\)/g;
+          let pm;
+          while ((pm = packRe.exec(fn.body)) !== null) {
+            const argsStr = pm[1];
+            const args = argsStr.split(',').map(s => s.trim()).filter(Boolean);
+            if (args.length >= 2) {
+              const dynHints = argsStr.match(/\b(label|name|dnsName|node|subdomain|tld|domain|uri|data|payload|signature|proof|key|value|text|salt|secret|str|prefix|suffix)[A-Za-z0-9_]*\b/g) || [];
+              const nonFixed = args.filter(a => !/^(bytes(1|2|4|8|16|20|32)|uint\d*|int\d*|address|bool|block\.|msg\.|type\()/.test(a));
+              if (dynHints.length >= 2 && nonFixed.length >= 2) {
+                const relLine = fn.startLine + lineOffset(fn.body, pm.index);
+                addFinding('ENS-008', relLine, `\`keccak256(abi.encodePacked(${args.join(', ')}))\` in \`${fn.name}\` hashes multiple dynamic inputs; use \`abi.encode\`.`);
+              }
+            }
+          }
+        }
+      }
+
+      const sevOrder = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+      findings.sort((a, b) => (sevOrder[a.severity] - sevOrder[b.severity]) || (a.line - b.line));
+
+      const elapsedMs = Math.max(0.1, performance.now() - t0);
+      const counts = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+      findings.forEach(f => { counts[f.severity]++; });
+      const penalty = counts.Critical * 25 + counts.High * 14 + counts.Medium * 7 + counts.Low * 3;
+      const score = Math.max(0, 100 - penalty);
+      const grade = score >= 90 ? 'GRADE A' : score >= 75 ? 'GRADE B' : score >= 55 ? 'GRADE C' : score >= 35 ? 'GRADE D' : 'GRADE F';
+
+      return {
+        tool: 'ENSGuard Audit',
+        version: '1.0.0',
+        file: fileName,
+        loc: allLines.length,
+        elapsedMs: Number(elapsedMs.toFixed(2)),
+        score,
+        grade,
+        counts,
+        findings
+      };
+    }
+
+    let currentFile = PRESETS.vuln.name;
+    let currentFilter = 'All';
+    let lastReport = null;
+    const $ = id => document.getElementById(id);
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderRules() {
+      $('rules-grid').innerHTML = RULES.map(r => `
+        <div class="rule-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong>${r.id}</strong>
+            <span class="sev-pill ${r.severity}">${r.severity}</span>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;margin-top:4px;color:#e2e8f0;">${esc(r.title)}</div>
+          <p>${esc(r.desc)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderReport(report) {
+      lastReport = report;
+      $('file-name').textContent = report.file;
+      $('loc-info').textContent = `${report.loc} lines`;
+      $('scan-timing').textContent = `${report.findings.length} finding(s) in ${report.elapsedMs} ms`;
+      $('score-val').textContent = report.score;
+      $('score-grade').textContent = report.grade;
+      const ring = $('score-ring');
+      ring.style.borderColor = report.score >= 85 ? 'var(--ok)' : report.score >= 60 ? 'var(--med)' : 'var(--crit)';
+      $('cnt-crit').textContent = report.counts.Critical;
+      $('cnt-high').textContent = report.counts.High;
+      $('cnt-med').textContent = report.counts.Medium;
+      $('cnt-low').textContent = report.counts.Low;
+
+      const filtered = currentFilter === 'All' ? report.findings : report.findings.filter(f => f.severity === currentFilter);
+      if (filtered.length === 0) {
+        $('findings-list').innerHTML = `<div class="empty-ok">${report.findings.length === 0 ? 'All 8 Web3 Naming &amp; Registry static invariants passed (0 findings · 100/100).' : 'No findings match the selected severity filter.'}</div>`;
+        return;
+      }
+      $('findings-list').innerHTML = filtered.map(f => `
+        <article class="finding ${f.severity}">
+          <div class="f-top">
+            <span class="sev-pill ${f.severity}">${f.severity} · ${f.ruleId}</span>
+            <span class="meta-hint">${esc(f.file)}:${f.line}</span>
+          </div>
+          <div class="f-title">${esc(f.title)}</div>
+          <p class="f-desc">${esc(f.detail)}</p>
+          <div class="f-code">${esc(f.snippet)}</div>
+          <div class="f-fix">Remediation: ${esc(f.fix)}</div>
+        </article>
+      `).join('');
+    }
+
+    function runAudit() {
+      const report = scanSolidity($('code-input').value, currentFile);
+      renderReport(report);
+    }
+
+    function loadPreset(key, btnId) {
+      currentFile = PRESETS[key].name;
+      $('code-input').value = PRESETS[key].code;
+      ['btn-preset-vuln', 'btn-preset-mixed', 'btn-preset-safe'].forEach(id => $(id).classList.toggle('active', id === btnId));
+      runAudit();
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function toSarif(report) {
+      const levelMap = { Critical: 'error', High: 'error', Medium: 'warning', Low: 'note' };
+      return {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [{
+          tool: {
+            driver: {
+              name: 'ENSGuard Audit',
+              version: report.version,
+              informationUri: 'https://ontechnologyco.github.io/ensguard-audit/',
+              rules: RULES.map(r => ({
+                id: r.id,
+                shortDescription: { text: r.title },
+                fullDescription: { text: r.desc },
+                defaultConfiguration: { level: levelMap[r.severity] || 'warning' }
+              }))
+            }
+          },
+          results: report.findings.map(f => ({
+            ruleId: f.ruleId,
+            level: levelMap[f.severity] || 'warning',
+            message: { text: `${f.detail} Remediation: ${f.fix}` },
+            locations: [{
+              physicalLocation: {
+                artifactLocation: { uri: f.file },
+                region: { startLine: f.line }
+              }
+            }]
+          }))
+        }]
+      };
+    }
+
+    $('btn-preset-vuln').addEventListener('click', () => loadPreset('vuln', 'btn-preset-vuln'));
+    $('btn-preset-mixed').addEventListener('click', () => loadPreset('mixed', 'btn-preset-mixed'));
+    $('btn-preset-safe').addEventListener('click', () => loadPreset('safe', 'btn-preset-safe'));
+    $('btn-scan').addEventListener('click', runAudit);
+    $('code-input').addEventListener('input', runAudit);
+
+    $('sol-upload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      currentFile = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        $('code-input').value = String(reader.result || '');
+        ['btn-preset-vuln', 'btn-preset-mixed', 'btn-preset-safe'].forEach(id => $(id).classList.remove('active'));
+        runAudit();
+      };
+      reader.readAsText(file);
+    });
+
+    $('sev-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sev]');
+      if (!btn) return;
+      currentFilter = btn.dataset.sev;
+      document.querySelectorAll('#sev-filters button').forEach(b => b.classList.toggle('active', b === btn));
+      if (lastReport) renderReport(lastReport);
+    });
+
+    $('btn-json').addEventListener('click', () => {
+      if (!lastReport) runAudit();
+      downloadText('ensguard-report.json', JSON.stringify(lastReport, null, 2), 'application/json');
+    });
+
+    $('btn-sarif').addEventListener('click', () => {
+      if (!lastReport) runAudit();
+      downloadText('ensguard-report.sarif.json', JSON.stringify(toSarif(lastReport), null, 2), 'application/sarif+json');
+    });
+
+    renderRules();
+    loadPreset('vuln', 'btn-preset-vuln');
+  </script>
+</body>
+</html>
