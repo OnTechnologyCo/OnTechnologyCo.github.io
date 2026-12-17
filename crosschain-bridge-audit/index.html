@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cross-Chain Bridge Audit — Mediator &amp; Validator Solidity Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for cross-chain token bridges, arbitrary message mediators, validator signature verifiers, lock-and-mint vaults, and upgradeable bridge proxies (BRG-001~BRG-008, SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/crosschain-bridge-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel2: #182342;
+      --border: #26355d;
+      --text: #e6edf9;
+      --muted: #9fb0d3;
+      --accent: #38bdf8;
+      --crit: #f43f5e;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #101830 0%, #0b1020 100%);
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--panel);
+    }
+    main { padding: 20px 24px 40px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button, .file-btn {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button:hover, .file-btn:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    button.active { border-color: var(--accent); background: #1e3a5f; }
+    input[type="file"] { display: none; }
+    textarea {
+      width: 100%;
+      min-height: 410px;
+      background: #080d1a;
+      color: #dbeafe;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 700; font-family: var(--mono); }
+    .stat .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .finding {
+      background: #0d1528;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .finding.sev-CRITICAL { border-left-color: var(--crit); }
+    .finding.sev-HIGH { border-left-color: var(--high); }
+    .finding.sev-MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: var(--panel2);
+    }
+    .badge.CRITICAL { color: #fecdd3; background: rgba(244,63,94,0.22); }
+    .badge.HIGH { color: #fed7aa; background: rgba(249,115,22,0.22); }
+    .badge.MEDIUM { color: #fef08a; background: rgba(234,179,8,0.2); }
+    .f-title { font-weight: 600; font-size: 0.9rem; margin-top: 4px; }
+    .f-msg { font-size: 0.83rem; color: var(--muted); margin-top: 4px; }
+    .f-code {
+      margin-top: 6px;
+      background: #070b15;
+      border: 1px solid #1e2a4a;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--ok);
+      border: 1px dashed #1f4d36;
+      border-radius: 8px;
+      background: rgba(34,197,94,0.06);
+      font-size: 0.9rem;
+    }
+    .rules-list {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .rule-item {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+    .rule-item strong { font-family: var(--mono); color: var(--accent); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 16px 24px 28px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <h1>Cross-Chain Bridge Audit</h1>
+        <div class="nav-links">
+          <a href="https://ontechnologyco.github.io/">All Tools Hub</a>
+          <a href="https://ontechnologyco.github.io/crosschain-bridge-audit/llms.txt">llms.txt</a>
+        </div>
+      </div>
+      <div class="sub">100% client-side, zero-retention Solidity static security scanner for cross-chain token bridges, arbitrary message mediators, validator signature verifiers, lock-and-mint vaults, and upgradeable bridge proxies (BRG-001 ~ BRG-008).</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Solidity Source Input</h2>
+        <div class="toolbar">
+          <button type="button" id="btn-preset-vuln">Preset: Vulnerable Bridge</button>
+          <button type="button" id="btn-preset-safe">Preset: Hardened Bridge</button>
+          <button type="button" id="btn-preset-edge">Preset: Edge Cases</button>
+          <label class="file-btn" for="file-sol">Upload .sol</label>
+          <input type="file" id="file-sol" accept=".sol,.txt" />
+          <button type="button" class="primary" id="btn-scan">Run Audit</button>
+        </div>
+        <textarea id="source-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Audit Findings</h2>
+        <div class="stats">
+          <div class="stat"><div class="num" id="cnt-total">0</div><div class="lbl">Total</div></div>
+          <div class="stat"><div class="num c-crit" id="cnt-crit">0</div><div class="lbl">Critical</div></div>
+          <div class="stat"><div class="num c-high" id="cnt-high">0</div><div class="lbl">High</div></div>
+          <div class="stat"><div class="num c-med" id="cnt-med">0</div><div class="lbl">Medium</div></div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="filter-btn active" data-sev="ALL">All</button>
+          <button type="button" class="filter-btn" data-sev="CRITICAL">Critical</button>
+          <button type="button" class="filter-btn" data-sev="HIGH">High</button>
+          <button type="button" class="filter-btn" data-sev="MEDIUM">Medium</button>
+          <button type="button" id="btn-json">Export JSON</button>
+          <button type="button" id="btn-sarif">Export SARIF 2.1.0</button>
+        </div>
+        <div id="findings-list" class="findings"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px;">
+      <h2>Rule Reference (BRG-001 ~ BRG-008)</h2>
+      <div id="rules-ref" class="rules-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    Runs completely locally in your browser. No source code is uploaded or retained.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RULES = [
+        {
+          id: 'BRG-001',
+          severity: 'CRITICAL',
+          title: 'Unprotected Cross-Chain Message Receiver or Callback',
+          desc: 'External handleBridgedTokens / executeMessage / onMessage callback lacks bridge or relayer sender authentication.'
+        },
+        {
+          id: 'BRG-002',
+          severity: 'CRITICAL',
+          title: 'Cross-Chain Message Replay Missing Nonce or MessageId Guard',
+          desc: 'Message execution or affirmation handler lacks processed-message / nonce replay protection.'
+        },
+        {
+          id: 'BRG-003',
+          severity: 'CRITICAL',
+          title: 'Missing Source Chain ID or Remote Mediator Binding',
+          desc: 'Cross-chain message handler fails to verify sourceChainId or remote mediator sender address.'
+        },
+        {
+          id: 'BRG-004',
+          severity: 'CRITICAL',
+          title: 'Unchecked ecrecover() Zero-Address or Signature Malleability',
+          desc: 'ecrecover() output is used without rejecting address(0), verifying validator membership, or enforcing EIP-2 low-s.'
+        },
+        {
+          id: 'BRG-005',
+          severity: 'HIGH',
+          title: 'Reentrancy / CEI Violation in Bridge Token Release or Unlock',
+          desc: 'Bridge unlock / release / claim function mutates state after an external call without a reentrancy guard.'
+        },
+        {
+          id: 'BRG-006',
+          severity: 'HIGH',
+          title: 'Unchecked Low-Level .call() or Raw ERC20 transfer / transferFrom',
+          desc: 'Low-level .call() or ERC20 transfer/transferFrom ignores the boolean return value instead of checking or using SafeERC20.'
+        },
+        {
+          id: 'BRG-007',
+          severity: 'MEDIUM',
+          title: 'Unprotected Bridge Proxy Initializer or Upgrade Entrypoint',
+          desc: 'External initialize / upgradeTo / upgradeToAndCall lacks initializer or owner/admin authorization.'
+        },
+        {
+          id: 'BRG-008',
+          severity: 'MEDIUM',
+          title: 'Unprotected Bridge Admin, Fee, Limit, or Validator Setter',
+          desc: 'External setFee / setDailyLimit / setMediator / addValidator / claimTokens lacks access-control checks.'
+        }
+      ];
+
+      const PRESETS = {
+        vuln: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract VulnerableCrossChainBridge {',
+          '    address public owner;',
+          '    address public mediator;',
+          '    uint256 public dailyLimit;',
+          '    uint256 public spentToday;',
+          '    mapping(address => uint256) public pendingClaims;',
+          '',
+          '    function initialize(address _owner, address _mediator) external {',
+          '        owner = _owner;',
+          '        mediator = _mediator;',
+          '    }',
+          '',
+          '    function setDailyLimit(uint256 _limit) external {',
+          '        dailyLimit = _limit;',
+          '    }',
+          '',
+          '    function handleBridgedTokens(address token, address recipient, uint256 amount) external {',
+          '        IERC20(token).transfer(recipient, amount);',
+          '    }',
+          '',
+          '    function executeMessage(bytes calldata payload, bytes32 digest, uint8 v, bytes32 r, bytes32 s) external {',
+          '        address signer = ecrecover(digest, v, r, s);',
+          '        require(signer != address(this));',
+          '        mediator.call(payload);',
+          '    }',
+          '',
+          '    function releaseLockedTokens(address token, address recipient, uint256 amount) external {',
+          '        uint256 owed = pendingClaims[recipient];',
+          '        require(owed >= amount, "insufficient");',
+          '        IERC20(token).safeTransfer(recipient, amount);',
+          '        pendingClaims[recipient] = owed - amount;',
+          '        spentToday += amount;',
+          '    }',
+          '}'
+        ].join('\n'),
+        safe: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract HardenedCrossChainBridge is Initializable, ReentrancyGuard {',
+          '    using SafeERC20 for IERC20;',
+          '    address public owner;',
+          '    address public bridgeRouter;',
+          '    address public remoteMediator;',
+          '    uint256 public sourceChainId;',
+          '    uint256 public dailyLimit;',
+          '    mapping(bytes32 => bool) public processedMessages;',
+          '    mapping(address => bool) public isValidator;',
+          '    mapping(address => uint256) public pendingClaims;',
+          '',
+          '    modifier onlyOwner() { require(msg.sender == owner, "owner"); _; }',
+          '    modifier onlyBridge() { require(msg.sender == bridgeRouter, "bridge"); _; }',
+          '',
+          '    function initialize(address _owner, address _router) external initializer {',
+          '        owner = _owner;',
+          '        bridgeRouter = _router;',
+          '    }',
+          '',
+          '    function setDailyLimit(uint256 _limit) external onlyOwner {',
+          '        dailyLimit = _limit;',
+          '    }',
+          '',
+          '    function handleBridgedTokens(',
+          '        bytes32 messageId,',
+          '        uint256 srcChainId,',
+          '        address srcSender,',
+          '        address token,',
+          '        address recipient,',
+          '        uint256 amount',
+          '    ) external onlyBridge nonReentrant {',
+          '        require(srcChainId == sourceChainId, "chain");',
+          '        require(srcSender == remoteMediator, "mediator");',
+          '        require(!processedMessages[messageId], "replayed");',
+          '        processedMessages[messageId] = true;',
+          '        IERC20(token).safeTransfer(recipient, amount);',
+          '    }',
+          '',
+          '    function verifyValidatorSig(bytes32 digest, uint8 v, bytes32 r, bytes32 s) external view returns (address) {',
+          '        require(v == 27 || v == 28, "v");',
+          '        require(uint256(s) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0, "low-s");',
+          '        address signer = ecrecover(digest, v, r, s);',
+          '        require(signer != address(0) && isValidator[signer], "validator");',
+          '        return signer;',
+          '    }',
+          '',
+          '    function releaseLockedTokens(address token, address recipient, uint256 amount) external nonReentrant {',
+          '        uint256 owed = pendingClaims[recipient];',
+          '        require(owed >= amount, "insufficient");',
+          '        pendingClaims[recipient] = owed - amount;',
+          '        IERC20(token).safeTransfer(recipient, amount);',
+          '    }',
+          '}'
+        ].join('\n'),
+        edge: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract EdgeCaseBridge {',
+          '    address public bridgeRouter;',
+          '    mapping(bytes32 => bool) public executed;',
+          '',
+          '    // Commented out call should never trigger BRG-006:',
+          '    // token.transfer(recipient, amount);',
+          '    /* ecrecover(digest, v, r, s); */',
+          '',
+          '    function executeMessage(bytes32 msgId, address target, bytes calldata data) external {',
+          '        require(msg.sender == bridgeRouter, "bridge");',
+          '        require(!executed[msgId], "replay");',
+          '        executed[msgId] = true;',
+          '        // Missing sourceChainId / remoteMediator binding (triggers BRG-003)',
+          '        (bool ok, ) = target.call(data);',
+          '        require(ok, "call failed");',
+          '    }',
+          '',
+          '    function setBridgeFee(uint256 bps) external {',
+          '        // Missing onlyOwner modifier (triggers BRG-008)',
+          '        require(bps <= 1000, "cap");',
+          '    }',
+          '}'
+        ].join('\n')
+      };
+
+      function stripComments(src) {
+        let out = '';
+        let i = 0;
+        let inStr = null;
+        while (i < src.length) {
+          const ch = src[i];
+          const nx = src[i + 1];
+          if (inStr) {
+            out += ch;
+            if (ch === '\\' && i + 1 < src.length) {
+              out += nx;
+              i += 2;
+              continue;
+            }
+            if (ch === inStr) inStr = null;
+            i += 1;
+            continue;
+          }
+          if (ch === '"' || ch === "'") {
+            inStr = ch;
+            out += ch;
+            i += 1;
+            continue;
+          }
+          if (ch === '/' && nx === '/') {
+            while (i < src.length && src[i] !== '\n') {
+              out += ' ';
+              i += 1;
+            }
+            continue;
+          }
+          if (ch === '/' && nx === '*') {
+            out += '  ';
+            i += 2;
+            while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) {
+              out += src[i] === '\n' ? '\n' : ' ';
+              i += 1;
+            }
+            if (i < src.length) {
+              out += '  ';
+              i += 2;
+            }
+            continue;
+          }
+          out += ch;
+          i += 1;
+        }
+        return out;
+      }
+
+      function lineOf(src, idx) {
+        let n = 1;
+        for (let i = 0; i < idx && i < src.length; i++) {
+          if (src[i] === '\n') n++;
+        }
+        return n;
+      }
+
+      function extractFunctions(cleanSrc) {
+        const fns = [];
+        const re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)([^{;]*)\{/g;
+        let m;
+        while ((m = re.exec(cleanSrc)) !== null) {
+          const name = m[1];
+          const header = m[3] || '';
+          const startIdx = m.index;
+          let depth = 1;
+          let pos = re.lastIndex;
+          while (pos < cleanSrc.length && depth > 0) {
+            if (cleanSrc[pos] === '{') depth++;
+            else if (cleanSrc[pos] === '}') depth--;
+            pos++;
+          }
+          const body = cleanSrc.slice(re.lastIndex, pos - 1);
+          const isExtPub = /\b(external|public)\b/.test(header);
+          const isViewPure = /\b(view|pure)\b/.test(header);
+          fns.push({
+            name,
+            header,
+            body,
+            line: lineOf(cleanSrc, startIdx),
+            isExtPub,
+            isViewPure
+          });
+        }
+        return fns;
+      }
+
+      function scanSolidity(rawSrc) {
+        const clean = stripComments(rawSrc);
+        const rawLines = rawSrc.split('\n');
+        const fns = extractFunctions(clean);
+        const findings = [];
+
+        function add(ruleId, line, fnName, message, snippet) {
+          const rule = RULES.find(r => r.id === ruleId);
+          findings.push({
+            ruleId,
+            severity: rule.severity,
+            title: rule.title,
+            line,
+            functionName: fnName,
+            message,
+            snippet: (snippet || rawLines[line - 1] || '').trim()
+          });
+        }
+
+        const msgRe = /^(handleBridgedTokens|executeMessage|onMessage|onTokenTransfer|receiveMessage|affirmationCompleted|relayMessage|fixFailedMessage)$/i;
+        const releaseRe = /(release|unlock|withdraw|claim|handleBridged|executeSignatures|transferApproved)/i;
+        const initUpRe = /^(initialize|init|reinitialize|upgradeTo|upgradeToAndCall|setImplementation)$/i;
+        const adminRe = /^(set[A-Z]|update[A-Z]|addValidator|removeValidator|setRequiredSignatures|claimTokens|setFee|setDailyLimit|setBridgeFee|setMediator)/;
+
+        for (const fn of fns) {
+          const h = fn.header;
+          const b = fn.body;
+
+          // BRG-001: Unprotected cross-chain message receiver
+          if (fn.isExtPub && !fn.isViewPure && msgRe.test(fn.name)) {
+            const hasAuth = /\b(onlyBridge|onlyMediator|onlyRouter|onlyRelayer|onlyValidator|onlyRole|onlyOwner)\b/.test(h) ||
+              /msg\.sender\s*==/.test(b) || /_onlyBridge|_checkBridge/.test(b);
+            if (!hasAuth) {
+              add('BRG-001', fn.line, fn.name, 'Cross-chain receiver ' + fn.name + '() lacks bridge/relayer sender authentication.');
+            }
+          }
+
+          // BRG-002: Missing replay protection
+          if (fn.isExtPub && !fn.isViewPure && msgRe.test(fn.name)) {
+            const hasReplay = /(processed|executed|relayed|usedNonces|messageProcessed|isAlreadyProcessed|nonces|txHash)\s*\[/.test(b);
+            if (!hasReplay) {
+              add('BRG-002', fn.line, fn.name, 'Cross-chain handler ' + fn.name + '() does not track processed messageId/nonce against replay.');
+            }
+          }
+
+          // BRG-003: Missing source chainId / remote mediator binding
+          if (fn.isExtPub && !fn.isViewPure && msgRe.test(fn.name)) {
+            const hasBinding = /(sourceChainId|srcChainId|chainId|remoteMediator|mediatorContractOnOtherSide|messageSender|srcSender)/.test(b);
+            if (!hasBinding) {
+              add('BRG-003', fn.line, fn.name, 'Cross-chain handler ' + fn.name + '() does not verify source chain ID or remote mediator address.');
+            }
+          }
+
+          // BRG-004: Unchecked ecrecover()
+          if (/\becrecover\s*\(/.test(b)) {
+            const checksZero = /!=\s*address\s*\(\s*0\s*\)/.test(b) || /isValidator\s*\(/.test(b);
+            const checksLowS = /0x7[fF]{31}5[dD]576[eE]7357[aA]4501[dD][dD][fF][eE]92[fF]46681[bB]20[aA]0|ECDSA\.recover/.test(b);
+            if (!checksZero || !checksLowS) {
+              add('BRG-004', fn.line, fn.name, 'ecrecover() in ' + fn.name + '() is missing address(0)/validator verification or EIP-2 low-s malleability check.');
+            }
+          }
+
+          // BRG-005: Reentrancy / CEI violation on token release/unlock
+          if (fn.isExtPub && !fn.isViewPure && releaseRe.test(fn.name)) {
+            const hasLock = /\b(nonReentrant|noReentrant|lock)\b/.test(h) || /require\s*\(\s*!lock\b/.test(b);
+            if (!hasLock) {
+              const callMatch = /\.(safeTransfer|transfer|call)\s*(\{|\()/.exec(b);
+              if (callMatch) {
+                const afterCall = b.slice(callMatch.index + callMatch[0].length);
+                const mutatesAfter = /\b[A-Za-z_][A-Za-z0-9_]*\s*(\[[^\]]+\])?\s*(\+|-)?=\s*[^=]/.test(afterCall);
+                if (mutatesAfter) {
+                  add('BRG-005', fn.line, fn.name, 'State mutation occurs after external token/call interaction in ' + fn.name + '() without nonReentrant.');
+                }
+              }
+            }
+          }
+
+          // BRG-006: Unchecked low-level .call or raw ERC20 transfer/transferFrom
+          const bodyLines = b.split('\n');
+          bodyLines.forEach((bl, idx) => {
+            const trimmed = bl.trim();
+            if (!trimmed) return;
+            if (/\.call\s*(\{[^}]*\})?\s*\(/.test(trimmed)) {
+              const checked = /\(\s*bool\s+\w+/.test(trimmed) || /\b(require|if)\s*\(/.test(trimmed) || /^\s*bool\s+\w+\s*=/.test(trimmed);
+              if (!checked) {
+                add('BRG-006', fn.line + idx, fn.name, 'Unchecked low-level .call() return value in ' + fn.name + '().', trimmed);
+              }
+            }
+            if (/\.(transfer|transferFrom)\s*\(/.test(trimmed) && !/safeTransfer/.test(trimmed)) {
+              const checked = /\b(require|if|return)\b/.test(trimmed) || /\bbool\s+\w+\s*=/.test(trimmed);
+              if (!checked) {
+                add('BRG-006', fn.line + idx, fn.name, 'Unchecked raw ERC20 transfer/transferFrom return value in ' + fn.name + '().', trimmed);
+              }
+            }
+          });
+
+          // BRG-007: Unprotected initializer / upgrade
+          if (fn.isExtPub && !fn.isViewPure && initUpRe.test(fn.name)) {
+            const hasGuard = /\b(initializer|reinitializer|onlyOwner|onlyAdmin|onlyProxyAdmin|onlyRole)\b/.test(h) ||
+              /require\s*\(\s*!initialized|require\s*\(\s*!isInitialized|msg\.sender\s*==/.test(b);
+            if (!hasGuard) {
+              add('BRG-007', fn.line, fn.name, 'Bridge initializer/upgrade entrypoint ' + fn.name + '() lacks initializer or owner guard.');
+            }
+          }
+
+          // BRG-008: Unprotected admin / fee / limit / validator setter
+          if (fn.isExtPub && !fn.isViewPure && adminRe.test(fn.name)) {
+            const hasAdmin = /\b(onlyOwner|onlyAdmin|onlyRole|onlyGovernance|onlyBridge|onlyValidator)\b/.test(h) ||
+              /msg\.sender\s*==|_checkOwner|_setForwardingRule/.test(b) ||
+              /^\s*revert\s*\(\s*\)\s*;?\s*$/.test(b);
+            if (!hasAdmin) {
+              add('BRG-008', fn.line, fn.name, 'Admin/configuration setter ' + fn.name + '() lacks access-control modifier or sender check.');
+            }
+          }
+        }
+
+        return findings;
+      }
+
+      let lastFindings = [];
+      let activeFilter = 'ALL';
+
+      const sourceEl = document.getElementById('source-input');
+      const listEl = document.getElementById('findings-list');
+      const cntTotal = document.getElementById('cnt-total');
+      const cntCrit = document.getElementById('cnt-crit');
+      const cntHigh = document.getElementById('cnt-high');
+      const cntMed = document.getElementById('cnt-med');
+      const rulesRefEl = document.getElementById('rules-ref');
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function renderRulesRef() {
+        clearNode(rulesRefEl);
+        RULES.forEach(r => {
+          const item = document.createElement('div');
+          item.className = 'rule-item';
+
+          const top = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = r.id + ' [' + r.severity + ']';
+          top.appendChild(strong);
+
+          const title = document.createElement('div');
+          title.style.fontWeight = '600';
+          title.style.marginTop = '3px';
+          title.textContent = r.title;
+
+          const desc = document.createElement('div');
+          desc.style.color = '#9fb0d3';
+          desc.style.marginTop = '3px';
+          desc.textContent = r.desc;
+
+          item.appendChild(top);
+          item.appendChild(title);
+          item.appendChild(desc);
+          rulesRefEl.appendChild(item);
+        });
+      }
+
+      function renderFindings() {
+        const crit = lastFindings.filter(f => f.severity === 'CRITICAL').length;
+        const high = lastFindings.filter(f => f.severity === 'HIGH').length;
+        const med = lastFindings.filter(f => f.severity === 'MEDIUM').length;
+
+        cntTotal.textContent = String(lastFindings.length);
+        cntCrit.textContent = String(crit);
+        cntHigh.textContent = String(high);
+        cntMed.textContent = String(med);
+
+        const filtered = activeFilter === 'ALL'
+          ? lastFindings
+          : lastFindings.filter(f => f.severity === activeFilter);
+
+        clearNode(listEl);
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = lastFindings.length === 0
+            ? 'No bridge invariant violations detected (0 findings).'
+            : 'No findings match severity filter: ' + activeFilter;
+          listEl.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(f => {
+          const card = document.createElement('div');
+          card.className = 'finding sev-' + f.severity;
+
+          const head = document.createElement('div');
+          head.className = 'f-head';
+
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + f.severity;
+          badge.textContent = f.ruleId + ' · ' + f.severity;
+
+          const loc = document.createElement('span');
+          loc.className = 'badge';
+          loc.textContent = 'Line ' + f.line + ' · ' + f.functionName + '()';
+
+          head.appendChild(badge);
+          head.appendChild(loc);
+
+          const title = document.createElement('div');
+          title.className = 'f-title';
+          title.textContent = f.title;
+
+          const msg = document.createElement('div');
+          msg.className = 'f-msg';
+          msg.textContent = f.message;
+
+          card.appendChild(head);
+          card.appendChild(title);
+          card.appendChild(msg);
+
+          if (f.snippet) {
+            const code = document.createElement('div');
+            code.className = 'f-code';
+            code.textContent = f.snippet;
+            card.appendChild(code);
+          }
+          listEl.appendChild(card);
+        });
+      }
+
+      function runScan() {
+        lastFindings = scanSolidity(sourceEl.value || '');
+        renderFindings();
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function buildSarif() {
+        return {
+          version: '2.1.0',
+          $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+          runs: [{
+            tool: {
+              driver: {
+                name: 'Cross-Chain Bridge Audit',
+                version: '1.0.0',
+                informationUri: 'https://ontechnologyco.github.io/crosschain-bridge-audit/',
+                rules: RULES.map(r => ({
+                  id: r.id,
+                  name: r.title,
+                  shortDescription: { text: r.title },
+                  fullDescription: { text: r.desc },
+                  defaultConfiguration: {
+                    level: r.severity === 'MEDIUM' ? 'warning' : 'error'
+                  }
+                }))
+              }
+            },
+            results: lastFindings.map(f => ({
+              ruleId: f.ruleId,
+              level: f.severity === 'MEDIUM' ? 'warning' : 'error',
+              message: { text: f.message },
+              locations: [{
+                physicalLocation: {
+                  artifactLocation: { uri: 'contract.sol' },
+                  region: { startLine: f.line }
+                }
+              }]
+            }))
+          }]
+        };
+      }
+
+      document.getElementById('btn-preset-vuln').addEventListener('click', () => {
+        sourceEl.value = PRESETS.vuln;
+        runScan();
+      });
+      document.getElementById('btn-preset-safe').addEventListener('click', () => {
+        sourceEl.value = PRESETS.safe;
+        runScan();
+      });
+      document.getElementById('btn-preset-edge').addEventListener('click', () => {
+        sourceEl.value = PRESETS.edge;
+        runScan();
+      });
+      document.getElementById('btn-scan').addEventListener('click', runScan);
+
+      document.getElementById('file-sol').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          sourceEl.value = String(reader.result || '');
+          runScan();
+        };
+        reader.readAsText(file);
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.getAttribute('data-sev') || 'ALL';
+          renderFindings();
+        });
+      });
+
+      document.getElementById('btn-json').addEventListener('click', () => {
+        const payload = {
+          scanner: 'crosschain-bridge-audit',
+          version: '1.0.0',
+          total: lastFindings.length,
+          findings: lastFindings
+        };
+        downloadFile('crosschain-bridge-audit.json', JSON.stringify(payload, null, 2), 'application/json');
+      });
+
+      document.getElementById('btn-sarif').addEventListener('click', () => {
+        downloadFile('crosschain-bridge-audit.sarif', JSON.stringify(buildSarif(), null, 2), 'application/sarif+json');
+      });
+
+      renderRulesRef();
+      sourceEl.value = PRESETS.vuln;
+      runScan();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Cross-Chain Bridge Audit
+
+> 100% client-side, zero-retention Solidity static security scanner for cross-chain token bridges, arbitrary message mediators, validator signature verifiers, lock-and-mint vaults, and upgradeable bridge proxies.
+
+- URL: https://ontechnologyco.github.io/crosschain-bridge-audit/
+- Hub: https://ontechnologyco.github.io/
+- Execution: Browser-only JavaScript (no backend, no telemetry, no source upload)
+- Export formats: SARIF 2.1.0, JSON
+
+## Rules (BRG-001 ~ BRG-008)
+- BRG-001 (CRITICAL): Unprotected Cross-Chain Message Receiver or Callback
+- BRG-002 (CRITICAL): Cross-Chain Message Replay Missing Nonce or MessageId Guard
+- BRG-003 (CRITICAL): Missing Source Chain ID or Remote Mediator Binding
+- BRG-004 (CRITICAL): Unchecked ecrecover() Zero-Address or Signature Malleability
+- BRG-005 (HIGH): Reentrancy / CEI Violation in Bridge Token Release or Unlock
+- BRG-006 (HIGH): Unchecked Low-Level .call() or Raw ERC20 transfer / transferFrom Return Value
+- BRG-007 (MEDIUM): Unprotected Bridge Proxy Initializer or Upgrade Entrypoint
+- BRG-008 (MEDIUM): Unprotected Bridge Admin, Fee, Limit, or Validator Configuration Setter
