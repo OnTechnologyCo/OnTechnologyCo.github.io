@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lending, Staking &amp; Vote-Escrow Audit — Solidity DeFi Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for lending markets, liquid staking pools, vote-escrow lockups, and reward gauge controllers (LSV-001~LSV-008, SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/lending-staking-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel2: #182342;
+      --border: #26355d;
+      --text: #e6edf9;
+      --muted: #9fb0d3;
+      --accent: #38bdf8;
+      --crit: #f43f5e;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #101830 0%, #0b1020 100%); }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links a { color: var(--accent); text-decoration: none; font-size: 0.86rem; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; background: var(--panel); }
+    main { padding: 20px 24px 40px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button, .file-btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 0.84rem; cursor: pointer; }
+    button:hover, .file-btn:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    button.active { border-color: var(--accent); background: #1e3a5f; }
+    input[type="file"] { display: none; }
+    textarea { width: 100%; min-height: 410px; background: #080d1a; color: #dbeafe; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.45; resize: vertical; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat .num { font-size: 1.35rem; font-weight: 700; font-family: var(--mono); }
+    .stat .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; }
+    .finding { background: var(--panel2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 11px 12px; }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; font-family: var(--mono); }
+    .badge.CRITICAL { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .badge.HIGH { background: rgba(249,115,22,0.18); color: #fdba74; }
+    .badge.MEDIUM { background: rgba(234,179,8,0.18); color: #fde047; }
+    .f-title { font-weight: 600; font-size: 0.9rem; }
+    .f-line { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+    .f-snip { background: #080d1a; border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font-family: var(--mono); font-size: 0.78rem; margin: 6px 0; overflow-x: auto; white-space: pre; }
+    .f-rec { font-size: 0.82rem; color: var(--muted); }
+    .empty { text-align: center; padding: 28px 12px; color: var(--ok); border: 1px dashed var(--border); border-radius: 8px; }
+    .rules-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.84rem; }
+    .rules-table th, .rules-table td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .rules-table th { color: var(--muted); font-weight: 600; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>Lending, Staking &amp; Vote-Escrow Audit</h1>
+          <div class="sub">100% client-side, zero-retention Solidity static scanner for lending markets, liquid staking pools, and vote-escrow gauges (LSV-001 ~ LSV-008).</div>
+        </div>
+        <div class="nav-links">
+          <a href="https://ontechnologyco.github.io/">All Tools Hub</a>
+          <a href="llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Solidity Source Input</h2>
+        <div class="toolbar">
+          <button type="button" id="btn-preset-vuln" class="active">Vulnerable Pool</button>
+          <button type="button" id="btn-preset-hard">Hardened Pool</button>
+          <button type="button" id="btn-preset-edge">Edge Case Pool</button>
+          <label class="file-btn" for="file-input">Upload .sol</label>
+          <input id="file-input" type="file" accept=".sol,.txt" />
+          <button type="button" id="btn-scan" class="primary">Run Audit</button>
+        </div>
+        <textarea id="sol-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Audit Findings</h2>
+        <div class="stats">
+          <div class="stat"><div class="num" id="cnt-total">0</div><div class="lbl">Total</div></div>
+          <div class="stat"><div class="num c-crit" id="cnt-crit">0</div><div class="lbl">Critical</div></div>
+          <div class="stat"><div class="num c-high" id="cnt-high">0</div><div class="lbl">High</div></div>
+          <div class="stat"><div class="num c-med" id="cnt-med">0</div><div class="lbl">Medium</div></div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="sev-btn active" data-sev="ALL">All</button>
+          <button type="button" class="sev-btn" data-sev="CRITICAL">Critical</button>
+          <button type="button" class="sev-btn" data-sev="HIGH">High</button>
+          <button type="button" class="sev-btn" data-sev="MEDIUM">Medium</button>
+          <button type="button" id="btn-json">Export JSON</button>
+          <button type="button" id="btn-sarif">Export SARIF 2.1.0</button>
+        </div>
+        <div id="findings-list" class="findings"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Rule Reference (LSV-001 ~ LSV-008)</h2>
+      <table class="rules-table">
+        <thead>
+          <tr><th>Rule ID</th><th>Severity</th><th>Invariant Checked</th></tr>
+        </thead>
+        <tbody id="rules-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Browser-only static analysis — your Solidity code never leaves your device.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var RULES = [
+        {
+          id: 'LSV-001',
+          severity: 'CRITICAL',
+          title: 'Chainlink Oracle Missing Freshness or Positive Price Validation',
+          recommendation: 'Validate answer > 0, updatedAt > 0, block.timestamp - updatedAt <= maxStaleDelay, and answeredInRound >= roundId.'
+        },
+        {
+          id: 'LSV-002',
+          severity: 'CRITICAL',
+          title: 'Share / Exchange Rate Minting Missing Zero-Share Guard',
+          recommendation: 'Enforce require(shares > 0, "ZERO_SHARES") and minimum initial liquidity or virtual shares to prevent rounding/inflation exploits.'
+        },
+        {
+          id: 'LSV-003',
+          severity: 'CRITICAL',
+          title: 'Unprotected Privileged Setter, Upgrade, or Initializer Entrypoint',
+          recommendation: 'Add onlyOwner / onlyAdmin / adminOnly / onlyRole / initializer modifier or explicit msg.sender == admin check.'
+        },
+        {
+          id: 'LSV-004',
+          severity: 'HIGH',
+          title: 'Native Token Transfer Reentrancy / CEI Violation',
+          recommendation: 'Apply nonReentrant and update all accounting state before external .call{value: ...} transfers.'
+        },
+        {
+          id: 'LSV-005',
+          severity: 'HIGH',
+          title: 'Division Before Multiplication Precision Loss in Rate / Gauge Math',
+          recommendation: 'Multiply numerator terms before dividing (a * b / c) to avoid truncation to zero in interest or reward calculations.'
+        },
+        {
+          id: 'LSV-006',
+          severity: 'HIGH',
+          title: 'Unchecked Raw ERC-20 transfer / transferFrom Return Value',
+          recommendation: 'Use SafeERC20.safeTransfer / safeTransferFrom or explicitly require() the boolean return value.'
+        },
+        {
+          id: 'LSV-007',
+          severity: 'MEDIUM',
+          title: 'Unbounded Storage Array Loop in Reward / Gauge Distribution',
+          recommendation: 'Bound array sizes with an explicit cap or use paginated / pull-based reward accounting to prevent block gas DoS.'
+        },
+        {
+          id: 'LSV-008',
+          severity: 'MEDIUM',
+          title: 'Missing Zero-Address Validation in Governance / Oracle Setter',
+          recommendation: 'Add require(newAddr != address(0), "ZERO_ADDRESS") before updating critical governance, oracle, or implementation pointers.'
+        }
+      ];
+
+      var PRESETS = {
+        vuln: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract VulnerableLendingStakingPool {',
+          '    address public admin;',
+          '    address public oracle;',
+          '    uint256 public totalShares;',
+          '    uint256 public totalPooled;',
+          '    address[] public markets;',
+          '    mapping(address => uint256) public balances;',
+          '    mapping(address => uint256) public rewards;',
+          '',
+          '    function getCollateralPrice(address feed) external view returns (uint256) {',
+          '        (, int256 answer, , ,) = IAggregator(feed).latestRoundData();',
+          '        return uint256(answer);',
+          '    }',
+          '',
+          '    function depositStake() external payable returns (uint256) {',
+          '        uint256 shares = (msg.value * totalShares) / totalPooled;',
+          '        totalShares += shares;',
+          '        totalPooled += msg.value;',
+          '        balances[msg.sender] += shares;',
+          '        return shares;',
+          '    }',
+          '',
+          '    function setOracle(address newOracle) external {',
+          '        oracle = newOracle;',
+          '    }',
+          '',
+          '    function withdrawNative(uint256 amount) external {',
+          '        require(balances[msg.sender] >= amount, "INSUFFICIENT");',
+          '        (bool ok, ) = msg.sender.call{value: amount}("");',
+          '        require(ok, "ETH_FAIL");',
+          '        balances[msg.sender] -= amount;',
+          '    }',
+          '',
+          '    function computeGaugeWeight(uint256 stake, uint256 total, uint256 rewardRate) external pure returns (uint256) {',
+          '        return (stake / total) * rewardRate;',
+          '    }',
+          '',
+          '    function claimToken(IERC20 token, uint256 amt) external {',
+          '        token.transfer(msg.sender, amt);',
+          '    }',
+          '',
+          '    function distributeAllMarkets() external {',
+          '        for (uint256 i = 0; i < markets.length; i++) {',
+          '            rewards[markets[i]] += 1;',
+          '        }',
+          '    }',
+          '}'
+        ].join('\n'),
+
+        hard: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract HardenedLendingStakingPool {',
+          '    address public admin;',
+          '    address public oracle;',
+          '    uint256 public totalShares;',
+          '    uint256 public totalPooled;',
+          '    uint256 public constant MAX_STALE = 3600;',
+          '    mapping(address => uint256) public balances;',
+          '',
+          '    modifier onlyAdmin() {',
+          '        require(msg.sender == admin, "ONLY_ADMIN");',
+          '        _;',
+          '    }',
+          '',
+          '    modifier nonReentrant() {',
+          '        _;',
+          '    }',
+          '',
+          '    function getCollateralPrice(address feed) external view returns (uint256) {',
+          '        (uint80 rid, int256 answer, , uint256 updatedAt, uint80 ansRid) = IAggregator(feed).latestRoundData();',
+          '        require(answer > 0, "BAD_PRICE");',
+          '        require(updatedAt > 0 && block.timestamp - updatedAt <= MAX_STALE, "STALE_PRICE");',
+          '        require(ansRid >= rid, "INCOMPLETE_ROUND");',
+          '        return uint256(answer);',
+          '    }',
+          '',
+          '    function depositStake() external payable nonReentrant returns (uint256) {',
+          '        require(msg.value > 0, "ZERO_DEPOSIT");',
+          '        uint256 shares = totalPooled == 0 ? msg.value : (msg.value * totalShares) / totalPooled;',
+          '        require(shares > 0, "ZERO_SHARES");',
+          '        totalShares += shares;',
+          '        totalPooled += msg.value;',
+          '        balances[msg.sender] += shares;',
+          '        return shares;',
+          '    }',
+          '',
+          '    function setOracle(address newOracle) external onlyAdmin {',
+          '        require(newOracle != address(0), "ZERO_ADDRESS");',
+          '        oracle = newOracle;',
+          '    }',
+          '',
+          '    function withdrawNative(uint256 amount) external nonReentrant {',
+          '        require(balances[msg.sender] >= amount, "INSUFFICIENT");',
+          '        balances[msg.sender] -= amount;',
+          '        (bool ok, ) = msg.sender.call{value: amount}("");',
+          '        require(ok, "ETH_FAIL");',
+          '    }',
+          '',
+          '    function computeGaugeWeight(uint256 stake, uint256 total, uint256 rewardRate) external pure returns (uint256) {',
+          '        return (stake * rewardRate) / total;',
+          '    }',
+          '',
+          '    function claimToken(IERC20 token, uint256 amt) external nonReentrant {',
+          '        token.safeTransfer(msg.sender, amt);',
+          '    }',
+          '}'
+        ].join('\n'),
+
+        edge: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.20;',
+          '',
+          'contract EdgeCaseGaugeController {',
+          '    address public admin;',
+          '    address public pauseGuardian;',
+          '    address[] public gauges;',
+          '',
+          '    modifier adminOnly() {',
+          '        require(msg.sender == admin, "ONLY_ADMIN");',
+          '        _;',
+          '    }',
+          '',
+          '    function checkReserveFeed(address feed) external view returns (int256) {',
+          '        (, int256 reserve, , ,) = IAggregator(feed).latestRoundData();',
+          '        return reserve;',
+          '    }',
+          '',
+          '    function setPauseGuardian(address newGuardian) external adminOnly {',
+          '        pauseGuardian = newGuardian;',
+          '    }',
+          '',
+          '    function rewardPerShare(uint256 accrued, uint256 supply, uint256 scale) external pure returns (uint256) {',
+          '        return (accrued / supply) * scale;',
+          '    }',
+          '',
+          '    function checkpointAll() external {',
+          '        for (uint256 i = 0; i < gauges.length; i++) {',
+          '            IGauge(gauges[i]).checkpoint();',
+          '        }',
+          '    }',
+          '}'
+        ].join('\n')
+      };
+
+      var currentFindings = [];
+      var activeSeverity = 'ALL';
+      var currentFileName = 'Pool.sol';
+
+      function stripCommentsPreserveLines(src) {
+        var out = '';
+        var i = 0;
+        var n = src.length;
+        var inLine = false;
+        var inBlock = false;
+        while (i < n) {
+          var ch = src[i];
+          var nx = i + 1 < n ? src[i + 1] : '';
+          if (inLine) {
+            if (ch === '\n') { inLine = false; out += '\n'; }
+            else { out += ' '; }
+            i++;
+          } else if (inBlock) {
+            if (ch === '*' && nx === '/') { inBlock = false; out += '  '; i += 2; }
+            else if (ch === '\n') { out += '\n'; i++; }
+            else { out += ' '; i++; }
+          } else if (ch === '/' && nx === '/') {
+            inLine = true; out += '  '; i += 2;
+          } else if (ch === '/' && nx === '*') {
+            inBlock = true; out += '  '; i += 2;
+          } else {
+            out += ch; i++;
+          }
+        }
+        return out;
+      }
+
+      function extractFunctions(cleanSrc) {
+        var lines = cleanSrc.split('\n');
+        var funcs = [];
+        var i = 0;
+        while (i < lines.length) {
+          var m = lines[i].match(/\bfunction\s+([A-Za-z0-9_]+)\s*\(/);
+          if (m) {
+            var startLine = i + 1;
+            var name = m[1];
+            var sigLines = [lines[i]];
+            var j = i;
+            var braceDepth = 0;
+            var foundBrace = false;
+            while (j < lines.length) {
+              var ln = lines[j];
+              if (j > i) sigLines.push(ln);
+              for (var k = 0; k < ln.length; k++) {
+                if (ln[k] === '{') { braceDepth++; foundBrace = true; }
+                else if (ln[k] === '}') { braceDepth--; }
+              }
+              if (foundBrace && braceDepth <= 0) break;
+              if (!foundBrace && ln.indexOf(';') !== -1) break;
+              j++;
+            }
+            if (foundBrace) {
+              funcs.push({
+                name: name,
+                startLine: startLine,
+                endLine: j + 1,
+                body: sigLines.join('\n'),
+                header: lines[i].trim()
+              });
+            }
+            i = j + 1;
+          } else {
+            i++;
+          }
+        }
+        return funcs;
+      }
+
+      function ruleMeta(id) {
+        for (var i = 0; i < RULES.length; i++) {
+          if (RULES[i].id === id) return RULES[i];
+        }
+        return RULES[0];
+      }
+
+      function scanSolidity(rawSrc) {
+        var clean = stripCommentsPreserveLines(rawSrc);
+        var rawLines = rawSrc.split('\n');
+        var cleanLines = clean.split('\n');
+        var findings = [];
+
+        function pushFinding(ruleId, lineNum) {
+          var meta = ruleMeta(ruleId);
+          var idx = Math.max(0, Math.min(rawLines.length - 1, lineNum - 1));
+          findings.push({
+            rule_id: meta.id,
+            severity: meta.severity,
+            title: meta.title,
+            line: lineNum,
+            snippet: rawLines[idx].trim(),
+            recommendation: meta.recommendation
+          });
+        }
+
+        // LSV-001: latestRoundData without answer > 0 or updatedAt check
+        for (var i = 0; i < cleanLines.length; i++) {
+          if (/latestRoundData\s*\(/.test(cleanLines[i])) {
+            var win = cleanLines.slice(i, Math.min(cleanLines.length, i + 10)).join('\n');
+            var hasPos = /(answer|price|roundData)\s*>\s*0/.test(win);
+            var hasFresh = /updatedAt/.test(win) && /(block\.timestamp|stale|MAX_STALE|heartbeat|updatedAt\s*>\s*0)/i.test(win);
+            if (!hasPos || !hasFresh) {
+              pushFinding('LSV-001', i + 1);
+            }
+          }
+        }
+
+        // Function-level checks: LSV-002, LSV-003, LSV-004, LSV-008
+        var funcs = extractFunctions(clean);
+        var privNameRe = /^(set[A-Z_]|_set[A-Z_]|update[A-Z_]|upgrade|initialize|init|pause|unpause|sweep|withdrawAdmin|grantRole|setPending)/;
+        var authRe = /\b(onlyOwner|onlyAdmin|adminOnly|onlyRole|onlyGovernance|onlyGuardian|initializer|reinitializer|msg\.sender\s*==\s*(admin|owner|pendingAdmin|governance)|msg\.sender\s*!=\s*(admin|owner)|adminOrInitializing|delegateToImplementation)\b/;
+
+        for (var fIdx = 0; fIdx < funcs.length; fIdx++) {
+          var fn = funcs[fIdx];
+          var isExtPub = /\b(external|public)\b/.test(fn.body.slice(0, 260));
+          var isViewPure = /\b(view|pure)\b/.test(fn.body.slice(0, 260));
+
+          // LSV-002: Share minting / deposit without zero-share guard
+          if (isExtPub && !isViewPure && /(deposit|stake|mint|submit)/i.test(fn.name)) {
+            if (/(shares|shareAmount)\s*=/.test(fn.body) && /\/\s*(totalPooled|totalAssets|exchangeRate|totalSupply)/.test(fn.body)) {
+              var hasZeroGuard = /require\s*\(\s*(shares|shareAmount)\s*(>|!=)\s*0/.test(fn.body) || /if\s*\(\s*(shares|shareAmount)\s*==\s*0\s*\)\s*revert/.test(fn.body);
+              if (!hasZeroGuard) {
+                pushFinding('LSV-002', fn.startLine);
+              }
+            }
+          }
+
+          // LSV-003: Unprotected privileged setter / upgrade / initializer
+          if (isExtPub && !isViewPure && privNameRe.test(fn.name)) {
+            if (!authRe.test(fn.body)) {
+              pushFinding('LSV-003', fn.startLine);
+            }
+          }
+
+          // LSV-004: Native .call{value: ...} reentrancy / CEI violation
+          if (isExtPub && !isViewPure && /\.call\s*\{\s*value\s*:/.test(fn.body)) {
+            var hasReent = /\bnonReentrant\b/.test(fn.body);
+            var callPos = fn.body.search(/\.call\s*\{\s*value\s*:/);
+            var afterCall = fn.body.slice(callPos);
+            var stateWriteAfter = /\b[A-Za-z_][A-Za-z0-9_]*\s*\[[^\]]+\]\s*(\+=|-=|=[^=])/.test(afterCall);
+            if (!hasReent && stateWriteAfter) {
+              pushFinding('LSV-004', fn.startLine);
+            }
+          }
+
+          // LSV-008: Missing zero-address validation on address setter
+          if (isExtPub && !isViewPure && /^(set|update|_set)[A-Za-z0-9_]*/.test(fn.name)) {
+            var addrParam = fn.body.slice(0, 260).match(/\baddress\s+(?:payable\s+)?([A-Za-z_][A-Za-z0-9_]*)/);
+            if (addrParam) {
+              var pName = addrParam[1];
+              var zeroCheck = new RegExp('\\b' + pName + '\\s*!=\\s*address\\s*\\(\\s*0\\s*\\)|address\\s*\\(\\s*0\\s*\\)\\s*!=\\s*' + pName + '|\\b' + pName + '\\s*==\\s*address\\s*\\(\\s*0\\s*\\)');
+              if (!zeroCheck.test(fn.body)) {
+                pushFinding('LSV-008', fn.startLine);
+              }
+            }
+          }
+        }
+
+        // Line-level checks: LSV-005, LSV-006, LSV-007
+        for (var ln = 0; ln < cleanLines.length; ln++) {
+          var lineText = cleanLines[ln];
+
+          // LSV-005: Division before multiplication
+          if (/\([^()\n]+\/[^()\n]+\)\s*\*/.test(lineText) || /[A-Za-z0-9_]+\s*\/\s*[A-Za-z0-9_]+\s*\*/.test(lineText)) {
+            pushFinding('LSV-005', ln + 1);
+          }
+
+          // LSV-006: Unchecked ERC20 transfer / transferFrom
+          if (/\.\s*(transfer|transferFrom)\s*\(/.test(lineText) && !/safeTransfer/.test(lineText)) {
+            var checkedInline = /(require\s*\(|assert\s*\(|if\s*\(|bool\s+\w+\s*=|return\s+)/.test(lineText);
+            var nextWin = cleanLines.slice(ln, Math.min(cleanLines.length, ln + 8)).join('\n');
+            var hasAsmCheck = /returndatasize\s*\(\)/.test(nextWin);
+            if (!checkedInline && !hasAsmCheck) {
+              pushFinding('LSV-006', ln + 1);
+            }
+          }
+
+          // LSV-007: Unbounded storage array loop
+          if (/\bfor\s*\([^)]*<\s*[A-Za-z_][A-Za-z0-9_]*\.length\b/.test(lineText)) {
+            var loopWin = cleanLines.slice(Math.max(0, ln - 3), Math.min(cleanLines.length, ln + 3)).join('\n');
+            var isBounded = /(MAX_|maxLen|limit|endIndex|memory\s+[A-Za-z0-9_]+\s*=)/.test(loopWin);
+            if (!isBounded) {
+              pushFinding('LSV-007', ln + 1);
+            }
+          }
+        }
+
+        return findings;
+      }
+
+      function renderRulesTable() {
+        var tbody = document.getElementById('rules-tbody');
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+        for (var i = 0; i < RULES.length; i++) {
+          var r = RULES[i];
+          var tr = document.createElement('tr');
+          var td1 = document.createElement('td');
+          td1.style.fontFamily = 'var(--mono)';
+          td1.textContent = r.id;
+          var td2 = document.createElement('td');
+          var sp = document.createElement('span');
+          sp.className = 'badge ' + r.severity;
+          sp.textContent = r.severity;
+          td2.appendChild(sp);
+          var td3 = document.createElement('td');
+          td3.textContent = r.title;
+          tr.appendChild(td1);
+          tr.appendChild(td2);
+          tr.appendChild(td3);
+          tbody.appendChild(tr);
+        }
+      }
+
+      function renderFindings() {
+        var crit = 0, high = 0, med = 0;
+        for (var i = 0; i < currentFindings.length; i++) {
+          var s = currentFindings[i].severity;
+          if (s === 'CRITICAL') crit++;
+          else if (s === 'HIGH') high++;
+          else if (s === 'MEDIUM') med++;
+        }
+        document.getElementById('cnt-total').textContent = String(currentFindings.length);
+        document.getElementById('cnt-crit').textContent = String(crit);
+        document.getElementById('cnt-high').textContent = String(high);
+        document.getElementById('cnt-med').textContent = String(med);
+
+        var filtered = currentFindings.filter(function (f) {
+          return activeSeverity === 'ALL' || f.severity === activeSeverity;
+        });
+
+        var container = document.getElementById('findings-list');
+        while (container.firstChild) container.removeChild(container.firstChild);
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = currentFindings.length === 0
+            ? '0 findings detected — all LSV-001 ~ LSV-008 invariants passed.'
+            : 'No findings match the selected severity filter.';
+          container.appendChild(empty);
+          return;
+        }
+
+        for (var j = 0; j < filtered.length; j++) {
+          var f = filtered[j];
+          var box = document.createElement('div');
+          box.className = 'finding ' + f.severity;
+
+          var head = document.createElement('div');
+          head.className = 'f-head';
+
+          var left = document.createElement('div');
+          var badge = document.createElement('span');
+          badge.className = 'badge ' + f.severity;
+          badge.textContent = f.rule_id + ' · ' + f.severity;
+          left.appendChild(badge);
+
+          var lineEl = document.createElement('span');
+          lineEl.className = 'f-line';
+          lineEl.textContent = currentFileName + ':' + f.line;
+
+          head.appendChild(left);
+          head.appendChild(lineEl);
+
+          var title = document.createElement('div');
+          title.className = 'f-title';
+          title.textContent = f.title;
+
+          var snip = document.createElement('div');
+          snip.className = 'f-snip';
+          snip.textContent = f.snippet;
+
+          var rec = document.createElement('div');
+          rec.className = 'f-rec';
+          rec.textContent = 'Fix: ' + f.recommendation;
+
+          box.appendChild(head);
+          box.appendChild(title);
+          box.appendChild(snip);
+          box.appendChild(rec);
+          container.appendChild(box);
+        }
+      }
+
+      function runAudit() {
+        var src = document.getElementById('sol-input').value;
+        currentFindings = scanSolidity(src);
+        renderFindings();
+      }
+
+      function downloadText(filename, text, mime) {
+        var blob = new Blob([text], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function buildSarif() {
+        return {
+          version: '2.1.0',
+          $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+          runs: [{
+            tool: {
+              driver: {
+                name: 'LendingStakingAudit',
+                version: '1.0.0',
+                informationUri: 'https://ontechnologyco.github.io/lending-staking-audit/',
+                rules: RULES.map(function (r) {
+                  return {
+                    id: r.id,
+                    name: r.title,
+                    shortDescription: { text: r.title },
+                    defaultConfiguration: { level: r.severity === 'MEDIUM' ? 'warning' : 'error' }
+                  };
+                })
+              }
+            },
+            results: currentFindings.map(function (f) {
+              return {
+                ruleId: f.rule_id,
+                level: f.severity === 'MEDIUM' ? 'warning' : 'error',
+                message: { text: f.title + ' — ' + f.recommendation },
+                locations: [{
+                  physicalLocation: {
+                    artifactLocation: { uri: currentFileName },
+                    region: { startLine: f.line }
+                  }
+                }]
+              };
+            })
+          }]
+        };
+      }
+
+      function setPreset(key, btnId) {
+        currentFileName = key === 'vuln' ? 'VulnerablePool.sol' : key === 'hard' ? 'HardenedPool.sol' : 'EdgeCaseGauge.sol';
+        document.getElementById('sol-input').value = PRESETS[key];
+        ['btn-preset-vuln', 'btn-preset-hard', 'btn-preset-edge'].forEach(function (id) {
+          document.getElementById(id).classList.toggle('active', id === btnId);
+        });
+        runAudit();
+      }
+
+      document.getElementById('btn-preset-vuln').addEventListener('click', function () { setPreset('vuln', 'btn-preset-vuln'); });
+      document.getElementById('btn-preset-hard').addEventListener('click', function () { setPreset('hard', 'btn-preset-hard'); });
+      document.getElementById('btn-preset-edge').addEventListener('click', function () { setPreset('edge', 'btn-preset-edge'); });
+      document.getElementById('btn-scan').addEventListener('click', runAudit);
+
+      document.getElementById('file-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        currentFileName = file.name;
+        var reader = new FileReader();
+        reader.onload = function () {
+          document.getElementById('sol-input').value = String(reader.result || '');
+          runAudit();
+        };
+        reader.readAsText(file);
+      });
+
+      var sevBtns = document.querySelectorAll('.sev-btn');
+      for (var s = 0; s < sevBtns.length; s++) {
+        sevBtns[s].addEventListener('click', function () {
+          activeSeverity = this.getAttribute('data-sev');
+          for (var k = 0; k < sevBtns.length; k++) {
+            sevBtns[k].classList.toggle('active', sevBtns[k] === this);
+          }
+          renderFindings();
+        });
+      }
+
+      document.getElementById('btn-json').addEventListener('click', function () {
+        var payload = { tool: 'LendingStakingAudit', file: currentFileName, total_findings: currentFindings.length, findings: currentFindings };
+        downloadText('lending-staking-audit.json', JSON.stringify(payload, null, 2), 'application/json');
+      });
+
+      document.getElementById('btn-sarif').addEventListener('click', function () {
+        downloadText('lending-staking-audit.sarif', JSON.stringify(buildSarif(), null, 2), 'application/sarif+json');
+      });
+
+      renderRulesTable();
+      setPreset('vuln', 'btn-preset-vuln');
+    })();
+  </script>
+</body>
+</html>
