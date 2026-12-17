@@ -536,7 +536,7 @@
 
           // BRG-002: Missing replay protection
           if (fn.isExtPub && !fn.isViewPure && msgRe.test(fn.name)) {
-            const hasReplay = /(processed|executed|relayed|usedNonces|messageProcessed|isAlreadyProcessed|nonces|txHash)\s*\[/.test(b);
+            const hasReplay = /\b(processed\w*|executed\w*|relayed\w*|usedNonces|messageProcessed|isAlreadyProcessed|nonces|txHash)\s*\[/.test(b);
             if (!hasReplay) {
               add('BRG-002', fn.line, fn.name, 'Cross-chain handler ' + fn.name + '() does not track processed messageId/nonce against replay.');
             }
