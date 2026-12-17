@@ -1,0 +1,20 @@
+# VaultGuard Audit — ERC-7540 & ERC-4626 Solidity Vault Security Scanner
+
+> Zero-retention, 100% client-side static security scanner for ERC-7540 asynchronous vaults, ERC-4626 share accounting, oracle feeds, fee math, call forwarders, and CCIP/CRE cross-chain receivers.
+
+## Live URL
+- Web App: https://ontechnologyco.github.io/vaultguard-audit/
+- Parent Hub: https://ontechnologyco.github.io/
+
+## Capabilities
+- Runs 100% locally in the browser with zero backend and zero code transmission.
+- Scans pasted Solidity source code or uploaded `.sol` files against 8 tokenized vault security rules (`VLT-001` through `VLT-008`):
+  - `VLT-001` (Critical): Oracle `latestRoundData` missing staleness or positive-price validation
+  - `VLT-002` (Critical): Division before multiplication or unchecked share/fee rounding precision loss
+  - `VLT-003` (Critical): Zero `totalSupply` share-price branch without virtual offset or minimum-shares guard
+  - `VLT-004` (Critical): Low-level external call without explicit return check or target/selector allowlist
+  - `VLT-005` (High): Potential CEI violation (state update after external transfer/hook without `nonReentrant`)
+  - `VLT-006` (High): `transferFrom` credits nominal amount without balance-delta verification
+  - `VLT-007` (High): CCIP / CRE receiver callback missing source-chain, sender, or forwarder authorization
+  - `VLT-008` (Medium): Unchecked narrowing integer cast or unchecked timestamp subtraction
+- Exports audit findings in JSON and GitHub Code Scanning-compatible SARIF 2.1.0 format.
