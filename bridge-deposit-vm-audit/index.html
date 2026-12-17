@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bridge Deposit VM Audit — Client-Side Solidity Bridge &amp; Sandbox VM Security Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for cross-chain bridge deposit escrows, sandboxed call VMs, permit flows, and upgradeable vaults (BDV-001~BDV-008, SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/bridge-deposit-vm-audit/" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface2: #16213a;
+      --border: #243456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #6366f1;
+      --crit: #ef4444;
+      --high: #f59e0b;
+      --med: #38bdf8;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 64px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.16));
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px 28px; margin-bottom: 18px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
+    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14.5px; max-width: 820px; line-height: 1.55; }
+    .nav-row { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+    .nav-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .nav-row a:hover { text-decoration: underline; }
+    .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .panel-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .file-label {
+      font-family: inherit; cursor: pointer; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 7px 12px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover, .file-label:hover { border-color: var(--accent); }
+    button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    button.primary:hover { background: #4f46e5; }
+    button.active { background: var(--accent); border-color: var(--accent); color: #082f49; }
+    input[type="file"] { display: none; }
+    textarea {
+      width: 100%; min-height: 440px; resize: vertical;
+      background: #060b16; color: #e2e8f0; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; tab-size: 2;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: #081020; border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; }
+    .stat-n { font-size: 20px; font-weight: 800; }
+    .stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .c-crit { color: #f87171; }
+    .c-high { color: #fbbf24; }
+    .c-med { color: #7dd3fc; }
+    .c-ok { color: #34d399; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
+    .finding {
+      background: #081020; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 12px;
+    }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .f-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 12px; }
+    .sev-pill { font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 11px; }
+    .sev-pill.CRITICAL { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .sev-pill.HIGH { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .sev-pill.MEDIUM { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .rule-id { font-family: ui-monospace, monospace; font-weight: 700; color: #fff; }
+    .f-loc { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11.5px; }
+    .f-msg { margin: 0 0 6px; font-size: 13px; color: #e2e8f0; line-height: 1.45; }
+    .f-snip {
+      margin: 0; padding: 7px 9px; border-radius: 7px; background: #040812;
+      color: #93c5fd; font-family: ui-monospace, monospace; font-size: 11.5px;
+      overflow-x: auto; white-space: pre;
+    }
+    .empty {
+      padding: 26px 16px; text-align: center; border-radius: 12px;
+      background: rgba(16,185,129,0.08); border: 1px dashed rgba(16,185,129,0.35);
+      color: #6ee7b7; font-size: 13.5px; font-weight: 600;
+    }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 16px; }
+    .rule-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .rule-card h3 { margin: 0 0 4px; font-size: 13px; color: #fff; }
+    .rule-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">100% Client-Side Browser Scanner</span>
+        <span class="badge ok">Zero Telemetry · SARIF 2.1.0 &amp; JSON Export</span>
+      </div>
+      <h1>Bridge Deposit VM Audit</h1>
+      <p class="sub">Static Solidity security auditor for cross-chain bridge deposit escrows, sandboxed call-execution VMs, ERC-20 permit entrypoints, and upgradeable custody contracts (BDV-001 ~ BDV-008).</p>
+      <div class="nav-row">
+        <a href="https://ontechnologyco.github.io/">&larr; OnTechnologyCo Hub</a>
+        <a href="llms.txt">llms.txt</a>
+      </div>
+    </header>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Solidity Source Input</h2>
+          <div class="btn-row">
+            <button type="button" id="preset-vuln" class="active">Preset 1: Vulnerable Escrow &amp; VM</button>
+            <button type="button" id="preset-hardened">Preset 2: Hardened Escrow &amp; VM</button>
+            <button type="button" id="preset-permit">Preset 3: Upgradeable Permit Vault</button>
+            <label class="file-label" for="sol-upload">Upload .sol</label>
+            <input type="file" id="sol-upload" accept=".sol,.txt" />
+          </div>
+        </div>
+        <textarea id="source-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+        <div class="btn-row" style="margin-top: 12px;">
+          <button type="button" id="btn-scan" class="primary">Run Static Audit</button>
+          <button type="button" id="btn-sarif">Download SARIF 2.1.0</button>
+          <button type="button" id="btn-json">Download JSON</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Audit Findings</h2>
+          <span id="scan-meta" style="font-size: 12px; color: var(--muted);">Ready</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-n" id="cnt-total">0</div><div class="stat-l">Total</div></div>
+          <div class="stat"><div class="stat-n c-crit" id="cnt-crit">0</div><div class="stat-l">Critical</div></div>
+          <div class="stat"><div class="stat-n c-high" id="cnt-high">0</div><div class="stat-l">High</div></div>
+          <div class="stat"><div class="stat-n c-med" id="cnt-med">0</div><div class="stat-l">Medium</div></div>
+        </div>
+        <div class="filters" id="sev-filters">
+          <button type="button" data-sev="ALL" class="active">All</button>
+          <button type="button" data-sev="CRITICAL">Critical</button>
+          <button type="button" data-sev="HIGH">High</button>
+          <button type="button" data-sev="MEDIUM">Medium</button>
+        </div>
+        <div class="findings" id="findings-list"></div>
+      </div>
+    </section>
+
+    <section class="rules-grid" id="rules-grid"></section>
+
+    <footer>
+      <span>&copy; 2026 OnTechnologyCo · Bridge Deposit VM Audit (Pure Browser Execution)</span>
+      <span><a href="https://ontechnologyco.github.io/">Back to Hub</a> · <a href="llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    'use strict';
+
+    const RULES = [
+      { id: 'BDV-001', sev: 'CRITICAL', title: 'Unprotected Sandbox VM / Arbitrary Call Execution', desc: 'External execute/multicall function performs arbitrary low-level .call without access control.' },
+      { id: 'BDV-002', sev: 'CRITICAL', title: 'Uninitialized Upgradeable Implementation', desc: 'Upgradeable contract with initialize() omits _disableInitializers() in constructor.' },
+      { id: 'BDV-003', sev: 'CRITICAL', title: 'Unprotected Bridge Withdrawal / Fund Sweep', desc: 'External withdraw or removeFunds function lacks owner/authorized access control.' },
+      { id: 'BDV-004', sev: 'HIGH', title: 'Fee-on-Transfer Deposit Accounting Risk', desc: 'ERC20 deposit transfers tokens without verifying balanceOf(address(this)) delta.' },
+      { id: 'BDV-005', sev: 'HIGH', title: 'Deposit Entrypoint Missing Pause or Cap Guard', desc: 'Public/external deposit function lacks pause modifier and max-deposit cap check.' },
+      { id: 'BDV-006', sev: 'HIGH', title: 'Unprotected VM Lifecycle or Recovery Function', desc: 'VM deployment or fund-recovery helper lacks access restriction or owner-bound recipient check.' },
+      { id: 'BDV-007', sev: 'HIGH', title: 'Unchecked Native .call or Unguarded permit()', desc: 'Low-level native value .call ignores boolean return, or ERC20 permit() lacks try/catch.' },
+      { id: 'BDV-008', sev: 'MEDIUM', title: 'Wide Floating Pragma or Missing On-Chain Replay Nonce', desc: 'Multi-major floating pragma or withdrawal function without on-chain nonce/id replay mapping.' }
+    ];
+
+    const PRESETS = {
+      vuln: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity >=0.4.22 <0.9.0;',
+        '',
+        'contract SandboxCallVM {',
+        '    address public owner;',
+        '    struct Call { address target; uint256 value; bytes data; }',
+        '',
+        '    function execute(Call[] calldata calls) external payable {',
+        '        for (uint256 i = 0; i < calls.length; i++) {',
+        '            (bool ok, ) = calls[i].target.call{value: calls[i].value}(calls[i].data);',
+        '            require(ok, "CALL_FAILED");',
+        '        }',
+        '    }',
+        '',
+        '    function withdrawVmFunds(address recipient) external {',
+        '        payable(recipient).call{value: address(this).balance}("");',
+        '    }',
+        '}',
+        '',
+        'contract GenericBridgeEscrow is OwnableUpgradeable {',
+        '    SandboxCallVM public vm;',
+        '    mapping(address => bool) public authorized;',
+        '',
+        '    function initialize() public initializer {',
+        '        __Ownable_init();',
+        '    }',
+        '',
+        '    function createVMContract() public {',
+        '        vm = new SandboxCallVM();',
+        '    }',
+        '',
+        '    function depositWithId(address token, uint256 amount, uint256 id) external {',
+        '        IERC20(token).safeTransferFrom(msg.sender, address(this), amount);',
+        '    }',
+        '',
+        '    function withdrawTokens(address token, address to, uint256 amount) external {',
+        '        IERC20(token).safeTransfer(to, amount);',
+        '    }',
+        '}'
+      ].join('\n'),
+      hardened: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity 0.8.24;',
+        '',
+        'contract HardenedSandboxVM is Ownable {',
+        '    struct Call { address target; uint256 value; bytes data; }',
+        '',
+        '    function execute(Call[] calldata calls) external payable onlyOwner {',
+        '        for (uint256 i = 0; i < calls.length; i++) {',
+        '            (bool ok, ) = calls[i].target.call{value: calls[i].value}(calls[i].data);',
+        '            require(ok, "CALL_FAILED");',
+        '        }',
+        '    }',
+        '',
+        '    function withdrawVmFunds() external onlyOwner {',
+        '        (bool ok, ) = payable(owner()).call{value: address(this).balance}("");',
+        '        require(ok, "NATIVE_SWEEP_FAILED");',
+        '    }',
+        '}',
+        '',
+        'contract HardenedBridgeEscrow is OwnableUpgradeable {',
+        '    HardenedSandboxVM public vm;',
+        '    mapping(bytes32 => bool) public processedWithdrawalIds;',
+        '',
+        '    constructor() {',
+        '        _disableInitializers();',
+        '    }',
+        '',
+        '    function initialize() public initializer {',
+        '        __Ownable_init();',
+        '    }',
+        '',
+        '    function createVMContract() external onlyOwner {',
+        '        require(address(vm) == address(0), "ALREADY_SET");',
+        '        vm = new HardenedSandboxVM();',
+        '    }',
+        '',
+        '    function deposit(address token, uint256 amount) external whenNotPaused {',
+        '        checkMaxDepositAmount(token, amount);',
+        '        uint256 beforeBal = IERC20(token).balanceOf(address(this));',
+        '        IERC20(token).safeTransferFrom(msg.sender, address(this), amount);',
+        '        uint256 received = IERC20(token).balanceOf(address(this)) - beforeBal;',
+        '        require(received == amount, "FEE_ON_TRANSFER");',
+        '    }',
+        '',
+        '    function withdrawWithNonce(bytes32 withdrawalId, address token, address to, uint256 amount) external onlyAuthorized {',
+        '        require(!processedWithdrawalIds[withdrawalId], "REPLAY");',
+        '        processedWithdrawalIds[withdrawalId] = true;',
+        '        IERC20(token).safeTransfer(to, amount);',
+        '    }',
+        '}'
+      ].join('\n'),
+      permit: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity >=0.6.0 <0.9.0;',
+        '',
+        'contract UpgradeablePermitVault is OwnableUpgradeable {',
+        '    mapping(address => bool) public authorized;',
+        '',
+        '    function initialize() public initializer {',
+        '        __Ownable_init();',
+        '    }',
+        '',
+        '    function depositWithPermit(address token, uint256 amount, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external {',
+        '        IERC20Permit(token).permit(msg.sender, address(this), amount, deadline, v, r, s);',
+        '        IERC20(token).safeTransferFrom(msg.sender, address(this), amount);',
+        '    }',
+        '',
+        '    function removeFundsNative(address payable to, uint256 amount) external onlyAuthorized {',
+        '        to.call{value: amount}("");',
+        '    }',
+        '}'
+      ].join('\n')
+    };
+
+    let currentFindings = [];
+    let activeSev = 'ALL';
+    let activeFileName = 'BridgeEscrowVM.sol';
+
+    function lineOf(src, index) {
+      return src.slice(0, index).split('\n').length;
+    }
+
+    function extractFunctions(src) {
+      const fns = [];
+      const re = /function\s+([A-Za-z0-9_]+)\s*\(([^)]*)\)\s*([^{;]*)\{/g;
+      let m;
+      while ((m = re.exec(src)) !== null) {
+        const startIdx = m.index;
+        let depth = 1;
+        let i = re.lastIndex;
+        while (i < src.length && depth > 0) {
+          if (src[i] === '{') depth++;
+          else if (src[i] === '}') depth--;
+          i++;
+        }
+        const body = src.slice(re.lastIndex, Math.max(re.lastIndex, i - 1));
+        fns.push({
+          name: m[1],
+          params: m[2],
+          header: m[3],
+          body: body,
+          line: lineOf(src, startIdx),
+          snippet: src.slice(startIdx, Math.min(src.length, startIdx + 120)).split('\n')[0].trim()
+        });
+      }
+      return fns;
+    }
+
+    function hasAccessGuard(header, body) {
+      const guardRe = /\b(onlyOwner|onlyRole|onlyAuthorized|_isAuthorized|onlyAdmin|onlyGovernance|onlyRelayer)\b/;
+      if (guardRe.test(header)) return true;
+      if (/require\s*\(\s*(msg\.sender\s*==|authorized\[msg\.sender\]|hasRole\()/i.test(body)) return true;
+      return false;
+    }
+
+    function scanSolidity(src, fileName) {
+      const findings = [];
+      const add = (ruleId, sev, line, fn, message, snippet) => {
+        findings.push({ rule_id: ruleId, severity: sev, file: fileName, line: line, function: fn, message: message, snippet: snippet });
+      };
+
+      // BDV-008: Wide multi-major floating pragma
+      const pragmaRe = /pragma\s+solidity\s+([^;]+);/g;
+      let pm;
+      while ((pm = pragmaRe.exec(src)) !== null) {
+        const expr = pm[1].trim();
+        if (/>=\s*0\.[4567]\./.test(expr) && /<\s*0\.9/.test(expr)) {
+          add('BDV-008', 'MEDIUM', lineOf(src, pm.index), '<pragma>', 'Overly wide multi-major floating pragma spans incompatible Solidity versions.', pm[0].trim());
+        }
+      }
+
+      // BDV-002: Upgradeable contract missing _disableInitializers()
+      const contractRe = /contract\s+([A-Za-z0-9_]+)\s+is\s+([^{]+)\{/g;
+      let cm;
+      while ((cm = contractRe.exec(src)) !== null) {
+        const parents = cm[2];
+        if (/Upgradeable/.test(parents) && /\bfunction\s+initialize\b/.test(src) && !/_disableInitializers\s*\(\s*\)/.test(src)) {
+          add('BDV-002', 'CRITICAL', lineOf(src, cm.index), '<contract>', 'Upgradeable contract "' + cm[1] + '" does not call _disableInitializers() in constructor.', cm[0].trim());
+        }
+      }
+
+      const fns = extractFunctions(src);
+      for (let i = 0; i < fns.length; i++) {
+        const fn = fns[i];
+        const isPublicOrExt = /\b(external|public)\b/.test(fn.header);
+        const guarded = hasAccessGuard(fn.header, fn.body);
+
+        // BDV-001: Unprotected arbitrary call / VM execution
+        if (isPublicOrExt && /^(execute|multicall|exec|runCalls)/i.test(fn.name) && /\.call(\{|\()/.test(fn.body) && !guarded) {
+          add('BDV-001', 'CRITICAL', fn.line, fn.name, 'Arbitrary call execution entrypoint "' + fn.name + '" lacks access control.', fn.snippet);
+        }
+
+        // BDV-003: Unprotected withdrawal / removeFunds
+        if (isPublicOrExt && /^(withdraw|removeFunds)/i.test(fn.name) && !/^withdrawVm/i.test(fn.name) && !guarded) {
+          add('BDV-003', 'CRITICAL', fn.line, fn.name, 'Fund withdrawal entrypoint "' + fn.name + '" is publicly callable without access control.', fn.snippet);
+        }
+
+        // BDV-004: Fee-on-transfer ERC20 deposit without balanceOf delta check
+        if (isPublicOrExt && /^deposit/i.test(fn.name) && /(safeTransferFrom|transferFrom)\s*\(/.test(fn.body) && !/balanceOf\s*\(\s*address\s*\(\s*this\s*\)\s*\)/.test(fn.body)) {
+          add('BDV-004', 'HIGH', fn.line, fn.name, 'Deposit function "' + fn.name + '" transfers ERC20 tokens without balanceOf(address(this)) delta check.', fn.snippet);
+        }
+
+        // BDV-005: Deposit entrypoint missing pause guard or max-deposit cap
+        if (isPublicOrExt && /^deposit/i.test(fn.name)) {
+          const hasPause = /\b(whenNotPaused|_areDepositsAllowed|nonReentrant)\b/.test(fn.header) || /paused|depositsDisallowed/i.test(fn.body);
+          const hasCap = /checkMaxDeposit|maxDeposit/i.test(fn.body);
+          if (!hasPause && !hasCap) {
+            add('BDV-005', 'HIGH', fn.line, fn.name, 'Deposit entrypoint "' + fn.name + '" is missing both pause guard and max-deposit cap check.', fn.snippet);
+          }
+        }
+
+        // BDV-006: Unprotected VM lifecycle / recovery helper
+        if (isPublicOrExt && /^createVM/i.test(fn.name) && !guarded) {
+          add('BDV-006', 'HIGH', fn.line, fn.name, 'VM factory function "' + fn.name + '" is publicly callable without owner/authorized restriction.', fn.snippet);
+        }
+        if (isPublicOrExt && /^withdrawVm/i.test(fn.name) && !guarded && !/owner\s*\(\s*\)/.test(fn.body)) {
+          add('BDV-006', 'HIGH', fn.line, fn.name, 'VM fund recovery "' + fn.name + '" lacks access control and does not restrict recipient to owner().', fn.snippet);
+        }
+
+        // BDV-007: Unchecked native .call return or unguarded permit()
+        const bodyLines = fn.body.split('\n');
+        for (let j = 0; j < bodyLines.length; j++) {
+          const bl = bodyLines[j].trim();
+          if (/\.call\s*\{[^}]*value\s*:/.test(bl) && !/\(\s*bool\b/.test(bl)) {
+            add('BDV-007', 'HIGH', fn.line + j, fn.name, 'Low-level native value .call in "' + fn.name + '" does not check its boolean return value.', bl);
+          }
+        }
+        if (/\.permit\s*\(/.test(fn.body) && !/\btry\b/.test(fn.body)) {
+          add('BDV-007', 'HIGH', fn.line, fn.name, 'Function "' + fn.name + '" invokes ERC20 permit() without try/catch (permit front-running DoS risk).', fn.snippet);
+        }
+
+        // BDV-008: Withdrawal missing on-chain nonce/id replay tracking
+        if (isPublicOrExt && /^withdraw/i.test(fn.name) && !/^withdrawVm/i.test(fn.name) && guarded) {
+          if (!/(processedWithdrawal|usedNonce|nonces\[|withdrawalId)/i.test(fn.body)) {
+            add('BDV-008', 'MEDIUM', fn.line, fn.name, 'Withdrawal function "' + fn.name + '" relies solely on off-chain authority without on-chain nonce/ID replay tracking.', fn.snippet);
+          }
+        }
+      }
+
+      return findings;
+    }
+
+    function renderRules() {
+      const grid = document.getElementById('rules-grid');
+      const frag = document.createDocumentFragment();
+      RULES.forEach((r) => {
+        const card = document.createElement('div');
+        card.className = 'rule-card';
+        const h3 = document.createElement('h3');
+        h3.textContent = r.id + ' (' + r.sev + ') — ' + r.title;
+        const p = document.createElement('p');
+        p.textContent = r.desc;
+        card.appendChild(h3);
+        card.appendChild(p);
+        frag.appendChild(card);
+      });
+      grid.replaceChildren(frag);
+    }
+
+    function renderFindings() {
+      const list = document.getElementById('findings-list');
+      const filtered = activeSev === 'ALL' ? currentFindings : currentFindings.filter((f) => f.severity === activeSev);
+
+      let crit = 0, high = 0, med = 0;
+      currentFindings.forEach((f) => {
+        if (f.severity === 'CRITICAL') crit++;
+        else if (f.severity === 'HIGH') high++;
+        else med++;
+      });
+
+      document.getElementById('cnt-total').textContent = String(currentFindings.length);
+      document.getElementById('cnt-crit').textContent = String(crit);
+      document.getElementById('cnt-high').textContent = String(high);
+      document.getElementById('cnt-med').textContent = String(med);
+      document.getElementById('scan-meta').textContent = activeFileName + ' · ' + filtered.length + ' shown';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = currentFindings.length === 0
+          ? 'Clean Pass — 0 Bridge Deposit VM findings detected.'
+          : 'No findings match the selected severity filter.';
+        list.replaceChildren(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach((f) => {
+        const card = document.createElement('div');
+        card.className = 'finding ' + f.severity;
+
+        const top = document.createElement('div');
+        top.className = 'f-top';
+        const pill = document.createElement('span');
+        pill.className = 'sev-pill ' + f.severity;
+        pill.textContent = f.severity;
+        const rid = document.createElement('span');
+        rid.className = 'rule-id';
+        rid.textContent = f.rule_id;
+        const loc = document.createElement('span');
+        loc.className = 'f-loc';
+        loc.textContent = f.file + ':' + f.line + ' (' + f.function + ')';
+        top.appendChild(pill);
+        top.appendChild(rid);
+        top.appendChild(loc);
+
+        const msg = document.createElement('p');
+        msg.className = 'f-msg';
+        msg.textContent = f.message;
+
+        const snip = document.createElement('pre');
+        snip.className = 'f-snip';
+        snip.textContent = f.snippet;
+
+        card.appendChild(top);
+        card.appendChild(msg);
+        card.appendChild(snip);
+        frag.appendChild(card);
+      });
+      list.replaceChildren(frag);
+    }
+
+    function runAudit() {
+      const src = document.getElementById('source-input').value;
+      currentFindings = scanSolidity(src, activeFileName);
+      renderFindings();
+    }
+
+    function buildSarif() {
+      return {
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        version: '2.1.0',
+        runs: [{
+          tool: {
+            driver: {
+              name: 'BridgeDepositVMAudit',
+              informationUri: 'https://ontechnologyco.github.io/bridge-deposit-vm-audit/',
+              rules: RULES.map((r) => ({
+                id: r.id,
+                shortDescription: { text: r.title },
+                fullDescription: { text: r.desc }
+              }))
+            }
+          },
+          results: currentFindings.map((f) => ({
+            ruleId: f.rule_id,
+            level: f.severity === 'MEDIUM' ? 'warning' : 'error',
+            message: { text: f.message },
+            locations: [{
+              physicalLocation: {
+                artifactLocation: { uri: f.file },
+                region: { startLine: f.line }
+              }
+            }]
+          }))
+        }]
+      };
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function setPreset(key, btnId, fileName) {
+      ['preset-vuln', 'preset-hardened', 'preset-permit'].forEach((id) => {
+        document.getElementById(id).classList.toggle('active', id === btnId);
+      });
+      activeFileName = fileName;
+      document.getElementById('source-input').value = PRESETS[key];
+      runAudit();
+    }
+
+    document.getElementById('preset-vuln').addEventListener('click', () => setPreset('vuln', 'preset-vuln', 'VulnerableBridgeEscrowVM.sol'));
+    document.getElementById('preset-hardened').addEventListener('click', () => setPreset('hardened', 'preset-hardened', 'HardenedBridgeEscrowVM.sol'));
+    document.getElementById('preset-permit').addEventListener('click', () => setPreset('permit', 'preset-permit', 'UpgradeablePermitVault.sol'));
+    document.getElementById('btn-scan').addEventListener('click', runAudit);
+    document.getElementById('btn-sarif').addEventListener('click', () => downloadText('bridge-deposit-vm-audit.sarif', JSON.stringify(buildSarif(), null, 2), 'application/sarif+json'));
+    document.getElementById('btn-json').addEventListener('click', () => downloadText('bridge-deposit-vm-audit.json', JSON.stringify({ tool: 'BridgeDepositVMAudit', total: currentFindings.length, findings: currentFindings }, null, 2), 'application/json'));
+
+    document.getElementById('sol-upload').addEventListener('change', (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      activeFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('source-input').value = String(reader.result || '');
+        runAudit();
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('sev-filters').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-sev]');
+      if (!btn) return;
+      activeSev = btn.getAttribute('data-sev');
+      document.querySelectorAll('#sev-filters button').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderFindings();
+    });
+
+    renderRules();
+    setPreset('vuln', 'preset-vuln', 'VulnerableBridgeEscrowVM.sol');
+  </script>
+</body>
+</html>

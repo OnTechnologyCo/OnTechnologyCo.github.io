@@ -1,0 +1,18 @@
+# Bridge Deposit VM Audit
+
+> 100% client-side, zero-retention Solidity static security scanner for cross-chain bridge deposit escrows, sandboxed call-execution VMs, ERC-20 permit entrypoints, and upgradeable custody contracts.
+
+- URL: https://ontechnologyco.github.io/bridge-deposit-vm-audit/
+- Hub: https://ontechnologyco.github.io/
+- Execution: Browser-only JavaScript (no backend, no telemetry, no source upload)
+- Export formats: SARIF 2.1.0, JSON
+
+## Rules (BDV-001 ~ BDV-008)
+- BDV-001 (CRITICAL): Unprotected Sandbox VM / Arbitrary Call Execution
+- BDV-002 (CRITICAL): Uninitialized Upgradeable Implementation
+- BDV-003 (CRITICAL): Unprotected Bridge Withdrawal / Fund Sweep
+- BDV-004 (HIGH): Fee-on-Transfer Deposit Accounting Risk
+- BDV-005 (HIGH): Deposit Entrypoint Missing Pause or Cap Guard
+- BDV-006 (HIGH): Unprotected VM Lifecycle or Recovery Function
+- BDV-007 (HIGH): Unchecked Native .call or Unguarded permit()
+- BDV-008 (MEDIUM): Wide Floating Pragma or Missing On-Chain Replay Nonce
