@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BridgeGuard Audit — Cross-Chain Bridge, Consortium Proof &amp; Drawbridge Solidity Static Auditor</title>
+  <meta name="description" content="100% browser-side, zero-retention Solidity static security scanner for cross-chain bridges, GMP payload handlers, notary consortium proofs, drawbridge rate limits, and oracle adapters (BRG-001~BRG-008) with SARIF 2.1.0 export." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/bridgeguard-audit/" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #0f172a;
+      --surface2: #16213a;
+      --border: #243456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --indigo: #6366f1;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+    .topbar a { color: var(--accent); text-decoration: none; }
+    .hero {
+      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.16));
+      border: 1px solid var(--border); border-radius: 18px; padding: 22px 26px; margin-bottom: 20px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
+    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14px; line-height: 1.55; max-width: 820px; }
+    .layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .panel-title { font-size: 14px; font-weight: 700; color: #e2e8f0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .file-label {
+      font-family: inherit; cursor: pointer; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 7px 12px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+    }
+    button:hover, .file-label:hover { border-color: var(--accent); }
+    button.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    button.primary:hover { background: #4f46e5; }
+    textarea {
+      width: 100%; min-height: 410px; resize: vertical;
+      background: #060b16; color: #e2e8f0; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat { background: #080f1f; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-n { font-size: 20px; font-weight: 800; }
+    .stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .finding {
+      background: #080f1f; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 11px 12px; font-size: 12.5px;
+    }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: 700; }
+    .sev-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+    .f-meta { color: var(--muted); font-size: 11.5px; margin-bottom: 5px; font-family: ui-monospace, monospace; }
+    .f-rem { color: #cbd5e1; font-size: 12px; line-height: 1.45; }
+    .empty-ok {
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 10px; padding: 14px; color: #6ee7b7; font-size: 13px; font-weight: 600;
+    }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 18px; }
+    .rule-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; }
+    .rule-card strong { color: var(--accent); }
+    .rule-card p { margin: 5px 0 0; color: var(--muted); line-height: 1.45; }
+    footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="https://ontechnologyco.github.io/">&larr; Back to OnTechnologyCo Hub</a>
+      <span>Zero-Retention Client-Side Scanner &middot; <a href="llms.txt">llms.txt</a></span>
+    </div>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">BridgeGuard Audit v1.0</span>
+        <span class="badge ok">8 Bridge Invariant Rules (BRG-001~BRG-008)</span>
+        <span class="badge">SARIF 2.1.0 Export</span>
+      </div>
+      <h1>Cross-Chain Bridge, Consortium Proof &amp; Drawbridge Static Auditor</h1>
+      <p class="sub">100% client-side Solidity static analyzer for cross-chain bridge handlers, GMP message delivery, notary consortium proof checks, replay/drawbridge protection, and oracle feeds. All code stays in your browser.</p>
+    </header>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Solidity Source Input</span>
+          <div class="btn-row">
+            <button type="button" id="preset-vuln-bridge">Preset: Vulnerable Bridge</button>
+            <button type="button" id="preset-vuln-oracle">Preset: Oracle &amp; Adapter</button>
+            <button type="button" id="preset-clean">Preset: Hardened Bridge</button>
+            <label class="file-label">Upload .sol<input type="file" id="sol-file" accept=".sol,.txt" hidden /></label>
+          </div>
+        </div>
+        <textarea id="sol-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+        <div class="btn-row">
+          <button type="button" class="primary" id="btn-scan">Run Bridge Audit</button>
+          <button type="button" id="btn-sarif">Download SARIF 2.1.0</button>
+          <button type="button" id="btn-copy-json">Copy JSON Report</button>
+          <span id="status-msg" style="font-size:12px;color:#94a3b8;align-self:center;margin-left:auto;"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Audit Findings</span>
+          <span id="score-badge" class="badge ok">Ready</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-n" id="cnt-total">0</div><div class="stat-l">Total</div></div>
+          <div class="stat"><div class="stat-n c-crit" id="cnt-crit">0</div><div class="stat-l">Critical</div></div>
+          <div class="stat"><div class="stat-n c-high" id="cnt-high">0</div><div class="stat-l">High</div></div>
+          <div class="stat"><div class="stat-n c-med" id="cnt-med">0</div><div class="stat-l">Medium</div></div>
+        </div>
+        <div class="findings" id="findings-list"></div>
+      </section>
+    </div>
+
+    <section class="rules-grid" id="rules-grid"></section>
+
+    <footer>
+      <span>&copy; 2026 OnTechnologyCo &middot; BridgeGuard Audit (100% Browser-Side, Zero Data Leaves Your Device)</span>
+      <span><a href="https://ontechnologyco.github.io/">Hub</a> &middot; <a href="llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RULES = [
+        { id: 'BRG-001', sev: 'CRITICAL', title: 'Unprotected upgradeable proxy initializer', desc: 'External/public initialize or reinitialize function missing OpenZeppelin initializer/reinitializer modifier.' },
+        { id: 'BRG-002', sev: 'CRITICAL', title: 'Bridge mint or GMP handler lacks authorization/proof verification', desc: 'Mint, deliver, or handlePayload entrypoint lacks mailbox/role check and notary/consortium proof validation.' },
+        { id: 'BRG-003', sev: 'CRITICAL', title: 'Arbitrary low-level call or delegatecall without access control', desc: 'External/public function invokes .call/.delegatecall with dynamic payload without role or allowlist guard.' },
+        { id: 'BRG-004', sev: 'CRITICAL', title: 'tx.origin auth or unguarded UUPS _authorizeUpgrade', desc: 'Uses tx.origin for authorization or overrides _authorizeUpgrade without role/owner restriction.' },
+        { id: 'BRG-005', sev: 'HIGH', title: 'Cross-chain payload mint lacks replay or drawbridge validation', desc: 'Proof/payload-based mint function does not record consumed payload hash or invoke drawbridge/rate-limit check.' },
+        { id: 'BRG-006', sev: 'HIGH', title: 'Oracle latestRoundData() missing positive price or staleness check', desc: 'Price feed read omits answer > 0 validation or updatedAt freshness/heartbeat check.' },
+        { id: 'BRG-007', sev: 'MEDIUM', title: 'External call before state mutation without nonReentrant', desc: 'Native ETH transfer via .call{value:...} appears before state zeroing or lacks nonReentrant modifier.' },
+        { id: 'BRG-008', sev: 'MEDIUM', title: 'Missing zero-address validation on bridge admin setter', desc: 'Admin setter for mailbox, consortium, guardian, or treasury does not reject address(0).' }
+      ];
+
+      const PRESETS = {
+        vulnBridge: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'contract SyntheticCrossChainBridge {',
+          '    address public mailbox;',
+          '    address public consortium;',
+          '    mapping(address => uint256) public balances;',
+          '',
+          '    function initialize(address _mailbox, address _consortium) external {',
+          '        mailbox = _mailbox;',
+          '        consortium = _consortium;',
+          '    }',
+          '',
+          '    function handlePayload(bytes calldata rawPayload, bytes calldata proof) external {',
+          '        (address to, uint256 amount) = abi.decode(rawPayload, (address, uint256));',
+          '        balances[to] += amount;',
+          '    }',
+          '',
+          '    function executeArbitrary(address target, bytes calldata data) external {',
+          '        (bool ok, ) = target.call(data);',
+          '        require(ok, "call failed");',
+          '    }',
+          '',
+          '    function _authorizeUpgrade(address newImplementation) internal override {',
+          '        require(tx.origin == mailbox, "bad origin");',
+          '    }',
+          '}'
+        ].join('\n'),
+
+        vulnOracle: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'interface IFeed { function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80); }',
+          '',
+          'contract SyntheticBridgeOracleAdapter {',
+          '    address public treasury;',
+          '    mapping(address => uint256) public refunds;',
+          '',
+          '    function setTreasury(address newTreasury) external onlyRole(DEFAULT_ADMIN_ROLE) {',
+          '        treasury = newTreasury;',
+          '    }',
+          '',
+          '    function readPrice(IFeed feed) external view returns (uint256) {',
+          '        (, int256 price, , , ) = feed.latestRoundData();',
+          '        return uint256(price);',
+          '    }',
+          '',
+          '    function withdrawRefund() external {',
+          '        uint256 amount = refunds[msg.sender];',
+          '        (bool ok, ) = payable(msg.sender).call{value: amount}("");',
+          '        require(ok, "refund failed");',
+          '        refunds[msg.sender] = 0;',
+          '    }',
+          '}'
+        ].join('\n'),
+
+        clean: [
+          '// SPDX-License-Identifier: MIT',
+          'pragma solidity ^0.8.24;',
+          '',
+          'interface IFeed { function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80); }',
+          '',
+          'contract HardenedCrossChainBridge {',
+          '    address public mailbox;',
+          '    address public consortium;',
+          '    address public treasury;',
+          '    mapping(bytes32 => bool) public usedPayloads;',
+          '    mapping(address => uint256) public refunds;',
+          '',
+          '    function initialize(address _mailbox, address _consortium) external initializer {',
+          '        require(_mailbox != address(0) && _consortium != address(0), "zero");',
+          '        mailbox = _mailbox;',
+          '        consortium = _consortium;',
+          '    }',
+          '',
+          '    function setTreasury(address newTreasury) external onlyRole(DEFAULT_ADMIN_ROLE) {',
+          '        require(newTreasury != address(0), "zero address");',
+          '        treasury = newTreasury;',
+          '    }',
+          '',
+          '    function handlePayload(bytes calldata rawPayload, bytes calldata proof) external nonReentrant {',
+          '        require(msg.sender == mailbox, "only mailbox");',
+          '        bytes32 payloadHash = sha256(rawPayload);',
+          '        require(!usedPayloads[payloadHash], "replayed");',
+          '        usedPayloads[payloadHash] = true;',
+          '        checkProof(payloadHash, proof);',
+          '        validateWithdrawal(payloadHash, 1);',
+          '    }',
+          '',
+          '    function readPrice(IFeed feed, uint256 heartbeat) external view returns (uint256) {',
+          '        (, int256 answer, , uint256 updatedAt, ) = feed.latestRoundData();',
+          '        require(answer > 0, "bad answer");',
+          '        require(block.timestamp - updatedAt <= heartbeat, "stale");',
+          '        return uint256(answer);',
+          '    }',
+          '',
+          '    function withdrawRefund() external nonReentrant {',
+          '        uint256 amount = refunds[msg.sender];',
+          '        refunds[msg.sender] = 0;',
+          '        (bool ok, ) = payable(msg.sender).call{value: amount}("");',
+          '        require(ok, "refund failed");',
+          '    }',
+          '',
+          '    function _authorizeUpgrade(address) internal override onlyRole(UPGRADER_ROLE) {}',
+          '}'
+        ].join('\n')
+      };
+
+      function extractFunctions(src) {
+        const lines = src.split(/\r?\n/);
+        const funcs = [];
+        const fnRe = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/;
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(fnRe);
+          if (!m) continue;
+          const name = m[1];
+          let startLine = i + 1;
+          let sig = '';
+          let j = i;
+          let braceDepth = 0;
+          let started = false;
+          let bodyLines = [];
+          while (j < lines.length) {
+            const ln = lines[j];
+            if (!started) sig += ' ' + ln;
+            for (let c = 0; c < ln.length; c++) {
+              if (ln[c] === '{') { braceDepth++; started = true; }
+              else if (ln[c] === '}') { braceDepth--; }
+            }
+            bodyLines.push(ln);
+            if (!started && ln.includes(';')) break;
+            if (started && braceDepth <= 0) break;
+            j++;
+          }
+          funcs.push({ name, line: startLine, sig, body: bodyLines.join('\n') });
+        }
+        return funcs;
+      }
+
+      function scanSolidity(src) {
+        const findings = [];
+        const funcs = extractFunctions(src);
+
+        for (const fn of funcs) {
+          const isExtPub = /\b(external|public)\b/.test(fn.sig);
+          const hasAccess = /\b(onlyRole|onlyOwner|onlyAdmin|onlyGovernance|onlyMailbox|onlyRouter|onlyBridge|onlyTokenPool|require\s*\([^)]*msg\.sender|_msgSender\(\)\s*(!=|==))/i.test(fn.sig + '\n' + fn.body);
+          const hasProof = /\b(checkProof|verifyProof|verifySignature|validateWithdrawal|deliverAndHandle|ECDSA\.recover)\b/.test(fn.body);
+
+          // BRG-001: Unprotected initializer
+          if (isExtPub && /^(initialize|reinitialize|__.*_init)$/i.test(fn.name) && !/\b(initializer|reinitializer|onlyInitializing)\b/.test(fn.sig)) {
+            findings.push({
+              rule_id: 'BRG-001', severity: 'CRITICAL', line: fn.line, func: fn.name,
+              title: 'Unprotected upgradeable proxy initializer',
+              remediation: 'Add OpenZeppelin `initializer` or `reinitializer(version)` modifier and call `_disableInitializers()` in the constructor.'
+            });
+          }
+
+          // BRG-002: Mint / GMP handler lacks access control and proof verification
+          if (isExtPub && /(^mint|mintV\d+|handlePayload|deliverAndHandle|bridgeMint|release)/i.test(fn.name)) {
+            if (!hasAccess && !hasProof) {
+              findings.push({
+                rule_id: 'BRG-002', severity: 'CRITICAL', line: fn.line, func: fn.name,
+                title: 'Bridge mint or GMP handler lacks authorization/proof verification',
+                remediation: 'Restrict caller to verified Mailbox/Router role or enforce notary consortium quorum signature verification.'
+              });
+            }
+          }
+
+          // BRG-003: Arbitrary low-level call/delegatecall
+          if (isExtPub && /\.(call|delegatecall)\s*(\{[^}]*\})?\s*\(\s*[^"'\s)]+/.test(fn.body) && !hasAccess) {
+            findings.push({
+              rule_id: 'BRG-003', severity: 'CRITICAL', line: fn.line, func: fn.name,
+              title: 'Arbitrary low-level call or delegatecall without access control',
+              remediation: 'Gate low-level calls with strict role checks and target/selector allowlists.'
+            });
+          }
+
+          // BRG-004: tx.origin or unguarded _authorizeUpgrade
+          if (/\btx\.origin\b/.test(fn.body) || (fn.name === '_authorizeUpgrade' && !hasAccess)) {
+            findings.push({
+              rule_id: 'BRG-004', severity: 'CRITICAL', line: fn.line, func: fn.name,
+              title: 'tx.origin auth or unguarded UUPS _authorizeUpgrade',
+              remediation: 'Replace `tx.origin` with `msg.sender`/`_msgSender()` and protect `_authorizeUpgrade` with `onlyRole(UPGRADER_ROLE)` or `onlyOwner`.'
+            });
+          }
+
+          // BRG-005: Payload/proof mint lacks replay protection or drawbridge validation
+          if (isExtPub && /(payload|proof)/i.test(fn.sig) && /(mint|handlePayload|deliver)/i.test(fn.name)) {
+            const hasReplay = /\b(usedPayloads|payloadSpent|deliveredPayload|processedMessages|nullifier)\b/.test(fn.body);
+            const hasDrawbridge = /\b(validateWithdrawal|_confirmDeposit|_confirmMint|updateLimit|rateLimit)\b/.test(fn.body);
+            if (!hasReplay || !hasDrawbridge) {
+              findings.push({
+                rule_id: 'BRG-005', severity: 'HIGH', line: fn.line, func: fn.name,
+                title: 'Cross-chain payload mint lacks replay or drawbridge validation',
+                remediation: 'Record consumed payload hash before state/mint effects and enforce drawbridge or rate-limit validation.'
+              });
+            }
+          }
+
+          // BRG-006: Oracle latestRoundData() missing positive or staleness check
+          if (/\.latestRoundData\s*\(/.test(fn.body)) {
+            const isSeq = /sequencer/i.test(fn.name + fn.body);
+            const hasPos = /(answer|ans|price)\s*(<=|==|>)\s*0/.test(fn.body);
+            const hasStale = /(updatedAt|heartbeat|maxStaleness|stale)/i.test(fn.body);
+            if (!isSeq && (!hasPos || !hasStale)) {
+              findings.push({
+                rule_id: 'BRG-006', severity: 'HIGH', line: fn.line, func: fn.name,
+                title: 'Oracle latestRoundData() missing positive price or staleness check',
+                remediation: 'Verify `answer > 0` and `block.timestamp - updatedAt <= heartbeat` before consuming oracle prices.'
+              });
+            }
+          }
+
+          // BRG-007: External ETH call before state update without nonReentrant
+          if (isExtPub && /\.call\s*\{[^}]*value\s*:/.test(fn.body) && !/\bnonReentrant\b/.test(fn.sig)) {
+            findings.push({
+              rule_id: 'BRG-007', severity: 'MEDIUM', line: fn.line, func: fn.name,
+              title: 'External call before state mutation without nonReentrant',
+              remediation: 'Apply Checks-Effects-Interactions (zero balances before `.call{value:...}`) and add `nonReentrant`.'
+            });
+          }
+
+          // BRG-008: Missing zero-address check on critical bridge setters
+          if (isExtPub && /^set(Mailbox|Consortium|Guardian|Treasury|Bascule|Router|Bridge)/i.test(fn.name)) {
+            const hasZeroCheck = /(address\s*\(\s*0\s*\)|zeroAddress|ZeroAddress)/i.test(fn.body);
+            if (!hasZeroCheck) {
+              findings.push({
+                rule_id: 'BRG-008', severity: 'MEDIUM', line: fn.line, func: fn.name,
+                title: 'Missing zero-address validation on bridge admin setter',
+                remediation: 'Revert when the new address parameter equals `address(0)`.'
+              });
+            }
+          }
+        }
+        return findings;
+      }
+
+      function buildSarif(findings) {
+        return {
+          version: '2.1.0',
+          $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+          runs: [{
+            tool: {
+              driver: {
+                name: 'BridgeGuard Audit',
+                version: '1.0.0',
+                informationUri: 'https://ontechnologyco.github.io/bridgeguard-audit/',
+                rules: RULES.map(r => ({
+                  id: r.id,
+                  name: r.title,
+                  shortDescription: { text: r.title },
+                  fullDescription: { text: r.desc }
+                }))
+              }
+            },
+            results: findings.map(f => ({
+              ruleId: f.rule_id,
+              level: f.severity === 'CRITICAL' || f.severity === 'HIGH' ? 'error' : 'warning',
+              message: { text: f.title + ' in ' + f.func + '(): ' + f.remediation },
+              locations: [{
+                physicalLocation: {
+                  artifactLocation: { uri: 'contract.sol' },
+                  region: { startLine: f.line }
+                }
+              }]
+            }))
+          }]
+        };
+      }
+
+      const solInput = document.getElementById('sol-input');
+      const findingsList = document.getElementById('findings-list');
+      const cntTotal = document.getElementById('cnt-total');
+      const cntCrit = document.getElementById('cnt-crit');
+      const cntHigh = document.getElementById('cnt-high');
+      const cntMed = document.getElementById('cnt-med');
+      const scoreBadge = document.getElementById('score-badge');
+      const statusMsg = document.getElementById('status-msg');
+      let lastFindings = [];
+
+      function renderRules() {
+        const grid = document.getElementById('rules-grid');
+        grid.textContent = '';
+        for (const r of RULES) {
+          const card = document.createElement('div');
+          card.className = 'rule-card';
+          const h = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = r.id + ' (' + r.sev + ')';
+          h.appendChild(strong);
+          const t = document.createElement('div');
+          t.style.fontWeight = '700';
+          t.style.marginTop = '4px';
+          t.textContent = r.title;
+          const p = document.createElement('p');
+          p.textContent = r.desc;
+          card.appendChild(h);
+          card.appendChild(t);
+          card.appendChild(p);
+          grid.appendChild(card);
+        }
+      }
+
+      function renderFindings(findings) {
+        lastFindings = findings;
+        const crit = findings.filter(f => f.severity === 'CRITICAL').length;
+        const high = findings.filter(f => f.severity === 'HIGH').length;
+        const med = findings.filter(f => f.severity === 'MEDIUM').length;
+        cntTotal.textContent = String(findings.length);
+        cntCrit.textContent = String(crit);
+        cntHigh.textContent = String(high);
+        cntMed.textContent = String(med);
+
+        findingsList.textContent = '';
+        if (findings.length === 0) {
+          scoreBadge.textContent = 'PASS (0 Findings)';
+          scoreBadge.className = 'badge ok';
+          const okBox = document.createElement('div');
+          okBox.className = 'empty-ok';
+          okBox.textContent = 'Clean scan: 0 issues detected across BRG-001~BRG-008.';
+          findingsList.appendChild(okBox);
+          return;
+        }
+
+        scoreBadge.textContent = findings.length + ' Finding(s)';
+        scoreBadge.className = 'badge';
+        for (const f of findings) {
+          const el = document.createElement('div');
+          el.className = 'finding ' + f.severity;
+
+          const head = document.createElement('div');
+          head.className = 'f-head';
+          const left = document.createElement('span');
+          left.textContent = f.rule_id + ' — ' + f.title;
+          const pill = document.createElement('span');
+          pill.className = 'sev-pill';
+          pill.textContent = f.severity;
+          head.appendChild(left);
+          head.appendChild(pill);
+
+          const meta = document.createElement('div');
+          meta.className = 'f-meta';
+          meta.textContent = 'Function: ' + f.func + '() · Line ' + f.line;
+
+          const rem = document.createElement('div');
+          rem.className = 'f-rem';
+          rem.textContent = 'Remediation: ' + f.remediation;
+
+          el.appendChild(head);
+          el.appendChild(meta);
+          el.appendChild(rem);
+          findingsList.appendChild(el);
+        }
+      }
+
+      function runScan() {
+        const res = scanSolidity(solInput.value || '');
+        renderFindings(res);
+        statusMsg.textContent = 'Scanned locally (' + res.length + ' finding(s))';
+      }
+
+      document.getElementById('btn-scan').addEventListener('click', runScan);
+      document.getElementById('preset-vuln-bridge').addEventListener('click', function () {
+        solInput.value = PRESETS.vulnBridge;
+        runScan();
+      });
+      document.getElementById('preset-vuln-oracle').addEventListener('click', function () {
+        solInput.value = PRESETS.vulnOracle;
+        runScan();
+      });
+      document.getElementById('preset-clean').addEventListener('click', function () {
+        solInput.value = PRESETS.clean;
+        runScan();
+      });
+      document.getElementById('sol-file').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          solInput.value = String(reader.result || '');
+          runScan();
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('btn-sarif').addEventListener('click', function () {
+        const sarif = buildSarif(lastFindings);
+        const blob = new Blob([JSON.stringify(sarif, null, 2)], { type: 'application/sarif+json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'bridgeguard-audit.sarif.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        statusMsg.textContent = 'SARIF 2.1.0 exported (' + lastFindings.length + ' results)';
+      });
+      document.getElementById('btn-copy-json').addEventListener('click', function () {
+        const payload = JSON.stringify({ tool: 'BridgeGuard Audit', total: lastFindings.length, findings: lastFindings }, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).then(function () {
+            statusMsg.textContent = 'JSON report copied to clipboard';
+          });
+        } else {
+          statusMsg.textContent = 'JSON report ready (' + lastFindings.length + ' findings)';
+        }
+      });
+
+      window.__bridgeguardBuildSarif = function () { return buildSarif(lastFindings); };
+      renderRules();
+      solInput.value = PRESETS.vulnBridge;
+      runScan();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# BridgeGuard Audit
+
+> 100% browser-side, zero-retention Solidity static security scanner for cross-chain bridges, GMP payload handlers, notary consortium proof verification, drawbridge rate limits, and oracle adapters.
+
+- Live Tool: https://ontechnologyco.github.io/bridgeguard-audit/
+- Hub: https://ontechnologyco.github.io/
+- Export Format: SARIF 2.1.0 JSON & Raw JSON
+- Privacy: 100% client-side execution; no source code is transmitted or stored.
+
+## Static Security Rules (BRG-001 ~ BRG-008)
+- BRG-001 (CRITICAL): Unprotected upgradeable proxy initializer
+- BRG-002 (CRITICAL): Bridge mint or GMP handler lacks authorization/proof verification
+- BRG-003 (CRITICAL): Arbitrary low-level call or delegatecall without access control
+- BRG-004 (CRITICAL): tx.origin auth or unguarded UUPS _authorizeUpgrade
+- BRG-005 (HIGH): Cross-chain payload mint lacks replay or drawbridge validation
+- BRG-006 (HIGH): Oracle latestRoundData() missing positive price or staleness check
+- BRG-007 (MEDIUM): External call before state mutation without nonReentrant
+- BRG-008 (MEDIUM): Missing zero-address validation on bridge admin setter
