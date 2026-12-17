@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolGuard Audit — Zero-Retention Solana Anchor &amp; Token-2022 Rust Security Auditor</title>
+  <meta name="description" content="100% browser-side Solana Anchor & Token-2022 Rust smart contract static security scanner. Detect unconstrained accounts, unsafe casts, raw CPI, Token-2022 transfer-fee mismatches, and export SARIF 2.1.0." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/solguard-audit/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SolGuard Audit",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser",
+    "url": "https://ontechnologyco.github.io/solguard-audit/",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Zero-retention browser-native static security auditor for Solana Anchor and Token-2022 Rust smart contracts with 10 security rules and SARIF 2.1.0 export."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface2: #16213a;
+      --border: #243456;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --purple: #a855f7;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; }
+    .topbar a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .hero {
+      background: linear-gradient(135deg, rgba(168,85,247,0.16), rgba(56,189,248,0.14));
+      border: 1px solid var(--border); border-radius: 18px; padding: 24px 26px; margin-bottom: 20px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
+    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    .badge.purple { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.4); color: #d8b4fe; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -0.02em; }
+    .sub { margin: 0; color: #cbd5e1; font-size: 14.5px; line-height: 1.55; max-width: 820px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .panel-title { font-size: 14px; font-weight: 700; color: #e2e8f0; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="text"] {
+      background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12.5px; width: 210px;
+    }
+    textarea {
+      width: 100%; min-height: 360px; resize: vertical;
+      background: #060a12; color: #e2e8f0; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; tab-size: 4;
+    }
+    button, .file-btn {
+      font-family: inherit; cursor: pointer; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+      padding: 7px 12px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover, .file-btn:hover { border-color: var(--accent); }
+    button.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: transparent; color: #fff; }
+    button.primary:hover { filter: brightness(1.08); }
+    button.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; text-align: center; }
+    .stat-n { font-size: 22px; font-weight: 800; }
+    .stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+    .f-card {
+      background: #0a1020; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 12px;
+    }
+    .f-card.Critical { border-left-color: var(--crit); }
+    .f-card.High { border-left-color: var(--high); }
+    .f-card.Medium { border-left-color: var(--med); }
+    .f-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .f-rule { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: #f8fafc; }
+    .sev-pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .sev-pill.Critical { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .sev-pill.High { background: rgba(249,115,22,0.2); color: #fdba74; }
+    .sev-pill.Medium { background: rgba(234,179,8,0.2); color: #fde047; }
+    .f-msg { font-size: 12.5px; color: #cbd5e1; margin: 0 0 6px; line-height: 1.45; }
+    .f-code {
+      font-family: ui-monospace, monospace; font-size: 11.5px; background: #050811;
+      border: 1px solid #1e293b; border-radius: 6px; padding: 6px 8px; color: #93c5fd;
+      overflow-x: auto; margin-bottom: 6px;
+    }
+    .f-fix { font-size: 12px; color: #6ee7b7; margin: 0; }
+    .empty {
+      text-align: center; padding: 36px 16px; color: #6ee7b7; background: rgba(16,185,129,0.08);
+      border: 1px dashed rgba(16,185,129,0.35); border-radius: 12px; font-size: 13.5px;
+    }
+    .rules-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+    .rules-table th, .rules-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .rules-table th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; }
+    footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topbar">
+      <a href="https://ontechnologyco.github.io/">&larr; OnTechnologyCo Hub</a>
+      <span>Zero-Retention Local Scan · No Code Leaves Your Browser</span>
+    </nav>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge purple">Solana · Anchor · Token-2022</span>
+        <span class="badge ok">100% Client-Side · 0 Bytes Uploaded</span>
+        <span class="badge">10 Static Rules · SARIF 2.1.0 Export</span>
+      </div>
+      <h1>SolGuard Audit — Solana Rust Smart Contract Security Scanner</h1>
+      <p class="sub">Instant pre-audit static analysis for Solana Anchor &amp; SPL Token-2022 Rust programs. Catch unconstrained accounts, narrowing integer casts, raw CPI hazards, Token-2022 transfer-fee mismatches, and missing admin signer guards before mainnet deployment.</p>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Rust / Anchor Source Code</span>
+          <div class="row">
+            <input id="filename-input" type="text" value="programs/vault/src/instructions/admin_deposit.rs" aria-label="Virtual file path" />
+            <label class="file-btn">
+              Load .rs
+              <input id="file-upload" type="file" accept=".rs,.txt" style="display:none" />
+            </label>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" id="preset-vuln">Sample: Vulnerable Vault</button>
+          <button type="button" id="preset-cpi">Sample: Dynamic Fee &amp; CPI</button>
+          <button type="button" id="preset-safe">Sample: Hardened Anchor</button>
+          <button type="button" class="primary" id="btn-scan" style="margin-left:auto;">Run Security Scan</button>
+        </div>
+
+        <textarea id="code-input" spellcheck="false" aria-label="Solana Rust code editor"></textarea>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Audit Findings</span>
+          <div class="row">
+            <button type="button" id="btn-export-json">Export JSON</button>
+            <button type="button" id="btn-export-sarif">Export SARIF</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="stat-n c-crit" id="st-crit">0</div><div class="stat-l">Critical</div></div>
+          <div class="stat"><div class="stat-n c-high" id="st-high">0</div><div class="stat-l">High</div></div>
+          <div class="stat"><div class="stat-n c-med" id="st-med">0</div><div class="stat-l">Medium</div></div>
+          <div class="stat"><div class="stat-n c-ok" id="st-score">100</div><div class="stat-l">Score</div></div>
+        </div>
+
+        <div class="row" id="filter-row" style="margin-bottom:12px;">
+          <button type="button" class="active" data-sev="All">All</button>
+          <button type="button" data-sev="Critical">Critical</button>
+          <button type="button" data-sev="High">High</button>
+          <button type="button" data-sev="Medium">Medium</button>
+        </div>
+
+        <div class="findings" id="findings-list"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:16px;">
+      <div class="panel-head">
+        <span class="panel-title">Rule Catalog (SOL-001 &ndash; SOL-010)</span>
+        <a href="llms.txt" style="font-size:12px;color:var(--accent);text-decoration:none;">llms.txt &rarr;</a>
+      </div>
+      <table class="rules-table">
+        <thead>
+          <tr><th>Rule</th><th>Severity</th><th>Detector</th><th>Defensive Remediation</th></tr>
+        </thead>
+        <tbody id="rules-tbody"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 OnTechnologyCo · SolGuard Audit runs strictly locally in your browser.</span>
+      <span>
+        <a href="https://ontechnologyco.github.io/">All Tools</a> ·
+        <a href="https://ontechnologyco.github.io/kshield-ai-guardrail/">K-Shield AI Guardrail</a> ·
+        <a href="llms.txt">llms.txt</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const RULES = [
+      { id: 'SOL-001', sev: 'High', name: 'Unconstrained UncheckedAccount / AccountInfo', fix: 'Add /// CHECK: justification and enforce owner/seeds/address constraints or use typed Account<T>.' },
+      { id: 'SOL-002', sev: 'Critical', name: 'Unchecked wrapping arithmetic or narrowing integer cast', fix: 'Use checked_add/checked_sub/checked_mul and u64::try_from(...) instead of wrapping ops or raw `as` casts.' },
+      { id: 'SOL-003', sev: 'Critical', name: 'Raw CPI invoke / invoke_signed without verified program ID', fix: 'Validate target program key against an explicit constant/Program<T> before invoking CPI.' },
+      { id: 'SOL-004', sev: 'High', name: 'Token-2022 transfer_checked without transfer-fee / balance delta check', fix: 'Compute Token-2022 transfer fee via get_transfer_fee or measure vault pre/post balance delta.' },
+      { id: 'SOL-005', sev: 'High', name: 'remaining_accounts iteration without dedup / owner validation', fix: 'Verify account owner and reject duplicate pubkeys when iterating ctx.remaining_accounts.' },
+      { id: 'SOL-006', sev: 'High', name: 'Manual lamport borrow without rent-exempt / close discriminator guard', fix: 'Use Anchor close = destination or zero discriminator, reassign owner, and preserve rent-exempt balance.' },
+      { id: 'SOL-007', sev: 'High', name: 'Admin/config/fee instruction missing Signer or authority guard', fix: 'Require Signer<\'info> and validate authority pubkey against stored admin/config state.' },
+      { id: 'SOL-008', sev: 'Medium', name: 'Panic-prone .unwrap() / .expect() in on-chain program', fix: 'Propagate Anchor Result with .ok_or(ErrorCode::...)? instead of panicking.' },
+      { id: 'SOL-009', sev: 'Medium', name: 'Raw / division without checked_div / zero-divisor guard', fix: 'Use .checked_div(d).ok_or(ErrorCode::DivisionByZero)? to prevent divide-by-zero panics.' },
+      { id: 'SOL-010', sev: 'Medium', name: 'unsafe block or std::mem::transmute in on-chain code', fix: 'Replace unsafe memory reinterpretation with safe bytemuck / Anchor zero_copy traits.' }
+    ];
+
+    const SAMPLES = {
+      vuln: {
+        file: 'programs/vault/src/instructions/admin_deposit.rs',
+        code: `use anchor_lang::prelude::*;
+use anchor_spl::token_2022;
+
+#[derive(Accounts)]
+pub struct AdminDeposit<'info> {
+    #[account(mut)]
+    pub vault_state: AccountLoader<'info, VaultState>,
+    pub raw_oracle: UncheckedAccount<'info>,
+    #[account(mut)]
+    pub user_token: AccountInfo<'info>,
+    #[account(mut)]
+    pub vault_token: AccountInfo<'info>,
+    pub mint: AccountInfo<'info>,
+    pub token_program: AccountInfo<'info>,
+}
+
+pub fn handler(ctx: Context<AdminDeposit>, amount: u64) -> Result<()> {
+    let shares = (amount as u128 * 1000) / ctx.accounts.vault_state.load()?.total_assets as u128;
+    let minted = shares as u64;
+
+    token_2022::transfer_checked(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            token_2022::TransferChecked {
+                from: ctx.accounts.user_token.to_account_info(),
+                to: ctx.accounts.vault_token.to_account_info(),
+                authority: ctx.accounts.raw_oracle.to_account_info(),
+                mint: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        amount,
+        6,
+    )?;
+
+    for acc in ctx.remaining_accounts.iter() {
+        let mut lamports = acc.try_borrow_mut_lamports().unwrap();
+        **lamports -= 1000;
+    }
+    msg!("Minted: {}", minted);
+    Ok(())
+}`
+      },
+      cpi: {
+        file: 'programs/amm/src/instructions/swap_fee.rs',
+        code: `use anchor_lang::prelude::*;
+use anchor_lang::solana_program::program::invoke_signed;
+
+pub fn compute_dynamic_fee(vol_acc: u32, tick_spacing: u16) -> u32 {
+    let crossed = vol_acc.wrapping_mul(tick_spacing as u32);
+    let fee_u128 = (crossed as u128 * 10_000) / 1_000_000;
+    fee_u128 as u32
+}
+
+pub fn forward_cpi<'info>(
+    ix: &anchor_lang::solana_program::instruction::Instruction,
+    accounts: &[AccountInfo<'info>],
+    seeds: &[&[&[u8]]],
+) -> Result<()> {
+    invoke_signed(ix, accounts, seeds)?;
+    unsafe {
+        let _raw: u64 = std::mem::transmute([0u8; 8]);
+    }
+    Ok(())
+}`
+      },
+      safe: {
+        file: 'programs/vault/src/instructions/safe_deposit.rs',
+        code: `use anchor_lang::prelude::*;
+use anchor_spl::token_2022::{self, TransferChecked};
+use anchor_spl::token_interface::{Mint, TokenAccount, TokenInterface};
+
+#[derive(Accounts)]
+pub struct SafeDeposit<'info> {
+    #[account(mut)]
+    pub authority: Signer<'info>,
+    #[account(mut, has_one = authority)]
+    pub vault_state: Account<'info, VaultState>,
+    #[account(mut)]
+    pub user_token: InterfaceAccount<'info, TokenAccount>,
+    #[account(mut)]
+    pub vault_token: InterfaceAccount<'info, TokenAccount>,
+    pub mint: InterfaceAccount<'info, Mint>,
+    pub token_program: Interface<'info, TokenInterface>,
+}
+
+pub fn handler(ctx: Context<SafeDeposit>, amount: u64) -> Result<()> {
+    let transfer_fee = get_transfer_fee(&ctx.accounts.mint, amount)?;
+    let net_amount = amount.checked_sub(transfer_fee).ok_or(ErrorCode::Overflow)?;
+    let shares = net_amount.checked_div(100).ok_or(ErrorCode::DivisionByZero)?;
+
+    token_2022::transfer_checked(
+        CpiContext::new(
+            ctx.accounts.token_program.to_account_info(),
+            TransferChecked {
+                from: ctx.accounts.user_token.to_account_info(),
+                to: ctx.accounts.vault_token.to_account_info(),
+                authority: ctx.accounts.authority.to_account_info(),
+                mint: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        amount,
+        ctx.accounts.mint.decimals,
+    )?;
+    msg!("Deposited shares: {}", shares);
+    Ok(())
+}`
+      }
+    };
+
+    function scanRust(code, filename) {
+      const lines = code.split(/\r?\n/);
+      const findings = [];
+      const add = (ruleId, line, snippet, detail) => {
+        const meta = RULES.find(r => r.id === ruleId);
+        findings.push({
+          rule_id: ruleId,
+          severity: meta.sev,
+          title: meta.name,
+          file: filename || 'program.rs',
+          line,
+          snippet: snippet.trim(),
+          detail,
+          remediation: meta.fix
+        });
+      };
+
+      const isAdminFile = /(admin|config|fee|update_|set_)/i.test(filename || '');
+      const hasAccountsStruct = /#\[derive\([^\)]*Accounts[^\)]*\)\]/.test(code);
+      if (isAdminFile && hasAccountsStruct && !/\bSigner\b|has_one\s*=|constraint\s*=.*(admin|authority|owner)/i.test(code)) {
+        add('SOL-007', 1, filename || 'Accounts struct', 'Admin/config/fee Accounts struct lacks an explicit Signer or authority constraint.');
+      }
+
+      const fileHasTransferFee = /get_transfer_fee|get_transfer_inverse_fee|TransferFeeConfig|post_balance|balance_after/i.test(code);
+
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        const trimmed = ln.trim();
+        if (!trimmed || trimmed.startsWith('//')) continue;
+
+        const winPrev = lines.slice(Math.max(0, i - 6), i).join('\n');
+        const winAround = lines.slice(Math.max(0, i - 10), Math.min(lines.length, i + 10)).join('\n');
+
+        // SOL-001: UncheckedAccount / AccountInfo without CHECK/owner/constraint
+        if (/\b(?:UncheckedAccount|AccountInfo)\s*</.test(ln) && !/^\s*(?:pub\s+)?fn\b/.test(ln)) {
+          if (!/\/\/\/\s*CHECK:|#\[account\([^\]]*(?:owner|address|constraint|seeds)/i.test(winPrev)) {
+            add('SOL-001', i + 1, ln, 'Raw UncheckedAccount/AccountInfo field without preceding /// CHECK: or #[account(...)] owner/address constraint.');
+          }
+        }
+
+        // SOL-002: wrapping ops or narrowing cast without explicit bounds guard
+        if (/\bwrapping_(?:add|sub|mul)\s*\(/.test(ln)) {
+          add('SOL-002', i + 1, ln, 'Unchecked wrapping arithmetic can silently wrap around on overflow/underflow.');
+        } else if (/\bas\s+(?:u8|u16|u32|u64|i8|i16|i32|i64)\b/.test(ln)) {
+          const hasBound = /(?<!-)(?:<=|>=|<|>)\s*(?:u|i)(?:8|16|32|64|128)::|try_from|\.min\(|\.clamp\(/i.test(winAround);
+          if (!hasBound && !/::\w+\s+as\s+u8/.test(ln)) {
+            add('SOL-002', i + 1, ln, 'Narrowing integer cast without nearby upper/lower bounds guard or try_from.');
+          }
+        }
+
+        // SOL-003: Raw CPI invoke / invoke_signed
+        if (/\binvoke(?:_signed)?\s*\(/.test(ln)) {
+          if (!/program_id\s*==|check_program_account|require_keys_eq!/.test(winPrev)) {
+            add('SOL-003', i + 1, ln, 'Raw solana_program::program::invoke/invoke_signed without prior target program ID verification.');
+          }
+        }
+
+        // SOL-004: Token-2022 transfer_checked without transfer-fee handling
+        if (/token_2022::transfer_checked\s*\(/.test(ln)) {
+          if (!fileHasTransferFee) {
+            add('SOL-004', i + 1, ln, 'Token-2022 transfer_checked invoked without get_transfer_fee or pre/post vault balance delta check.');
+          }
+        }
+
+        // SOL-005: remaining_accounts iteration without dedup/owner check
+        if (/remaining_accounts\s*\.\s*iter\s*\(/.test(ln)) {
+          const block = lines.slice(i, Math.min(lines.length, i + 14)).join('\n');
+          if (!/\.owner\s*==|HashSet|BTreeSet|dedup|duplicate/i.test(block)) {
+            add('SOL-005', i + 1, ln, 'Iterating remaining_accounts without owner validation or duplicate-account protection.');
+          }
+        }
+
+        // SOL-006: Manual lamport borrow
+        if (/try_borrow_mut_lamports\s*\(/.test(ln)) {
+          const block = lines.slice(Math.max(0, i - 6), Math.min(lines.length, i + 12)).join('\n');
+          if (!/minimum_balance|CLOSED_ACCOUNT_DISCRIMINATOR|assign\(&system_program/i.test(block)) {
+            add('SOL-006', i + 1, ln, 'Manual lamport mutation without rent-exempt minimum check or safe account close cleanup.');
+          }
+        }
+
+        // SOL-008: .unwrap() / .expect()
+        if (/\.(?:unwrap|expect)\s*\(/.test(ln)) {
+          add('SOL-008', i + 1, ln, 'On-chain .unwrap()/.expect() can cause abrupt program panic instead of graceful Anchor error.');
+        }
+
+        // SOL-009: Raw division
+        if (/[^/]\s+\/\s+[^/*]/.test(ln) && !/checked_div/.test(ln)) {
+          add('SOL-009', i + 1, ln, 'Raw `/` division operator; prefer checked_div to guard against zero-divisor panics.');
+        }
+
+        // SOL-010: unsafe / transmute
+        if (/\bunsafe\s*\{|\btransmute\b/.test(ln)) {
+          add('SOL-010', i + 1, ln, 'unsafe block or mem::transmute detected in on-chain smart contract code.');
+        }
+      }
+      return findings;
+    }
+
+    let lastFindings = [];
+    let activeSev = 'All';
+
+    function renderRulesTable() {
+      const tbody = document.getElementById('rules-tbody');
+      tbody.innerHTML = RULES.map(r =>
+        `<tr><td><code>${r.id}</code></td><td><span class="sev-pill ${r.sev}">${r.sev}</span></td><td>${r.name}</td><td>${r.fix}</td></tr>`
+      ).join('');
+    }
+
+    function renderFindings() {
+      const crit = lastFindings.filter(f => f.severity === 'Critical').length;
+      const high = lastFindings.filter(f => f.severity === 'High').length;
+      const med = lastFindings.filter(f => f.severity === 'Medium').length;
+      const score = Math.max(0, 100 - crit * 25 - high * 12 - med * 5);
+
+      document.getElementById('st-crit').textContent = String(crit);
+      document.getElementById('st-high').textContent = String(high);
+      document.getElementById('st-med').textContent = String(med);
+      document.getElementById('st-score').textContent = String(score);
+
+      const list = activeSev === 'All' ? lastFindings : lastFindings.filter(f => f.severity === activeSev);
+      const wrap = document.getElementById('findings-list');
+      if (!list.length) {
+        wrap.innerHTML = '<div class="empty">No findings for current filter. Code passed checked static rules cleanly.</div>';
+        return;
+      }
+      wrap.innerHTML = '';
+      list.forEach(f => {
+        const card = document.createElement('div');
+        card.className = 'f-card ' + f.severity;
+        card.innerHTML =
+          '<div class="f-top"><span class="f-rule"></span><span class="sev-pill ' + f.severity + '"></span></div>' +
+          '<p class="f-msg"></p><div class="f-code"></div><p class="f-fix"></p>';
+        card.querySelector('.f-rule').textContent = f.rule_id + ' · Line ' + f.line + ' — ' + f.title;
+        card.querySelector('.sev-pill').textContent = f.severity;
+        card.querySelector('.f-msg').textContent = f.detail;
+        card.querySelector('.f-code').textContent = f.snippet;
+        card.querySelector('.f-fix').textContent = 'Fix: ' + f.remediation;
+        wrap.appendChild(card);
+      });
+    }
+
+    function runScan() {
+      const code = document.getElementById('code-input').value;
+      const fname = document.getElementById('filename-input').value.trim() || 'program.rs';
+      lastFindings = scanRust(code, fname);
+      renderFindings();
+    }
+
+    function downloadFile(name, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btn-scan').onclick = runScan;
+    document.getElementById('preset-vuln').onclick = () => {
+      document.getElementById('filename-input').value = SAMPLES.vuln.file;
+      document.getElementById('code-input').value = SAMPLES.vuln.code;
+      runScan();
+    };
+    document.getElementById('preset-cpi').onclick = () => {
+      document.getElementById('filename-input').value = SAMPLES.cpi.file;
+      document.getElementById('code-input').value = SAMPLES.cpi.code;
+      runScan();
+    };
+    document.getElementById('preset-safe').onclick = () => {
+      document.getElementById('filename-input').value = SAMPLES.safe.file;
+      document.getElementById('code-input').value = SAMPLES.safe.code;
+      runScan();
+    };
+    document.getElementById('file-upload').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('filename-input').value = file.name;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById('code-input').value = reader.result; runScan(); };
+      reader.readAsText(file);
+    };
+    document.getElementById('filter-row').onclick = (e) => {
+      if (e.target.tagName !== 'BUTTON') return;
+      activeSev = e.target.dataset.sev;
+      document.querySelectorAll('#filter-row button').forEach(b => b.classList.toggle('active', b.dataset.sev === activeSev));
+      renderFindings();
+    };
+    document.getElementById('btn-export-json').onclick = () => {
+      downloadFile('solguard-audit-report.json', JSON.stringify({ tool: 'SolGuard Audit', findings: lastFindings }, null, 2), 'application/json');
+    };
+    document.getElementById('btn-export-sarif').onclick = () => {
+      const sarif = {
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        version: '2.1.0',
+        runs: [{
+          tool: {
+            driver: {
+              name: 'SolGuard Audit',
+              informationUri: 'https://ontechnologyco.github.io/solguard-audit/',
+              rules: RULES.map(r => ({ id: r.id, shortDescription: { text: r.name }, help: { text: r.fix } }))
+            }
+          },
+          results: lastFindings.map(f => ({
+            ruleId: f.rule_id,
+            level: f.severity === 'Medium' ? 'warning' : 'error',
+            message: { text: f.detail + ' Fix: ' + f.remediation },
+            locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: f.line } } }]
+          }))
+        }]
+      };
+      downloadFile('solguard-audit.sarif', JSON.stringify(sarif, null, 2), 'application/sarif+json');
+    };
+
+    renderRulesTable();
+    document.getElementById('code-input').value = SAMPLES.vuln.code;
+    runScan();
+  </script>
+</body>
+</html>
