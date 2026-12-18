@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unified Bridge &amp; Global Exit Root Security Audit — Client-Side Solidity Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for cross-chain unified bridges, global exit root managers, Merkle claim bitmaps, and committee verifiers (UBE-001 to UBE-008, JSON &amp; SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/unified-bridge-exitroot-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel2: #17213d;
+      --border: #25345d;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --crit: #f43f5e;
+      --high: #fb923c;
+      --med: #facc15;
+      --low: #60a5fa;
+      --pass: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 48px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel2); border: 1px solid var(--border); color: var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button, .file-btn {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover, .file-btn:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    button.active { border-color: var(--accent); background: #1e3a5f; }
+    textarea {
+      width: 100%; min-height: 420px; resize: vertical;
+      background: #080d1a; color: #dbeafe; border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 0.84rem; line-height: 1.45;
+    }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat {
+      background: var(--panel2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px; text-align: center;
+    }
+    .stat .n { font-size: 1.15rem; font-weight: 700; }
+    .stat .l { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .verdict {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--panel2);
+    }
+    .verdict.PASS { border-color: var(--pass); color: var(--pass); }
+    .verdict.WARN { border-color: var(--med); color: var(--med); }
+    .verdict.FAIL { border-color: var(--crit); color: var(--crit); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; }
+    .finding {
+      background: #0d1528; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .finding.LOW { border-left-color: var(--low); }
+    .f-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.86rem; font-weight: 600; }
+    .sev {
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; font-weight: 700; color: #09101d;
+    }
+    .sev.CRITICAL { background: var(--crit); color: #fff; }
+    .sev.HIGH { background: var(--high); }
+    .sev.MEDIUM { background: var(--med); }
+    .sev.LOW { background: var(--low); }
+    .f-meta { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+    .f-snip {
+      margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+      background: #070c18; font-family: var(--mono); font-size: 0.78rem;
+      overflow-x: auto; white-space: pre; color: #cbd5e1;
+    }
+    .f-rem { margin-top: 6px; font-size: 0.8rem; color: #93c5fd; }
+    .empty { color: var(--pass); font-size: 0.92rem; padding: 18px 8px; text-align: center; }
+    .rules-table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 0.84rem; }
+    .rules-table th, .rules-table td {
+      border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left;
+    }
+    .rules-table th { color: var(--muted); font-weight: 600; }
+    footer { margin-top: 26px; color: var(--muted); font-size: 0.82rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Unified Bridge &amp; Global Exit Root Security Audit</h1>
+        <div class="sub">100% client-side, zero-retention Solidity static security analyzer for unified cross-chain bridges, global exit roots, Merkle claim bitmaps, and committee verifiers.</div>
+      </div>
+      <div class="badges">
+        <span class="badge">8 Rules · UBE-001~008</span>
+        <span class="badge">JSON &amp; SARIF 2.1.0</span>
+        <span class="badge">Zero Network Upload</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="toolbar">
+          <button type="button" id="btn-preset-vuln">Vulnerable Preset</button>
+          <button type="button" id="btn-preset-hard">Hardened Preset</button>
+          <button type="button" id="btn-preset-edge">Edge Preset</button>
+          <label class="file-btn" for="file-sol">Upload .sol</label>
+          <input type="file" id="file-sol" accept=".sol,.txt" />
+          <button type="button" id="btn-scan" class="primary">Run Audit</button>
+        </div>
+        <textarea id="code-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <div id="verdict-box" class="verdict PASS">
+          <span id="verdict-label">VERDICT: PASS</span>
+          <span id="total-label">Total: 0</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="n" id="cnt-crit">0</div><div class="l">Critical</div></div>
+          <div class="stat"><div class="n" id="cnt-high">0</div><div class="l">High</div></div>
+          <div class="stat"><div class="n" id="cnt-med">0</div><div class="l">Medium</div></div>
+          <div class="stat"><div class="n" id="cnt-low">0</div><div class="l">Low</div></div>
+          <div class="stat"><div class="n" id="cnt-total">0</div><div class="l">Total</div></div>
+        </div>
+
+        <div class="toolbar" id="filter-bar">
+          <button type="button" data-sev="ALL" class="active">All</button>
+          <button type="button" data-sev="CRITICAL">Critical</button>
+          <button type="button" data-sev="HIGH">High</button>
+          <button type="button" data-sev="MEDIUM">Medium</button>
+          <button type="button" data-sev="LOW">Low</button>
+          <button type="button" id="btn-dl-json">Export JSON</button>
+          <button type="button" id="btn-dl-sarif">Export SARIF</button>
+        </div>
+
+        <div id="findings-list" class="findings"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2 style="margin: 0 0 8px; font-size: 1.05rem;">Rule Catalog (UBE-001 ~ UBE-008)</h2>
+      <table class="rules-table">
+        <thead>
+          <tr><th>Rule</th><th>Severity</th><th>CWE</th><th>Description</th></tr>
+        </thead>
+        <tbody id="rules-tbody"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      <span>OnTechnologyCo · 100% browser-local static analysis (no telemetry, no code leaves your machine).</span>
+      <span>
+        <a href="https://ontechnologyco.github.io/">All Tools Hub</a> ·
+        <a href="llms.txt">llms.txt</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const RULES = [
+      {
+        id: 'UBE-001',
+        severity: 'CRITICAL',
+        cwe: 'CWE-284',
+        title: 'Unprotected Global Exit Root Update',
+        desc: 'updateExitRoot / updateGlobalExitRoot lacks caller authorization guard (onlyBridge, onlyRollupManager, onlyRole, or msg.sender check).',
+        remediation: 'Restrict global exit root mutations to authorized bridge or rollup manager contracts via explicit modifier or msg.sender validation.'
+      },
+      {
+        id: 'UBE-002',
+        severity: 'CRITICAL',
+        cwe: 'CWE-362',
+        title: 'Cross-Chain Claim Missing Nullifier Bitmap or CEI Ordering',
+        desc: 'claimAsset / claimMessage executes external transfer or callback without setting a claim nullifier/bitmap first.',
+        remediation: 'Verify and set the claim nullifier bitmap (CEI pattern) before any external token transfer or message callback.'
+      },
+      {
+        id: 'UBE-003',
+        severity: 'HIGH',
+        cwe: 'CWE-347',
+        title: 'ECDSA Committee Recovery Missing Zero-Address or Domain Guard',
+        desc: 'ecrecover / ECDSA.recover lacks address(0) validation or domain/chainid/nonce replay binding.',
+        remediation: 'Use OpenZeppelin ECDSA.recover, reject address(0), enforce strictly ordered unique signers, and bind chainid/nonce/domain.'
+      },
+      {
+        id: 'UBE-004',
+        severity: 'CRITICAL',
+        cwe: 'CWE-665',
+        title: 'Upgradeable Initializer Missing Protection Modifier',
+        desc: 'External/public initialize or initializeV2 function lacks initializer or reinitializer modifier.',
+        remediation: 'Protect upgradeable initializers with initializer / reinitializer(n) and call _disableInitializers() in the constructor.'
+      },
+      {
+        id: 'UBE-005',
+        severity: 'HIGH',
+        cwe: 'CWE-345',
+        title: 'Merkle Proof Verification Missing Root or Index Validation',
+        desc: 'Merkle / SMT proof verifier does not guard against zero root or out-of-range leaf index.',
+        remediation: 'Require non-zero Merkle root and validate proof length and leaf index bounds before accepting a claim.'
+      },
+      {
+        id: 'UBE-006',
+        severity: 'HIGH',
+        cwe: 'CWE-252',
+        title: 'Unchecked Low-Level Call or Raw ERC-20 Transfer Return Value',
+        desc: 'Low-level .call / .delegatecall or raw .transfer / .transferFrom ignores boolean return status.',
+        remediation: 'Check the boolean return status of low-level calls and use SafeERC20 for token transfers.'
+      },
+      {
+        id: 'UBE-007',
+        severity: 'MEDIUM',
+        cwe: 'CWE-682',
+        title: 'Unchecked Narrowing Cast on Bridge Deposit Counter or Index',
+        desc: 'Narrowing cast (uint32/uint16/uint64) on depositCount, leafIndex, or networkID without SafeCast or max-bound check.',
+        remediation: 'Enforce an explicit upper-bound invariant (e.g. MAX_DEPOSIT_COUNT <= type(uint32).max) or use SafeCast.'
+      },
+      {
+        id: 'UBE-008',
+        severity: 'MEDIUM',
+        cwe: 'CWE-755',
+        title: 'Emergency or Admin State Transition Missing Auth Guard or Event',
+        desc: 'Emergency pause or admin role transition lacks caller authorization check or audit event emission.',
+        remediation: 'Enforce two-step admin/guardian authorization and emit an event on every privileged state transition.'
+      }
+    ];
+
+    const RULE_MAP = {};
+    RULES.forEach(function (r) { RULE_MAP[r.id] = r; });
+
+    const PRESETS = {
+      vulnerable: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.24;',
+        '',
+        'contract VulnerableUnifiedBridge {',
+        '    bytes32 public globalExitRoot;',
+        '    mapping(uint256 => bool) public claimedBitMap;',
+        '    uint256 public depositCount;',
+        '    uint32 public lastUpdatedDepositCount;',
+        '    address public admin;',
+        '    bool public isEmergencyState;',
+        '',
+        '    function initialize(address _admin) external {',
+        '        admin = _admin;',
+        '    }',
+        '',
+        '    function updateExitRoot(bytes32 newRoot) external {',
+        '        globalExitRoot = newRoot;',
+        '        lastUpdatedDepositCount = uint32(depositCount);',
+        '    }',
+        '',
+        '    function verifyMerkleProof(bytes32 leaf, bytes32 root, bytes32[] calldata proof) public pure returns (bool) {',
+        '        bytes32 computed = leaf;',
+        '        for (uint256 i = 0; i < proof.length; i++) {',
+        '            computed = keccak256(abi.encodePacked(computed, proof[i]));',
+        '        }',
+        '        return computed == root;',
+        '    }',
+        '',
+        '    function verifyCommittee(bytes32 digest, uint8 v, bytes32 r, bytes32 s) external pure returns (address) {',
+        '        address signer = ecrecover(digest, v, r, s);',
+        '        return signer;',
+        '    }',
+        '',
+        '    function claimMessage(address target, bytes calldata payload) external {',
+        '        target.call(payload);',
+        '    }',
+        '',
+        '    function activateEmergencyState() external {',
+        '        isEmergencyState = true;',
+        '    }',
+        '}'
+      ].join('\n'),
+
+      hardened: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.24;',
+        '',
+        'contract HardenedUnifiedBridge {',
+        '    uint256 internal constant MAX_DEPOSIT_COUNT = type(uint32).max;',
+        '    bytes32 public globalExitRoot;',
+        '    mapping(uint256 => bool) public claimedBitMap;',
+        '    uint256 public depositCount;',
+        '    uint32 public lastUpdatedDepositCount;',
+        '    address public bridgeAddress;',
+        '    address public admin;',
+        '    bool public isEmergencyState;',
+        '',
+        '    event GlobalExitRootUpdated(bytes32 indexed newRoot, uint32 indexed count);',
+        '    event EmergencyStateActivated(address indexed caller);',
+        '',
+        '    modifier initializer() { _; }',
+        '    modifier onlyBridge() { require(msg.sender == bridgeAddress, "ONLY_BRIDGE"); _; }',
+        '    modifier onlyAdmin() { require(msg.sender == admin, "ONLY_ADMIN"); _; }',
+        '',
+        '    function initialize(address _admin, address _bridge) external initializer {',
+        '        require(_admin != address(0) && _bridge != address(0), "ZERO_ADDR");',
+        '        admin = _admin;',
+        '        bridgeAddress = _bridge;',
+        '    }',
+        '',
+        '    function updateExitRoot(bytes32 newRoot) external onlyBridge {',
+        '        require(newRoot != bytes32(0), "ZERO_ROOT");',
+        '        require(depositCount <= MAX_DEPOSIT_COUNT, "OVERFLOW");',
+        '        globalExitRoot = newRoot;',
+        '        lastUpdatedDepositCount = uint32(depositCount);',
+        '        emit GlobalExitRootUpdated(newRoot, lastUpdatedDepositCount);',
+        '    }',
+        '',
+        '    function verifyMerkleProof(bytes32 leaf, bytes32 root, uint32 index, bytes32[] calldata proof) public pure returns (bool) {',
+        '        require(root != bytes32(0), "ZERO_ROOT");',
+        '        require(proof.length == 32 && index < type(uint32).max, "BAD_PROOF");',
+        '        bytes32 computed = leaf;',
+        '        for (uint256 i = 0; i < proof.length; i++) {',
+        '            computed = keccak256(abi.encodePacked(computed, proof[i]));',
+        '        }',
+        '        return computed == root;',
+        '    }',
+        '',
+        '    function verifyCommittee(bytes32 payloadHash, uint256 nonce, uint8 v, bytes32 r, bytes32 s) external view returns (address) {',
+        '        bytes32 digest = keccak256(abi.encodePacked(block.chainid, address(this), nonce, payloadHash));',
+        '        address signer = ecrecover(digest, v, r, s);',
+        '        require(signer != address(0), "ZERO_SIGNER");',
+        '        return signer;',
+        '    }',
+        '',
+        '    function claimMessage(uint256 globalIndex, address target, bytes calldata payload) external {',
+        '        require(!claimedBitMap[globalIndex], "ALREADY_CLAIMED");',
+        '        claimedBitMap[globalIndex] = true;',
+        '        (bool ok, ) = target.call(payload);',
+        '        require(ok, "CALL_FAILED");',
+        '    }',
+        '',
+        '    function activateEmergencyState() external onlyAdmin {',
+        '        isEmergencyState = true;',
+        '        emit EmergencyStateActivated(msg.sender);',
+        '    }',
+        '}'
+      ].join('\n'),
+
+      edge: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.24;',
+        '',
+        'contract EdgeBridgeHelper {',
+        '    address public bridgeAddress;',
+        '    address public admin;',
+        '    bool public isEmergencyState;',
+        '    uint256 public depositCount;',
+        '    uint32 public lastUpdatedDepositCount;',
+        '',
+        '    modifier onlyBridge() { require(msg.sender == bridgeAddress, "ONLY_BRIDGE"); _; }',
+        '    modifier onlyAdmin() { require(msg.sender == admin, "ONLY_ADMIN"); _; }',
+        '',
+        '    function updateGlobalExitRoot(bytes32 newRoot) external onlyBridge {',
+        '        require(newRoot != bytes32(0), "ZERO_ROOT");',
+        '        lastUpdatedDepositCount = uint32(depositCount);',
+        '    }',
+        '',
+        '    function deactivateEmergencyState() external onlyAdmin {',
+        '        isEmergencyState = false;',
+        '    }',
+        '}'
+      ].join('\n')
+    };
+
+    function stripCommentsPreserveLines(src) {
+      let out = '';
+      let i = 0;
+      const n = src.length;
+      let inStr = '';
+      while (i < n) {
+        const ch = src[i];
+        const next = i + 1 < n ? src[i + 1] : '';
+        if (inStr) {
+          out += ch;
+          if (ch === '\\' && i + 1 < n) {
+            out += src[i + 1];
+            i += 2;
+            continue;
+          }
+          if (ch === inStr) inStr = '';
+          i++;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          inStr = ch;
+          out += ch;
+          i++;
+          continue;
+        }
+        if (ch === '/' && next === '/') {
+          while (i < n && src[i] !== '\n') {
+            out += ' ';
+            i++;
+          }
+          continue;
+        }
+        if (ch === '/' && next === '*') {
+          out += '  ';
+          i += 2;
+          while (i < n && !(src[i] === '*' && i + 1 < n && src[i + 1] === '/')) {
+            out += src[i] === '\n' ? '\n' : ' ';
+            i++;
+          }
+          if (i < n) {
+            out += '  ';
+            i += 2;
+          }
+          continue;
+        }
+        out += ch;
+        i++;
+      }
+      return out;
+    }
+
+    function extractFunctions(cleaned, rawLines) {
+      const fns = [];
+      const re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\([^)]*\)[^{;]*\{/g;
+      let m;
+      while ((m = re.exec(cleaned)) !== null) {
+        const name = m[1];
+        const startIdx = m.index;
+        const openBrace = m.index + m[0].length - 1;
+        let depth = 1;
+        let j = openBrace + 1;
+        while (j < cleaned.length && depth > 0) {
+          if (cleaned[j] === '{') depth++;
+          else if (cleaned[j] === '}') depth--;
+          j++;
+        }
+        const startLine = cleaned.slice(0, startIdx).split('\n').length;
+        const header = m[0];
+        const body = cleaned.slice(openBrace, j);
+        const full = cleaned.slice(startIdx, j);
+        fns.push({
+          name: name,
+          startLine: startLine,
+          header: header,
+          body: body,
+          full: full,
+          snippet: (rawLines[startLine - 1] || '').trim()
+        });
+      }
+      return fns;
+    }
+
+    function findLineInFn(fn, regex) {
+      const lines = fn.full.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        if (regex.test(lines[i])) {
+          return { line: fn.startLine + i, text: lines[i].trim() };
+        }
+      }
+      return { line: fn.startLine, text: fn.snippet };
+    }
+
+    function scanSolidity(src, filename) {
+      const cleaned = stripCommentsPreserveLines(src);
+      const rawLines = src.split('\n');
+      const fns = extractFunctions(cleaned, rawLines);
+      const findings = [];
+      const hasGlobalBound = /\bMAX_DEPOSIT_COUNT\b|\b_MAX_DEPOSIT_COUNT\b|\bSafeCast\b/.test(cleaned);
+
+      function add(ruleId, fn, lineObj, detail) {
+        const r = RULE_MAP[ruleId];
+        findings.push({
+          rule_id: r.id,
+          severity: r.severity,
+          cwe: r.cwe,
+          title: r.title,
+          file: filename || 'Contract.sol',
+          line: lineObj.line,
+          function: fn.name,
+          snippet: (rawLines[lineObj.line - 1] || lineObj.text || '').trim(),
+          message: detail || r.desc,
+          remediation: r.remediation
+        });
+      }
+
+      fns.forEach(function (fn) {
+        const hdr = fn.header;
+        const body = fn.body;
+        const isPublicOrExternal = /\b(external|public)\b/.test(hdr);
+        const hasAuth = /\b(onlyBridge|onlyRollupManager|onlyAdmin|onlyOwner|onlyRole|onlyGuardian|onlyEmergency|msg\.sender\s*==|msg\.sender\s*!=|hasRole\s*\()/.test(hdr + ' ' + body);
+
+        // UBE-001: Unprotected Global Exit Root Update
+        if (isPublicOrExternal && /^(updateExitRoot|updateGlobalExitRoot|setGlobalExitRoot)$/i.test(fn.name)) {
+          if (!hasAuth) {
+            add('UBE-001', fn, { line: fn.startLine, text: fn.snippet },
+              'Global exit root update function "' + fn.name + '" lacks caller authorization check.');
+          }
+        }
+
+        // UBE-002: Cross-Chain Claim Missing Nullifier Bitmap or CEI Ordering
+        if (isPublicOrExternal && /^claim(Asset|Message|Bridge)/i.test(fn.name)) {
+          const hasNullifier = /\b(claimedBitMap|nullifier|isClaimed|_verifyLeafAndSetNullifier|_setClaimed)\b/.test(body);
+          const callMatch = body.match(/\.\s*(call|transfer|safeTransfer)\b/);
+          if (!hasNullifier) {
+            add('UBE-002', fn, { line: fn.startLine, text: fn.snippet },
+              'Claim function "' + fn.name + '" does not verify or set a claim nullifier bitmap.');
+          } else if (callMatch) {
+            const nullIdx = body.search(/\b(claimedBitMap|nullifier|_verifyLeafAndSetNullifier|_setClaimed)\b/);
+            if (nullIdx > callMatch.index) {
+              add('UBE-002', fn, findLineInFn(fn, /\.\s*(call|transfer|safeTransfer)\b/),
+                'Claim function "' + fn.name + '" performs external transfer/callback before setting nullifier (CEI violation).');
+            }
+          }
+        }
+
+        // UBE-003: ECDSA Committee Signature Recovery Missing Guards
+        if (/\b(ecrecover|ECDSA\.recover)\s*\(/.test(body)) {
+          const checksZero = /!=\s*address\(0\)|==\s*address\(0\)|ECDSA\.recover/.test(body);
+          const bindsDomain = /\b(chainid|DOMAIN_SEPARATOR|nonce|address\(this\)|committeeHash)\b/.test(body);
+          if (!checksZero || !bindsDomain) {
+            add('UBE-003', fn, findLineInFn(fn, /\b(ecrecover|ECDSA\.recover)\s*\(/),
+              'Signature recovery in "' + fn.name + '" lacks ' + (!checksZero ? 'address(0) validation' : 'domain/chainid/nonce binding') + '.');
+          }
+        }
+
+        // UBE-004: Upgradeable Initializer Missing Protection Modifier
+        if (isPublicOrExternal && /^initialize(V\d+)?$/i.test(fn.name)) {
+          if (!/\b(initializer|reinitializer|onlyInitializing)\b/.test(hdr)) {
+            add('UBE-004', fn, { line: fn.startLine, text: fn.snippet },
+              'Upgradeable initializer "' + fn.name + '" is missing initializer/reinitializer modifier.');
+          }
+        }
+
+        // UBE-005: Merkle Proof Verification Missing Root or Index Validation
+        if (/^verify(Merkle|Smt)?Proof/i.test(fn.name)) {
+          const checksRoot = /root\s*!=\s*bytes32\(0\)|root\s*==\s*bytes32\(0\)|root\s*!=\s*0/.test(body);
+          const checksIdx = /\b(proof\.length|index\s*<|depth)\b/.test(body);
+          if (!checksRoot || !checksIdx) {
+            add('UBE-005', fn, { line: fn.startLine, text: fn.snippet },
+              'Merkle proof verifier "' + fn.name + '" lacks explicit non-zero root or proof/index bound checks.');
+          }
+        }
+
+        // UBE-006: Unchecked Low-Level Call or Raw ERC-20 Transfer
+        if (/\.\s*(call|delegatecall)\s*(\{[^}]*\})?\s*\(/.test(body)) {
+          const capturesBool = /\(\s*bool\s+[A-Za-z_][A-Za-z0-9_]*\s*,|\(\s*[A-Za-z_][A-Za-z0-9_]*\s*,\s*\)\s*=/.test(body);
+          const checksBool = /\b(require\s*\(\s*(ok|success)|if\s*\(\s*!\s*(ok|success))\b/.test(body);
+          if (!capturesBool || !checksBool) {
+            add('UBE-006', fn, findLineInFn(fn, /\.\s*(call|delegatecall)\s*(\{[^}]*\})?\s*\(/),
+              'Low-level call in "' + fn.name + '" does not capture and verify boolean return status.');
+          }
+        } else if (/\.\s*transfer(From)?\s*\(/.test(body) && !/\b(safeTransfer|safeTransferFrom)\b/.test(body)) {
+          if (!/\b(require\s*\(|bool\s+\w+\s*=)/.test(body)) {
+            add('UBE-006', fn, findLineInFn(fn, /\.\s*transfer(From)?\s*\(/),
+              'Raw ERC-20 transfer in "' + fn.name + '" ignores return value; prefer SafeERC20.');
+          }
+        }
+
+        // UBE-007: Unchecked Narrowing Cast on Bridge Deposit Counter or Index
+        if (/\buint(16|32|64)\s*\(\s*(depositCount|leafIndex|networkID|rollupID|batchNum)\s*\)/.test(body)) {
+          const hasLocalBound = /\b(type\(uint(16|32|64)\)\.max|MAX_DEPOSIT_COUNT|SafeCast)\b/.test(body);
+          if (!hasLocalBound && !hasGlobalBound) {
+            add('UBE-007', fn, findLineInFn(fn, /\buint(16|32|64)\s*\(/),
+              'Narrowing cast on bridge counter/index in "' + fn.name + '" without explicit upper-bound or SafeCast check.');
+          }
+        }
+
+        // UBE-008: Emergency or Admin State Transition Missing Auth Guard or Event
+        if (isPublicOrExternal && /^(activateEmergencyState|deactivateEmergencyState|acceptAdminRole|setTrustedSequencer)$/i.test(fn.name)) {
+          const hasEmit = /\bemit\s+[A-Za-z_][A-Za-z0-9_]*\s*\(/.test(body);
+          const hasPendingCheck = /\bpendingAdmin\s*(!=|==)\s*msg\.sender\b|\bmsg\.sender\s*(!=|==)\s*pendingAdmin\b/.test(body);
+          if ((!hasAuth && !hasPendingCheck) || !hasEmit) {
+            add('UBE-008', fn, { line: fn.startLine, text: fn.snippet },
+              'Privileged transition "' + fn.name + '" is missing ' + ((!hasAuth && !hasPendingCheck) ? 'caller authorization guard' : 'audit event emission') + '.');
+          }
+        }
+      });
+
+      return findings;
+    }
+
+    let currentFindings = [];
+    let activeFilter = 'ALL';
+    let currentFilename = 'Contract.sol';
+
+    const codeInput = document.getElementById('code-input');
+    const verdictBox = document.getElementById('verdict-box');
+    const verdictLabel = document.getElementById('verdict-label');
+    const totalLabel = document.getElementById('total-label');
+    const findingsList = document.getElementById('findings-list');
+    const cntCrit = document.getElementById('cnt-crit');
+    const cntHigh = document.getElementById('cnt-high');
+    const cntMed = document.getElementById('cnt-med');
+    const cntLow = document.getElementById('cnt-low');
+    const cntTotal = document.getElementById('cnt-total');
+
+    function renderRulesTable() {
+      const tbody = document.getElementById('rules-tbody');
+      tbody.replaceChildren();
+      RULES.forEach(function (r) {
+        const tr = document.createElement('tr');
+        const tdId = document.createElement('td');
+        tdId.textContent = r.id;
+        const tdSev = document.createElement('td');
+        const sp = document.createElement('span');
+        sp.className = 'sev ' + r.severity;
+        sp.textContent = r.severity;
+        tdSev.appendChild(sp);
+        const tdCwe = document.createElement('td');
+        tdCwe.textContent = r.cwe;
+        const tdDesc = document.createElement('td');
+        tdDesc.textContent = r.title + ' — ' + r.desc;
+        tr.appendChild(tdId);
+        tr.appendChild(tdSev);
+        tr.appendChild(tdCwe);
+        tr.appendChild(tdDesc);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderFindings() {
+      const counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+      currentFindings.forEach(function (f) { counts[f.severity] = (counts[f.severity] || 0) + 1; });
+
+      cntCrit.textContent = String(counts.CRITICAL);
+      cntHigh.textContent = String(counts.HIGH);
+      cntMed.textContent = String(counts.MEDIUM);
+      cntLow.textContent = String(counts.LOW);
+      cntTotal.textContent = String(currentFindings.length);
+      totalLabel.textContent = 'Total: ' + currentFindings.length;
+
+      let verdict = 'PASS';
+      if (counts.CRITICAL > 0 || counts.HIGH > 0) verdict = 'FAIL';
+      else if (counts.MEDIUM > 0 || counts.LOW > 0) verdict = 'WARN';
+
+      verdictBox.className = 'verdict ' + verdict;
+      verdictLabel.textContent = 'VERDICT: ' + verdict;
+
+      const filtered = activeFilter === 'ALL'
+        ? currentFindings
+        : currentFindings.filter(function (f) { return f.severity === activeFilter; });
+
+      findingsList.replaceChildren();
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = currentFindings.length === 0
+          ? 'No security issues detected across UBE-001 ~ UBE-008.'
+          : 'No findings match the selected severity filter.';
+        findingsList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(function (f) {
+        const box = document.createElement('div');
+        box.className = 'finding ' + f.severity;
+
+        const head = document.createElement('div');
+        head.className = 'f-head';
+        const sev = document.createElement('span');
+        sev.className = 'sev ' + f.severity;
+        sev.textContent = f.severity;
+        const title = document.createElement('span');
+        title.textContent = f.rule_id + ' · ' + f.title;
+        head.appendChild(sev);
+        head.appendChild(title);
+
+        const meta = document.createElement('div');
+        meta.className = 'f-meta';
+        meta.textContent = f.file + ':' + f.line + ' in ' + f.function + '() · ' + f.cwe + ' — ' + f.message;
+
+        const snip = document.createElement('div');
+        snip.className = 'f-snip';
+        snip.textContent = f.snippet;
+
+        const rem = document.createElement('div');
+        rem.className = 'f-rem';
+        rem.textContent = 'Remediation: ' + f.remediation;
+
+        box.appendChild(head);
+        box.appendChild(meta);
+        box.appendChild(snip);
+        box.appendChild(rem);
+        findingsList.appendChild(box);
+      });
+    }
+
+    function runAudit() {
+      currentFindings = scanSolidity(codeInput.value, currentFilename);
+      renderFindings();
+    }
+
+    function downloadFile(name, mime, content) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function buildSarif() {
+      const levelMap = { CRITICAL: 'error', HIGH: 'error', MEDIUM: 'warning', LOW: 'note' };
+      return {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [{
+          tool: {
+            driver: {
+              name: 'UnifiedBridgeExitRootAudit',
+              version: '1.0.0',
+              informationUri: 'https://ontechnologyco.github.io/unified-bridge-exitroot-audit/',
+              rules: RULES.map(function (r) {
+                return {
+                  id: r.id,
+                  name: r.title,
+                  shortDescription: { text: r.title },
+                  fullDescription: { text: r.desc },
+                  properties: { severity: r.severity, cwe: r.cwe }
+                };
+              })
+            }
+          },
+          results: currentFindings.map(function (f) {
+            return {
+              ruleId: f.rule_id,
+              level: levelMap[f.severity] || 'warning',
+              message: { text: f.message },
+              locations: [{
+                physicalLocation: {
+                  artifactLocation: { uri: f.file },
+                  region: { startLine: f.line }
+                }
+              }]
+            };
+          })
+        }]
+      };
+    }
+
+    document.getElementById('btn-preset-vuln').addEventListener('click', function () {
+      currentFilename = 'VulnerableUnifiedBridge.sol';
+      codeInput.value = PRESETS.vulnerable;
+      runAudit();
+    });
+    document.getElementById('btn-preset-hard').addEventListener('click', function () {
+      currentFilename = 'HardenedUnifiedBridge.sol';
+      codeInput.value = PRESETS.hardened;
+      runAudit();
+    });
+    document.getElementById('btn-preset-edge').addEventListener('click', function () {
+      currentFilename = 'EdgeBridgeHelper.sol';
+      codeInput.value = PRESETS.edge;
+      runAudit();
+    });
+    document.getElementById('btn-scan').addEventListener('click', runAudit);
+
+    document.getElementById('file-sol').addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      currentFilename = file.name;
+      const reader = new FileReader();
+      reader.onload = function () {
+        codeInput.value = String(reader.result || '');
+        runAudit();
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('filter-bar').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-sev]');
+      if (!btn) return;
+      activeFilter = btn.getAttribute('data-sev');
+      document.querySelectorAll('#filter-bar button[data-sev]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      renderFindings();
+    });
+
+    document.getElementById('btn-dl-json').addEventListener('click', function () {
+      downloadFile('unified-bridge-exitroot-audit.json', 'application/json', JSON.stringify({
+        tool: 'UnifiedBridgeExitRootAudit',
+        version: '1.0.0',
+        total_findings: currentFindings.length,
+        findings: currentFindings
+      }, null, 2));
+    });
+
+    document.getElementById('btn-dl-sarif').addEventListener('click', function () {
+      downloadFile('unified-bridge-exitroot-audit.sarif', 'application/sarif+json', JSON.stringify(buildSarif(), null, 2));
+    });
+
+    renderRulesTable();
+    currentFilename = 'VulnerableUnifiedBridge.sol';
+    codeInput.value = PRESETS.vulnerable;
+    runAudit();
+  })();
+  </script>
+</body>
+</html>
