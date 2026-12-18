@@ -1,0 +1,29 @@
+# 월급뚝딱 2026·2027 (PaySlip Pro v2.0)
+
+> 2026년·2027년 대한민국 소상공인·사장님·HR을 위한 무료 로컬 법정 임금명세서, 4대보험·주휴수당 계산기, 2026→2027 인건비 변화 시뮬레이터, 대량 CSV 급여대장, 퇴직금·연차수당 계산기, 표준 근로계약서 초안 웹앱.
+
+- Live URL: https://ontechnologyco.github.io/payslip-2026-pro/
+- Privacy: 100% browser-local execution (zero server transmission, zero storage of employee PII)
+
+## Official Statutory Rates Included
+- 2026 Minimum Wage: 10,320 KRW/hour (2,156,880 KRW/month at 209h)
+  - National Pension: 9.5% total (4.75% employee / 4.75% employer)
+  - Health Insurance: 7.19% total (3.595% / 3.595%)
+  - Long-Term Care: 13.14% of Health Insurance
+  - Employment Insurance: 1.8% total (0.9% / 0.9%)
+- 2027 Minimum Wage: 10,700 KRW/hour (+3.7%, 2,236,300 KRW/month at 209h)
+  - National Pension: 10.0% total (5.00% employee / 5.00% employer)
+  - Health Insurance: 7.19% total (3.595% / 3.595%, frozen)
+  - Long-Term Care: 13.90% of Health Insurance
+  - Employment Insurance: 1.8% total (0.9% / 0.9%)
+
+## Core Modules
+1. Statutory Payslip Generator (Labor Standards Act Art. 48) with A4 print/PDF & SVG company seal
+2. 2026 vs 2027 Labor Cost & Employer Burden Comparison Simulator
+3. Bulk CSV Payroll Ledger & UTF-8 BOM Excel Export
+4. Severance Pay & Unused Annual Leave Allowance Calculator
+5. Standard Employment Contract Draft (Labor Standards Act Art. 17)
+
+## Related Practical Korean B2B Tools
+- SellerMargin Pro (2026 Korean 5-Channel E-Commerce Margin & ROAS Calculator): https://ontechnologyco.github.io/seller-margin-pro/
+- OnTechnologyCo Tool Hub: https://ontechnologyco.github.io/
