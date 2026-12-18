@@ -1,0 +1,24 @@
+# Omnichain Messaging & Verifier Network Security Audit
+
+URL: https://ontechnologyco.github.io/omnichain-messaging-security-audit/
+Category: Developer & Security Tools
+Runtime: 100% client-side browser JavaScript (zero retention, no backend uploads)
+Output Formats: JSON, SARIF 2.1.0
+
+## Overview
+Static security pre-audit scanner for omnichain messaging endpoints, packet codecs, verifier attestation networks, cross-chain delivery executors, and peer configuration contracts.
+
+## Rules (OMA-001 ~ OMA-008)
+- OMA-001 (HIGH): Unauthenticated cross-chain receive callback (`onMessageReceived`/`receiveMessage`/`deliverPacket`) missing endpoint `msg.sender` or trusted peer check.
+- OMA-002 (HIGH): Packet verification routine (`verifyPacket`/`commitVerification`) missing explicit verifier quorum threshold or confirmation check.
+- OMA-003 (HIGH): Cross-chain delivery entrypoint (`executeMessage`/`deliver`) missing nonce, GUID, or payloadHash replay protection.
+- OMA-004 (HIGH): `unchecked` arithmetic block touching fee, gas, value, or nonce accounting without an explicit preceding bounds guard.
+- OMA-005 (MEDIUM): Unchecked narrowing integer cast (`uint64`/`uint32`/`uint16`/`uint8`) in packet/option codec without `SafeCast` or bounds check.
+- OMA-006 (MEDIUM): Unchecked low-level `.call` / `.delegatecall` return value in executor dispatch.
+- OMA-007 (MEDIUM): Message library, peer, or delegate setter missing access control (`onlyOwner` / authorization check).
+- OMA-008 (LOW): Endpoint, executor, or verifier setter missing `!= address(0)` validation.
+
+## Built-in Presets
+- Vulnerable Router (`FAIL`, triggers OMA-001~OMA-008)
+- Hardened Router (`PASS`, 0 findings)
+- Edge Case (`WARN`, MEDIUM/LOW only)
