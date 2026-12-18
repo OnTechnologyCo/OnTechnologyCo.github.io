@@ -1,0 +1,24 @@
+# Rollup Bridge & Fault-Proof Dispute Security Audit
+
+URL: https://ontechnologyco.github.io/rollup-bridge-faultproof-security-audit/
+Category: Developer & Security Tools
+Runtime: 100% client-side browser JavaScript (zero retention, no backend uploads)
+Output Formats: JSON, SARIF 2.1.0
+
+## Overview
+Static security pre-audit scanner for L2 rollup bridges, withdrawal finalization portals, cross-domain message relays, fault-proof dispute games, bond vaults, and proxy upgrade managers.
+
+## Rules (RBF-001 ~ RBF-008)
+- RBF-001 (HIGH): Withdrawal finalization (`finalizeWithdrawal*`/`completeWithdrawal*`) missing challenge maturity window or finalized replay mapping check.
+- RBF-002 (HIGH): Cross-domain relay (`relayMessage`/`relayNative`/`executeCrossDomain`) missing replay protection or source messenger/chain authentication.
+- RBF-003 (HIGH): Dispute resolution or bond claim (`resolve*`/`claimBond`/`claimCredit`) missing terminal status check or CEI state zeroing before value transfer.
+- RBF-004 (HIGH): Sensitive bridge/lockbox entrypoint (`lock*`/`unlock*`/`mint*`/`burn*`/`releaseFunds`) missing access-control modifier or `msg.sender` authorization check.
+- RBF-005 (MEDIUM): Low-level `.call`/`.delegatecall` with unchecked boolean return value or unguarded non-fallback delegatecall.
+- RBF-006 (MEDIUM): Upgradeable `initialize`/`reinitialize` missing `initializer`/`reinitializer` modifier or `_disableInitializers()` guard.
+- RBF-007 (MEDIUM): Potentially truncating narrowing integer cast (`uint128`/`uint64`/`uint32`/`uint16`/`uint8`) on gas, bond, nonce, or index without `SafeCast` or explicit upper-bound check.
+- RBF-008 (LOW): State-mutating loop over unbounded `.length` array without explicit batch cap or pagination.
+
+## Built-in Presets
+- Vulnerable Rollup Bridge (`FAIL`, triggers RBF-001~RBF-008)
+- Hardened Rollup Bridge (`PASS`, 0 findings)
+- Edge Case (`WARN`, MEDIUM/LOW only, 0 HIGH)
