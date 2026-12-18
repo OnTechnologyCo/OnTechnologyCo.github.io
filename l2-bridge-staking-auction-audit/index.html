@@ -477,7 +477,7 @@ contract EdgeL2FeePricerAuction {
       };
 
       const CRIT_PARAM_RE = /(bridge|rollup|inbox|outbox|sequencer|beneficiary|owner|pricer|stake|vault|escrow|manager|admin)/i;
-      const PRIV_FN_RE = /^(set[A-Z]|update[A-Z]|pause|unpause|withdraw|sweep|slash|force|upgrade|initialize)/;
+      const PRIV_FN_RE = /^(set[A-Z]|update[A-Z]|pause|unpause|withdraw(Fees|Treasury|Protocol|Admin)|sweep|slash|force|upgrade|initialize)/;
       const ACCESS_RE = /\b(onlyOwner|onlyRole|onlyAdmin|onlyGovernance|onlyBridge|onlyRollup|onlyManager|onlyProxy|initializer)\b|msg\.sender\s*(==|!=)/;
 
       function stripCommentsPreserveLines(src) {
