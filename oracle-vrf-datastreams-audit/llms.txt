@@ -1,0 +1,18 @@
+# Oracle, VRF & Data Streams Security Audit
+
+> 100% client-side, zero-retention Solidity static security scanner for price-feed oracles, verifiable randomness (VRF) coordinators, and low-latency signed data streams.
+
+- Live URL: https://ontechnologyco.github.io/oracle-vrf-datastreams-audit/
+- Hub: https://ontechnologyco.github.io/
+- Exports: JSON & SARIF 2.1.0
+- Privacy: All parsing and rule evaluation runs strictly in the user's browser with zero network transmission.
+
+## Rules (OVD-001 ~ OVD-008)
+- OVD-001 (CRITICAL): Unchecked delegatecall or low-level call return value
+- OVD-002 (HIGH): ecrecover signature verification without zero-address or signer-registry check
+- OVD-003 (HIGH): Unchecked latestRoundData() staleness or non-positive answer
+- OVD-004 (HIGH): VRF randomness fulfillment callback missing coordinator guard
+- OVD-005 (MEDIUM): Narrow integer downcast without explicit upper-bound check
+- OVD-006 (MEDIUM): Sensitive oracle/verifier/fee config function missing access control
+- OVD-007 (MEDIUM): Critical address setter missing zero-address validation
+- OVD-008 (LOW): tx.origin authorization check detected

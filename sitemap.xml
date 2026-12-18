@@ -74,4 +74,6 @@
   <url><loc>https://ontechnologyco.github.io/rollup-bridge-faultproof-security-audit/llms.txt</loc><priority>0.7</priority></url>
   <url><loc>https://ontechnologyco.github.io/l2-bridge-staking-auction-audit/</loc><priority>0.9</priority></url>
   <url><loc>https://ontechnologyco.github.io/l2-bridge-staking-auction-audit/llms.txt</loc><priority>0.7</priority></url>
+  <url><loc>https://ontechnologyco.github.io/oracle-vrf-datastreams-audit/</loc><priority>0.9</priority></url>
+  <url><loc>https://ontechnologyco.github.io/oracle-vrf-datastreams-audit/llms.txt</loc><priority>0.7</priority></url>
 </urlset>
