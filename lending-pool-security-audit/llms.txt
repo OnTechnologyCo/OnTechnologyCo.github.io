@@ -1,0 +1,24 @@
+# Lending Pool & Flashloan Security Audit
+
+URL: https://ontechnologyco.github.io/lending-pool-security-audit/
+Category: Developer & Security Tools
+Runtime: 100% client-side browser JavaScript (zero retention, no backend uploads)
+Output Formats: JSON, SARIF 2.1.0
+
+## Overview
+Static security pre-audit scanner for DeFi lending pools, flashloan receivers, liquidation modules, price oracle adapters, and upgradeable reserve proxy contracts.
+
+## Rules (LPA-001 ~ LPA-008)
+- LPA-001 (HIGH): Unprotected proxy initializer (`initialize`/`init`) missing `initializer`/`reinitializer` modifier.
+- LPA-002 (HIGH): Unvalidated flashloan callback (`executeOperation`/`onFlashLoan`) missing `msg.sender` pool or `initiator` check.
+- LPA-003 (HIGH): Unchecked narrowing integer cast (`uint128`/`uint64`/`uint32`/`uint16`) without `SafeCast` or upper-bound check.
+- LPA-004 (HIGH): Unchecked low-level `.call` / `.delegatecall` return value.
+- LPA-005 (MEDIUM): Raw ERC-20 `.transfer`/`.transferFrom`/`.approve` without `SafeERC20` or return-value check.
+- LPA-006 (MEDIUM): Oracle price fetch (`getAssetPrice`/`latestAnswer`/`latestRoundData`) without positive (`> 0`) validation.
+- LPA-007 (MEDIUM): Potential CEI reentrancy (external call/transfer before state mutation without `nonReentrant`).
+- LPA-008 (LOW): Admin address setter missing `!= address(0)` validation.
+
+## Built-in Presets
+- Vulnerable Pool (`FAIL`, triggers LPA-001~LPA-008)
+- Hardened Pool (`PASS`, 0 findings)
+- Edge Case (`WARN`, MEDIUM/LOW only)
