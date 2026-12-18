@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cross-Chain Bridge &amp; Omnichain Messaging Security Audit — OnTechnology</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for cross-chain bridge pools, omnichain token messengers, bus/taxi routers, and credit settlement contracts (CCB-001~CCB-008, JSON &amp; SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/crosschain-bridge-security-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a2f;
+      --panel-2: #18233f;
+      --border: #263559;
+      --text: #e6edf8;
+      --muted: #93a4c7;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #132042 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--text); }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      max-width: 820px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-v { font-size: 1.55rem; font-weight: 800; margin-top: 2px; font-family: var(--mono); }
+    .v-crit { color: var(--crit); }
+    .v-high { color: var(--high); }
+    .v-med { color: var(--med); }
+    .v-ok { color: var(--ok); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-weight: 700; font-size: 0.98rem; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button, .file-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover, .file-btn:hover {
+      border-color: var(--accent);
+      background: #1e2d50;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    input[type="file"] { display: none; }
+    textarea {
+      width: 100%;
+      min-height: 430px;
+      background: #090e1c;
+      color: #dbe7ff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .findings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .finding {
+      background: #0d1426;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .finding.sev-CRITICAL { border-left-color: var(--crit); }
+    .finding.sev-HIGH { border-left-color: var(--high); }
+    .finding.sev-MEDIUM { border-left-color: var(--med); }
+    .finding-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--mono);
+    }
+    .b-CRITICAL { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .b-HIGH { background: rgba(249, 115, 22, 0.18); color: #fdba74; }
+    .b-MEDIUM { background: rgba(234, 179, 8, 0.18); color: #fde047; }
+    .f-title { font-weight: 700; font-size: 0.92rem; }
+    .f-meta { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); }
+    .f-code {
+      margin: 6px 0;
+      padding: 7px 9px;
+      background: #070b16;
+      border: 1px solid #1d2a4a;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #bfdbfe;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .f-rem { font-size: 0.82rem; color: #cbd5e1; margin: 0; }
+    .empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--ok);
+      border: 1px dashed rgba(34, 197, 94, 0.4);
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.06);
+      font-weight: 600;
+    }
+    .rules-wrap {
+      margin-top: 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    footer {
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a class="brand" href="https://ontechnologyco.github.io/">
+        <span>Cross-Chain Bridge Security Audit</span>
+        <span class="pill">100% Client-Side · SARIF 2.1.0</span>
+      </a>
+      <div class="nav-links">
+        <a href="https://ontechnologyco.github.io/">Hub</a>
+        <a href="./llms.txt">llms.txt</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Cross-Chain Bridge &amp; Omnichain Messaging Security Auditor</h1>
+      <p>
+        Zero-retention static security scanner for Solidity cross-chain bridge pools, omnichain token messengers,
+        batched bus/taxi routers, and credit settlement contracts. All analysis runs locally in your browser with
+        <strong>CCB-001~CCB-008</strong> rules plus JSON &amp; SARIF 2.1.0 export.
+      </p>
+    </section>
+
+    <section class="stats" aria-label="Audit Summary">
+      <div class="stat"><div class="stat-k">Total Findings</div><div class="stat-v" id="k-total">0</div></div>
+      <div class="stat"><div class="stat-k">Critical</div><div class="stat-v v-crit" id="k-crit">0</div></div>
+      <div class="stat"><div class="stat-k">High</div><div class="stat-v v-high" id="k-high">0</div></div>
+      <div class="stat"><div class="stat-k">Medium</div><div class="stat-v v-med" id="k-med">0</div></div>
+      <div class="stat"><div class="stat-k">Security Posture</div><div class="stat-v v-ok" id="k-grade">PASS</div></div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Solidity Source Input (<span id="file-label">BridgeSample.sol</span>)</div>
+          <div class="toolbar">
+            <button type="button" id="btn-preset-vuln">Vulnerable Preset</button>
+            <button type="button" id="btn-preset-safe">Hardened Preset</button>
+            <button type="button" id="btn-preset-edge">Edge Cases</button>
+            <label class="file-btn" for="sol-upload">Upload .sol</label>
+            <input type="file" id="sol-upload" accept=".sol,.txt" />
+          </div>
+        </div>
+        <textarea id="sol-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+        <div class="toolbar">
+          <button type="button" class="primary" id="btn-scan">Run Security Scan</button>
+          <button type="button" id="btn-dl-json">Download JSON</button>
+          <button type="button" id="btn-dl-sarif">Download SARIF 2.1.0</button>
+          <button type="button" id="btn-copy-json">Copy JSON</button>
+          <span id="status-msg" class="f-meta" role="status"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Detected Findings</div>
+          <div class="toolbar" id="sev-filters">
+            <button type="button" class="active" data-sev="ALL">All</button>
+            <button type="button" data-sev="CRITICAL">Critical</button>
+            <button type="button" data-sev="HIGH">High</button>
+            <button type="button" data-sev="MEDIUM">Medium</button>
+          </div>
+        </div>
+        <div id="findings-list" class="findings-list"></div>
+      </div>
+    </section>
+
+    <section class="rules-wrap">
+      <div class="card-title">Rule Catalog (CCB-001 ~ CCB-008)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Rule ID</th>
+            <th>Severity</th>
+            <th>Title</th>
+            <th>Remediation Guidance</th>
+          </tr>
+        </thead>
+        <tbody id="rules-tbody"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      Built by <a href="https://ontechnologyco.github.io/">OnTechnology</a> · Runs 100% locally in browser memory · No source code leaves your device.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RULES = [
+        {
+          id: 'CCB-001',
+          severity: 'CRITICAL',
+          title: 'Unprotected Cross-Chain Message Receive Handler',
+          remediation: 'Restrict receive entrypoints to the trusted bridge endpoint and verified source peer (e.g., onlyEndpoint / onlyPeer / msg.sender == endpoint).'
+        },
+        {
+          id: 'CCB-002',
+          severity: 'HIGH',
+          title: 'Unchecked Low-Level Native Value Transfer',
+          remediation: 'Capture and verify the boolean return value of .call{value: ...}(""), or use a SafeNativeTransfer library helper.'
+        },
+        {
+          id: 'CCB-003',
+          severity: 'HIGH',
+          title: 'Missing Reentrancy Guard on Value-Moving Entrypoint',
+          remediation: 'Add nonReentrant / nonReentrantAndNotPaused to external value-moving functions and strictly follow checks-effects-interactions.'
+        },
+        {
+          id: 'CCB-004',
+          severity: 'HIGH',
+          title: 'Unsafe Narrowing Integer Cast on Amount/Credit/Ticket',
+          remediation: 'Use OpenZeppelin SafeCast (toUint16/toUint64/toUint128) or prove an explicit upper-bound guard before narrowing.'
+        },
+        {
+          id: 'CCB-005',
+          severity: 'HIGH',
+          title: 'Zero Slippage Floor on Bridge or Swap Execution',
+          remediation: 'Require caller-supplied non-zero minAmountLD / minAmountOut bounds to protect cross-chain transfers from excessive fee/price slippage.'
+        },
+        {
+          id: 'CCB-006',
+          severity: 'MEDIUM',
+          title: 'Payable Entrypoint Without msg.value Validation',
+          remediation: 'Validate msg.value against required native amount + messaging fee (e.g., _assertMsgValue / _assertMessagingFee / _payNative).'
+        },
+        {
+          id: 'CCB-007',
+          severity: 'MEDIUM',
+          title: 'Unprotected Privileged Bridge Configuration Setter',
+          remediation: 'Enforce onlyOwner, onlyRole, or timelocked governance access control on all peer, fee, credit, and planner setters.'
+        },
+        {
+          id: 'CCB-008',
+          severity: 'MEDIUM',
+          title: 'Raw ERC20 approve/transfer/transferFrom Without SafeERC20',
+          remediation: 'Use OpenZeppelin SafeERC20 (safeTransfer, safeTransferFrom, forceApprove) to handle non-standard ERC20 return values.'
+        }
+      ];
+
+      const PRESET_VULN = [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.22;',
+        '',
+        'interface IERC20 {',
+        '    function approve(address spender, uint256 amount) external returns (bool);',
+        '    function transfer(address to, uint256 amount) external returns (bool);',
+        '    function transferFrom(address from, address to, uint256 amount) external returns (bool);',
+        '}',
+        '',
+        'contract VulnerableBridgePool {',
+        '    address public endpoint;',
+        '    address public feeLibrary;',
+        '    mapping(uint32 => bytes32) public peers;',
+        '    mapping(address => uint256) public balances;',
+        '',
+        '    // CCB-001: Missing endpoint & peer auth on cross-chain receive',
+        '    function receiveMessage(uint32 srcEid, bytes32 sender, bytes calldata payload) external {',
+        '        (address to, uint256 amount) = abi.decode(payload, (address, uint256));',
+        '        balances[to] += amount;',
+        '    }',
+        '',
+        '    // CCB-002 + CCB-003: Unchecked native .call and missing nonReentrant',
+        '    function withdraw(address payable to, uint256 amount) external {',
+        '        require(balances[msg.sender] >= amount, "insufficient");',
+        '        to.call{ value: amount }("");',
+        '        balances[msg.sender] -= amount;',
+        '    }',
+        '',
+        '    // CCB-004 + CCB-005 + CCB-006 + CCB-008',
+        '    function bridgeOut(address token, uint256 amountLD, uint256 ticketId) external payable {',
+        '        uint64 amountSD = uint64(amountLD);',
+        '        uint16 slot = uint16(ticketId);',
+        '        uint256 minAmountLD = 0;',
+        '        IERC20(token).transferFrom(msg.sender, address(this), amountLD);',
+        '        require(amountSD > 0 && slot >= 0 && minAmountLD == 0);',
+        '    }',
+        '',
+        '    // CCB-007: Unprotected bridge configuration setter',
+        '    function setPeer(uint32 eid, bytes32 peer) external {',
+        '        peers[eid] = peer;',
+        '    }',
+        '}'
+      ].join('\n');
+
+      const PRESET_SAFE = [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.22;',
+        '',
+        'import { SafeERC20, IERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";',
+        'import { SafeCast } from "@openzeppelin/contracts/utils/math/SafeCast.sol";',
+        'import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";',
+        'import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";',
+        '',
+        'contract HardenedBridgePool is ReentrancyGuard, Ownable {',
+        '    using SafeERC20 for IERC20;',
+        '    using SafeCast for uint256;',
+        '',
+        '    address public immutable endpoint;',
+        '    mapping(uint32 => bytes32) public peers;',
+        '    mapping(address => uint256) public balances;',
+        '',
+        '    modifier onlyEndpoint() {',
+        '        require(msg.sender == endpoint, "not endpoint");',
+        '        _;',
+        '    }',
+        '',
+        '    constructor(address _endpoint, address _owner) Ownable(_owner) {',
+        '        endpoint = _endpoint;',
+        '    }',
+        '',
+        '    function receiveMessage(uint32 srcEid, bytes32 sender, bytes calldata payload) external onlyEndpoint {',
+        '        require(peers[srcEid] == sender, "invalid peer");',
+        '        (address to, uint256 amount) = abi.decode(payload, (address, uint256));',
+        '        balances[to] += amount;',
+        '    }',
+        '',
+        '    function withdraw(address payable to, uint256 amount) external nonReentrant {',
+        '        require(balances[msg.sender] >= amount, "insufficient");',
+        '        balances[msg.sender] -= amount;',
+        '        (bool ok, ) = to.call{ value: amount }("");',
+        '        require(ok, "native transfer failed");',
+        '    }',
+        '',
+        '    function bridgeOut(address token, uint256 amountLD, uint256 minAmountLD, uint256 fee) external payable nonReentrant {',
+        '        require(msg.value == fee, "bad fee");',
+        '        require(minAmountLD > 0, "zero slippage");',
+        '        uint64 amountSD = amountLD.toUint64();',
+        '        IERC20(token).safeTransferFrom(msg.sender, address(this), amountLD);',
+        '        require(amountSD > 0);',
+        '    }',
+        '',
+        '    function setPeer(uint32 eid, bytes32 peer) external onlyOwner {',
+        '        peers[eid] = peer;',
+        '    }',
+        '}'
+      ].join('\n');
+
+      const PRESET_EDGE = [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.22;',
+        '',
+        'contract EdgeCaseBridgeRouter {',
+        '    uint16 public immutable queueCapacity = 256;',
+        '    address public planner;',
+        '',
+        '    modifier onlyCaller(address expected) {',
+        '        require(msg.sender == expected, "unauthorized");',
+        '        _;',
+        '    }',
+        '',
+        '    // Bounded modulo cast: safe by range, but raw setter below triggers CCB-007',
+        '    function computeSlot(uint256 ticketId) external view returns (uint16) {',
+        '        return uint16(ticketId % queueCapacity);',
+        '    }',
+        '',
+        '    // Triggers CCB-005 (explicit zero slippage floor)',
+        '    function quoteAndSend(uint256 amount) external pure returns (uint256) {',
+        '        uint256 minAmountOut = 0;',
+        '        return amount + minAmountOut;',
+        '    }',
+        '',
+        '    // Protected by onlyCaller -> clean for CCB-007',
+        '    function setPlanner(address nextPlanner) external onlyCaller(planner) {',
+        '        planner = nextPlanner;',
+        '    }',
+        '}'
+      ].join('\n');
+
+      function stripComments(src) {
+        let out = '';
+        let i = 0;
+        const n = src.length;
+        while (i < n) {
+          if (src[i] === '/' && src[i + 1] === '/') {
+            while (i < n && src[i] !== '\n') { out += ' '; i++; }
+          } else if (src[i] === '/' && src[i + 1] === '*') {
+            out += '  '; i += 2;
+            while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+              out += src[i] === '\n' ? '\n' : ' ';
+              i++;
+            }
+            if (i < n) { out += '  '; i += 2; }
+          } else {
+            out += src[i]; i++;
+          }
+        }
+        return out;
+      }
+
+      function extractFunctions(cleanSrc, rawLines) {
+        const funcs = [];
+        const fnRe = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)([^{;]*)\{/g;
+        let m;
+        while ((m = fnRe.exec(cleanSrc)) !== null) {
+          const name = m[1];
+          const header = m[0];
+          const modifiers = m[3];
+          const startIdx = m.index;
+          const startLine = cleanSrc.slice(0, startIdx).split('\n').length;
+          let depth = 0;
+          let bodyStart = cleanSrc.indexOf('{', startIdx);
+          let pos = bodyStart;
+          while (pos < cleanSrc.length) {
+            if (cleanSrc[pos] === '{') depth++;
+            else if (cleanSrc[pos] === '}') {
+              depth--;
+              if (depth === 0) break;
+            }
+            pos++;
+          }
+          const body = cleanSrc.slice(bodyStart, pos + 1);
+          funcs.push({
+            name: name,
+            header: header,
+            modifiers: modifiers,
+            body: body,
+            line: startLine,
+            snippet: (rawLines[startLine - 1] || '').trim()
+          });
+        }
+        return funcs;
+      }
+
+      function scanSolidity(rawSrc, fileName) {
+        const cleanSrc = stripComments(rawSrc);
+        const rawLines = rawSrc.split(/\r?\n/);
+        const cleanLines = cleanSrc.split(/\r?\n/);
+        const findings = [];
+        const funcs = extractFunctions(cleanSrc, rawLines);
+
+        function addFinding(ruleId, line, snippet) {
+          const r = RULES.find(function (x) { return x.id === ruleId; });
+          findings.push({
+            rule_id: r.id,
+            severity: r.severity,
+            title: r.title,
+            file: fileName,
+            line: line,
+            snippet: (snippet || (rawLines[line - 1] || '')).trim(),
+            remediation: r.remediation
+          });
+        }
+
+        const RECV_NAME = /^(?:lzReceive|ccipReceive|receiveMessage|onMessageReceived|receiveTokens|_lzReceive|sgReceive)$/i;
+        const AUTH_GUARD = /\b(?:onlyEndpoint|onlyPeer|onlyOwner|onlyRole|onlyAdmin|onlyCaller|onlyBridge|onlyMessaging|msg\.sender\s*==\s*(?:endpoint|bridge|messenger|owner)|_checkEndpoint)\b/;
+        const VALUE_FN = /\b(?:send|sendToken|redeem|withdraw|bridgeOut|claim|claimReward|refund|sweep)\b/i;
+        const REENT_GUARD = /\b(?:nonReentrant|nonReentrantAndNotPaused|lock|noReentrant)\b/;
+        const EXT_MOVE = /\.(?:call\s*\{|transfer\s*\(|safeTransfer\s*\(|safeTransferNative\s*\(|_safeOutflow\s*\(|transferFrom\s*\(|safeTransferFrom\s*\()/;
+        const MSG_VAL_GUARD = /\b(?:msg\.value|_assertMsgValue|_assertMessagingFee|_payNative|_transferInToken|_getMsgValue)\b/;
+        const SETTER_FN = /^set(?:Peer|FeeLibrary|Fee|Credit|Planner|Treasury|Endpoint|BusQueue|Delegate|Config|Asset|Pool|Path)/;
+
+        for (let i = 0; i < funcs.length; i++) {
+          const fn = funcs[i];
+          const isExtPub = /\b(?:external|public)\b/.test(fn.modifiers);
+          const isViewPure = /\b(?:view|pure)\b/.test(fn.modifiers);
+
+          // CCB-001
+          if (isExtPub && RECV_NAME.test(fn.name) && !AUTH_GUARD.test(fn.modifiers) && !AUTH_GUARD.test(fn.body)) {
+            addFinding('CCB-001', fn.line, fn.snippet);
+          }
+
+          // CCB-003
+          if (isExtPub && !isViewPure && VALUE_FN.test(fn.name) && EXT_MOVE.test(fn.body) && !REENT_GUARD.test(fn.modifiers) && !/\bonlyOwner\b/.test(fn.modifiers)) {
+            addFinding('CCB-003', fn.line, fn.snippet);
+          }
+
+          // CCB-006
+          if (isExtPub && /\bpayable\b/.test(fn.modifiers) && !MSG_VAL_GUARD.test(fn.body)) {
+            addFinding('CCB-006', fn.line, fn.snippet);
+          }
+
+          // CCB-007
+          if (isExtPub && SETTER_FN.test(fn.name) && !AUTH_GUARD.test(fn.modifiers) && !AUTH_GUARD.test(fn.body)) {
+            addFinding('CCB-007', fn.line, fn.snippet);
+          }
+        }
+
+        // Line-based checks: CCB-002, CCB-004, CCB-005, CCB-008
+        const UNCHECKED_CALL = /\.call\s*\{[^}]*\bvalue\s*:[^}]*\}\s*\(/;
+        const CHECKED_ASSIGN = /\(\s*bool\s+[A-Za-z_][A-Za-z0-9_]*\s*,|\brequire\s*\(/;
+        const NARROW_CAST = /\buint(?:16|32|64|96|128)\s*\(\s*([^)]+)\)/;
+        const AMOUNT_HINT = /\b(?:amount|credit|fare|ticket|fee|balance|value|qty|shares|ld|sd)\b/i;
+        const ZERO_SLIPPAGE = /\b(?:minAmountLD|minAmountOut|amountOutMin|minReceived|minOut)\s*(?::|=)\s*0\b/;
+        const RAW_ERC20 = /\b(?:IERC20|ERC20|token|asset|lpToken|rewardToken)\s*(?:\([^;]*?\))?\s*\.\s*(?:approve|transfer|transferFrom)\s*\(/;
+
+        for (let idx = 0; idx < cleanLines.length; idx++) {
+          const cl = cleanLines[idx];
+          const rl = rawLines[idx] || '';
+          const lineNo = idx + 1;
+
+          // CCB-002
+          if (UNCHECKED_CALL.test(cl) && !CHECKED_ASSIGN.test(cl)) {
+            addFinding('CCB-002', lineNo, rl);
+          }
+
+          // CCB-004
+          const nm = NARROW_CAST.exec(cl);
+          if (nm && AMOUNT_HINT.test(nm[1]) && !/%/.test(nm[1]) && !/\.toUint/.test(cl)) {
+            addFinding('CCB-004', lineNo, rl);
+          }
+
+          // CCB-005
+          if (ZERO_SLIPPAGE.test(cl) && !/\brequire\s*\(/.test(cl) && !/\bif\s*\(/.test(cl)) {
+            addFinding('CCB-005', lineNo, rl);
+          }
+
+          // CCB-008
+          if (RAW_ERC20.test(cl) && !/\bsafe(?:Approve|Transfer|TransferFrom)\b|\bforceApprove\b/.test(cl)) {
+            addFinding('CCB-008', lineNo, rl);
+          }
+        }
+
+        const order = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 };
+        findings.sort(function (a, b) {
+          return (order[a.severity] - order[b.severity]) || (a.line - b.line);
+        });
+        return findings;
+      }
+
+      function buildSarif(findings, fileName) {
+        return {
+          version: '2.1.0',
+          $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+          runs: [
+            {
+              tool: {
+                driver: {
+                  name: 'Cross-Chain Bridge Security Auditor',
+                  version: '1.0.0',
+                  informationUri: 'https://ontechnologyco.github.io/crosschain-bridge-security-audit/',
+                  rules: RULES.map(function (r) {
+                    return {
+                      id: r.id,
+                      name: r.title,
+                      shortDescription: { text: r.title },
+                      help: { text: r.remediation },
+                      defaultConfiguration: {
+                        level: r.severity === 'MEDIUM' ? 'warning' : 'error'
+                      }
+                    };
+                  })
+                }
+              },
+              results: findings.map(function (f) {
+                return {
+                  ruleId: f.rule_id,
+                  level: f.severity === 'MEDIUM' ? 'warning' : 'error',
+                  message: { text: f.title + ' — ' + f.remediation },
+                  locations: [
+                    {
+                      physicalLocation: {
+                        artifactLocation: { uri: f.file || fileName },
+                        region: { startLine: f.line }
+                      }
+                    }
+                  ]
+                };
+              })
+            }
+          ]
+        };
+      }
+
+      // Safe DOM helpers (createElement / textContent / replaceChildren only)
+      const elInput = document.getElementById('sol-input');
+      const elFileLabel = document.getElementById('file-label');
+      const elList = document.getElementById('findings-list');
+      const elStatus = document.getElementById('status-msg');
+      const elKTotal = document.getElementById('k-total');
+      const elKCrit = document.getElementById('k-crit');
+      const elKHigh = document.getElementById('k-high');
+      const elKMed = document.getElementById('k-med');
+      const elKGrade = document.getElementById('k-grade');
+      const elRulesBody = document.getElementById('rules-tbody');
+
+      let currentFile = 'VulnerableBridgePool.sol';
+      let currentFindings = [];
+      let activeSev = 'ALL';
+
+      function renderRuleCatalog() {
+        const frag = document.createDocumentFragment();
+        RULES.forEach(function (r) {
+          const tr = document.createElement('tr');
+          const tdId = document.createElement('td');
+          const code = document.createElement('code');
+          code.textContent = r.id;
+          tdId.appendChild(code);
+
+          const tdSev = document.createElement('td');
+          const span = document.createElement('span');
+          span.className = 'badge b-' + r.severity;
+          span.textContent = r.severity;
+          tdSev.appendChild(span);
+
+          const tdTitle = document.createElement('td');
+          tdTitle.textContent = r.title;
+
+          const tdRem = document.createElement('td');
+          tdRem.textContent = r.remediation;
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdSev);
+          tr.appendChild(tdTitle);
+          tr.appendChild(tdRem);
+          frag.appendChild(tr);
+        });
+        elRulesBody.replaceChildren(frag);
+      }
+
+      function renderFindings() {
+        const filtered = activeSev === 'ALL'
+          ? currentFindings
+          : currentFindings.filter(function (f) { return f.severity === activeSev; });
+
+        const crit = currentFindings.filter(function (f) { return f.severity === 'CRITICAL'; }).length;
+        const high = currentFindings.filter(function (f) { return f.severity === 'HIGH'; }).length;
+        const med = currentFindings.filter(function (f) { return f.severity === 'MEDIUM'; }).length;
+
+        elKTotal.textContent = String(currentFindings.length);
+        elKCrit.textContent = String(crit);
+        elKHigh.textContent = String(high);
+        elKMed.textContent = String(med);
+        if (crit > 0) {
+          elKGrade.textContent = 'FAIL';
+          elKGrade.className = 'stat-v v-crit';
+        } else if (high > 0) {
+          elKGrade.textContent = 'WARN';
+          elKGrade.className = 'stat-v v-high';
+        } else if (med > 0) {
+          elKGrade.textContent = 'REVIEW';
+          elKGrade.className = 'stat-v v-med';
+        } else {
+          elKGrade.textContent = 'PASS';
+          elKGrade.className = 'stat-v v-ok';
+        }
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = currentFindings.length === 0
+            ? 'No findings detected across CCB-001~CCB-008.'
+            : 'No findings match the selected severity filter.';
+          elList.replaceChildren(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach(function (f) {
+          const item = document.createElement('article');
+          item.className = 'finding sev-' + f.severity;
+
+          const top = document.createElement('div');
+          top.className = 'finding-top';
+
+          const left = document.createElement('div');
+          const sevBadge = document.createElement('span');
+          sevBadge.className = 'badge b-' + f.severity;
+          sevBadge.textContent = f.rule_id + ' · ' + f.severity;
+          left.appendChild(sevBadge);
+
+          const loc = document.createElement('span');
+          loc.className = 'f-meta';
+          loc.textContent = f.file + ':' + f.line;
+
+          top.appendChild(left);
+          top.appendChild(loc);
+
+          const title = document.createElement('div');
+          title.className = 'f-title';
+          title.textContent = f.title;
+
+          const code = document.createElement('div');
+          code.className = 'f-code';
+          code.textContent = f.snippet || '(empty line)';
+
+          const rem = document.createElement('p');
+          rem.className = 'f-rem';
+          rem.textContent = f.remediation;
+
+          item.appendChild(top);
+          item.appendChild(title);
+          item.appendChild(code);
+          item.appendChild(rem);
+          frag.appendChild(item);
+        });
+        elList.replaceChildren(frag);
+      }
+
+      function runScan() {
+        currentFindings = scanSolidity(elInput.value, currentFile);
+        renderFindings();
+        elStatus.textContent = 'Scanned ' + currentFile + ' (' + currentFindings.length + ' findings)';
+      }
+
+      function downloadBlob(content, mime, filename) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById('btn-scan').addEventListener('click', runScan);
+      document.getElementById('btn-preset-vuln').addEventListener('click', function () {
+        currentFile = 'VulnerableBridgePool.sol';
+        elFileLabel.textContent = currentFile;
+        elInput.value = PRESET_VULN;
+        runScan();
+      });
+      document.getElementById('btn-preset-safe').addEventListener('click', function () {
+        currentFile = 'HardenedBridgePool.sol';
+        elFileLabel.textContent = currentFile;
+        elInput.value = PRESET_SAFE;
+        runScan();
+      });
+      document.getElementById('btn-preset-edge').addEventListener('click', function () {
+        currentFile = 'EdgeCaseBridgeRouter.sol';
+        elFileLabel.textContent = currentFile;
+        elInput.value = PRESET_EDGE;
+        runScan();
+      });
+
+      document.getElementById('sol-upload').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        currentFile = file.name;
+        elFileLabel.textContent = currentFile;
+        const reader = new FileReader();
+        reader.onload = function () {
+          elInput.value = String(reader.result || '');
+          runScan();
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('sev-filters').addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-sev]');
+        if (!btn) return;
+        activeSev = btn.getAttribute('data-sev');
+        document.querySelectorAll('#sev-filters button').forEach(function (b) {
+          b.classList.toggle('active', b === btn);
+        });
+        renderFindings();
+      });
+
+      document.getElementById('btn-dl-json').addEventListener('click', function () {
+        const payload = {
+          tool: 'crosschain-bridge-security-audit',
+          file: currentFile,
+          totalFindings: currentFindings.length,
+          findings: currentFindings
+        };
+        downloadBlob(JSON.stringify(payload, null, 2), 'application/json', 'ccb-audit-report.json');
+        elStatus.textContent = 'Exported ccb-audit-report.json';
+      });
+
+      document.getElementById('btn-dl-sarif').addEventListener('click', function () {
+        const sarif = buildSarif(currentFindings, currentFile);
+        downloadBlob(JSON.stringify(sarif, null, 2), 'application/sarif+json', 'ccb-audit-report.sarif');
+        elStatus.textContent = 'Exported ccb-audit-report.sarif';
+      });
+
+      document.getElementById('btn-copy-json').addEventListener('click', function () {
+        const text = JSON.stringify({ file: currentFile, findings: currentFindings }, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            elStatus.textContent = 'Copied JSON to clipboard';
+          });
+        }
+      });
+
+      renderRuleCatalog();
+      elInput.value = PRESET_VULN;
+      elFileLabel.textContent = currentFile;
+      runScan();
+    })();
+  </script>
+</body>
+</html>
