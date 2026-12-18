@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERC-4626 Vault Periphery &amp; Strategy Audit — Solidity DeFi Scanner</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for ERC-4626 tokenized strategies, fee accountants, debt allocators, role managers, and vault registries (VPA-001~VPA-008, SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/vault-periphery-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel2: #182342;
+      --border: #26355d;
+      --text: #e6edf9;
+      --muted: #9fb0d3;
+      --accent: #38bdf8;
+      --crit: #f43f5e;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #101830 0%, #0b1020 100%); }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 6px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links a { color: var(--accent); text-decoration: none; font-size: 0.86rem; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; background: var(--panel); }
+    main { padding: 20px 24px 40px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    button, .file-btn { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 12px; font-size: 0.84rem; cursor: pointer; }
+    button:hover, .file-btn:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+    button.active { border-color: var(--accent); background: #1e3a5f; }
+    input[type="file"] { display: none; }
+    textarea { width: 100%; min-height: 410px; background: #080d1a; color: #dbeafe; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.45; resize: vertical; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat .num { font-size: 1.35rem; font-weight: 700; font-family: var(--mono); }
+    .stat .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; }
+    .finding { background: var(--panel2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 11px 12px; }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; font-family: var(--mono); }
+    .badge.CRITICAL { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .badge.HIGH { background: rgba(249,115,22,0.18); color: #fdba74; }
+    .badge.MEDIUM { background: rgba(234,179,8,0.18); color: #fde047; }
+    .f-title { font-weight: 600; font-size: 0.9rem; }
+    .f-line { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+    .f-snip { background: #080d1a; border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font-family: var(--mono); font-size: 0.78rem; margin: 6px 0; overflow-x: auto; white-space: pre; }
+    .f-rec { font-size: 0.82rem; color: var(--muted); }
+    .empty { text-align: center; padding: 28px 12px; color: var(--ok); border: 1px dashed var(--border); border-radius: 8px; }
+    .rules-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.84rem; }
+    .rules-table th, .rules-table td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .rules-table th { color: var(--muted); font-weight: 600; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 18px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>ERC-4626 Vault Periphery &amp; Strategy Audit</h1>
+          <div class="sub">100% client-side, zero-retention Solidity static scanner for tokenized strategies, fee accountants, debt allocators, role managers, and vault registries (VPA-001 ~ VPA-008).</div>
+        </div>
+        <div class="nav-links">
+          <a href="https://ontechnologyco.github.io/">All Tools Hub</a>
+          <a href="llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Solidity Source Input</h2>
+        <div class="toolbar">
+          <button type="button" id="btn-preset-vuln" class="active">Vulnerable Strategy</button>
+          <button type="button" id="btn-preset-hard">Hardened Strategy</button>
+          <button type="button" id="btn-preset-edge">Edge Case Periphery</button>
+          <label class="file-btn" for="file-input">Upload .sol</label>
+          <input id="file-input" type="file" accept=".sol,.txt" />
+          <button type="button" id="btn-scan" class="primary">Run Audit</button>
+        </div>
+        <textarea id="sol-input" spellcheck="false" aria-label="Solidity source code"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Audit Findings</h2>
+        <div class="stats">
+          <div class="stat"><div class="num" id="cnt-total">0</div><div class="lbl">Total</div></div>
+          <div class="stat"><div class="num c-crit" id="cnt-crit">0</div><div class="lbl">Critical</div></div>
+          <div class="stat"><div class="num c-high" id="cnt-high">0</div><div class="lbl">High</div></div>
+          <div class="stat"><div class="num c-med" id="cnt-med">0</div><div class="lbl">Medium</div></div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="sev-btn active" data-sev="ALL">All</button>
+          <button type="button" class="sev-btn" data-sev="CRITICAL">Critical</button>
+          <button type="button" class="sev-btn" data-sev="HIGH">High</button>
+          <button type="button" class="sev-btn" data-sev="MEDIUM">Medium</button>
+          <button type="button" id="btn-json">Export JSON</button>
+          <button type="button" id="btn-sarif">Export SARIF 2.1.0</button>
+        </div>
+        <div id="findings-list" class="findings"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Rule Reference (VPA-001 ~ VPA-008)</h2>
+      <table class="rules-table">
+        <thead>
+          <tr><th>Rule ID</th><th>Severity</th><th>Title</th><th>Remediation</th></tr>
+        </thead>
+        <tbody id="rules-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Zero-retention client-side static analysis · No code leaves your browser · OnTechnologyCo Security Tools
+  </footer>
+
+  <script>
+    const RULES = [
+      {
+        id: 'VPA-001',
+        severity: 'CRITICAL',
+        title: 'Unprotected Privileged Strategy / Accountant / Role Setter',
+        recommendation: 'Restrict privileged setters (setFee*, setDebtRatio, updateDebtAllocator, endorseVault, setPaused, distribute) with an explicit role modifier or msg.sender check.'
+      },
+      {
+        id: 'VPA-002',
+        severity: 'CRITICAL',
+        title: 'Unprotected Delegatecall or Unguarded Cloned Proxy Initializer',
+        recommendation: 'Guard initialize() with an initializer modifier or one-time zero-state check, and restrict delegatecall to immutable trusted implementation addresses.'
+      },
+      {
+        id: 'VPA-003',
+        severity: 'CRITICAL',
+        title: 'ERC-4626 Deposit / Redeem Missing Zero-Share or Slippage Guard',
+        recommendation: 'Verify minted shares > 0 on deposit/mint and enforce minAssets / maxLoss slippage bounds on withdraw/redeem.'
+      },
+      {
+        id: 'VPA-004',
+        severity: 'HIGH',
+        title: 'Fee or Debt Ratio Configuration Missing Upper-Bound Cap',
+        recommendation: 'Validate fee and debt ratio parameters against an explicit upper bound such as MAX_BPS (10_000) or MAX_FEE before storing.'
+      },
+      {
+        id: 'VPA-005',
+        severity: 'HIGH',
+        title: 'External Call Before State Update (CEI / Reentrancy Risk)',
+        recommendation: 'Follow Checks-Effects-Interactions and apply nonReentrant on harvest, report, fee distribution, and emergency withdraw paths.'
+      },
+      {
+        id: 'VPA-006',
+        severity: 'HIGH',
+        title: 'Unchecked Raw ERC-20 transfer / transferFrom Return Value',
+        recommendation: 'Use SafeERC20 safeTransfer / safeTransferFrom or explicitly require() the boolean return value.'
+      },
+      {
+        id: 'VPA-007',
+        severity: 'MEDIUM',
+        title: 'Division Before Multiplication Precision Loss in Accounting Math',
+        recommendation: 'Multiply before dividing (or use mulDiv) when computing performance fees, debt targets, or share conversions.'
+      },
+      {
+        id: 'VPA-008',
+        severity: 'MEDIUM',
+        title: 'Missing Zero-Address Validation on Critical Role Assignment',
+        recommendation: 'Check require(newAddr != address(0)) before assigning feeRecipient, management, governance, or vault addresses.'
+      }
+    ];
+
+    const PRESETS = {
+      vuln: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function balanceOf(address who) external view returns (uint256);
+}
+
+contract VulnerableStrategyPeriphery {
+    address public management;
+    address public feeRecipient;
+    address public vault;
+    uint256 public performanceFeeBps;
+    uint256 public targetDebtRatio;
+    uint256 public totalShares;
+    uint256 public totalAssets;
+    mapping(address => uint256) public sharesOf;
+    IERC20 public asset;
+
+    // VPA-002: Unguarded proxy/clone initializer
+    function initialize(address _vault, address _management) external {
+        vault = _vault;
+        management = _management;
+    }
+
+    // VPA-001 + VPA-004: Unprotected setter & no MAX_BPS cap
+    function setStrategyDebtRatio(uint256 _targetRatio) external {
+        targetDebtRatio = _targetRatio;
+    }
+
+    // VPA-008: Missing zero-address validation on critical recipient
+    function setFeeRecipient(address _newRecipient) external {
+        require(msg.sender == management, "!management");
+        feeRecipient = _newRecipient;
+    }
+
+    // VPA-003 + VPA-006: ERC-4626 deposit missing zero-share guard + unchecked transferFrom
+    function deposit(uint256 assets, address receiver) external returns (uint256 shares) {
+        asset.transferFrom(msg.sender, address(this), assets);
+        shares = totalShares == 0 ? assets : (assets * totalShares) / totalAssets;
+        totalAssets += assets;
+        totalShares += shares;
+        sharesOf[receiver] += shares;
+    }
+
+    // VPA-005 + VPA-007: External call before state update + division before multiplication
+    function harvestAndDistribute(address target, uint256 profit) external returns (uint256 fee) {
+        require(msg.sender == management, "!management");
+        fee = (profit / 10_000) * performanceFeeBps;
+        (bool ok, ) = target.call{value: fee}("");
+        require(ok, "call failed");
+        totalAssets = totalAssets - fee;
+    }
+}`,
+
+      hard: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+}
+
+contract HardenedStrategyPeriphery {
+    uint256 public constant MAX_BPS = 10_000;
+    uint256 public constant MAX_FEE_BPS = 2_000;
+
+    address public management;
+    address public feeRecipient;
+    address public vault;
+    uint256 public performanceFeeBps;
+    uint256 public targetDebtRatio;
+    uint256 public totalShares;
+    uint256 public totalAssets;
+    uint256 private locked;
+    mapping(address => uint256) public sharesOf;
+    IERC20 public asset;
+
+    modifier onlyManagement() {
+        require(msg.sender == management, "!management");
+        _;
+    }
+
+    modifier nonReentrant() {
+        require(locked == 0, "REENTRANT");
+        locked = 1;
+        _;
+        locked = 0;
+    }
+
+    function initialize(address _vault, address _management) external {
+        require(vault == address(0), "ALREADY_INITIALIZED");
+        require(_vault != address(0) && _management != address(0), "ZERO_ADDR");
+        vault = _vault;
+        management = _management;
+    }
+
+    function setStrategyDebtRatio(uint256 _targetRatio) external onlyManagement {
+        require(_targetRatio <= MAX_BPS, "RATIO_TOO_HIGH");
+        targetDebtRatio = _targetRatio;
+    }
+
+    function setPerformanceFee(uint256 _feeBps) external onlyManagement {
+        require(_feeBps <= MAX_FEE_BPS, "FEE_TOO_HIGH");
+        performanceFeeBps = _feeBps;
+    }
+
+    function setFeeRecipient(address _newRecipient) external onlyManagement {
+        require(_newRecipient != address(0), "ZERO_ADDR");
+        feeRecipient = _newRecipient;
+    }
+
+    function deposit(uint256 assets, address receiver, uint256 minShares) external nonReentrant returns (uint256 shares) {
+        require(assets > 0, "ZERO_ASSETS");
+        require(asset.transferFrom(msg.sender, address(this), assets), "TRANSFER_FAILED");
+        shares = totalShares == 0 ? assets : (assets * totalShares) / totalAssets;
+        require(shares > 0 && shares >= minShares, "SLIPPAGE");
+        totalAssets += assets;
+        totalShares += shares;
+        sharesOf[receiver] += shares;
+    }
+
+    function harvestAndDistribute(address target, uint256 profit) external onlyManagement nonReentrant returns (uint256 fee) {
+        fee = (profit * performanceFeeBps) / MAX_BPS;
+        totalAssets = totalAssets - fee;
+        (bool ok, ) = target.call{value: fee}("");
+        require(ok, "CALL_FAILED");
+    }
+}`,
+
+      edge: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface IERC20 {
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+contract EdgeCaseVaultPeriphery {
+    uint256 public constant MAX_BPS = 10_000;
+    address public management;
+    address public feeRecipient;
+    uint256 public performanceFee;
+    IERC20 public rewardToken;
+
+    modifier onlyManagement() {
+        require(msg.sender == management, "!management");
+        _;
+    }
+
+    /* Commented-out false positive check:
+       function setStrategyDebtRatio(uint256 x) external { target = x; }
+       rewardToken.transfer(msg.sender, 100);
+    */
+
+    // Safe wrapper delegating to protected overload (should NOT trigger VPA-001)
+    function endorseVault(address _vault) external {
+        endorseVault(_vault, 0);
+    }
+
+    function endorseVault(address _vault, uint256 _release) public onlyManagement {
+        require(_vault != address(0), "ZERO_VAULT");
+        require(_release < 100, "BAD_RELEASE");
+    }
+
+    // Real VPA-004: Missing fee cap check
+    function setPerformanceFee(uint256 _fee) external onlyManagement {
+        performanceFee = _fee;
+    }
+
+    // Real VPA-006: Unchecked raw ERC-20 transfer
+    function sweepRewards(uint256 amount) external onlyManagement {
+        rewardToken.transfer(feeRecipient, amount);
+    }
+
+    // Real VPA-008: Missing zero-address validation on management transfer
+    function setManagement(address _newManagement) external onlyManagement {
+        management = _newManagement;
+    }
+}`
+    };
+
+    function stripCommentsAndStrings(src) {
+      let out = '';
+      let i = 0;
+      const n = src.length;
+      while (i < n) {
+        const ch = src[i];
+        const next = i + 1 < n ? src[i + 1] : '';
+        if (ch === '/' && next === '/') {
+          while (i < n && src[i] !== '\n') { out += ' '; i++; }
+        } else if (ch === '/' && next === '*') {
+          out += '  ';
+          i += 2;
+          while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+            out += src[i] === '\n' ? '\n' : ' ';
+            i++;
+          }
+          if (i < n) { out += '  '; i += 2; }
+        } else if (ch === '"' || ch === "'") {
+          const q = ch;
+          out += ' ';
+          i++;
+          while (i < n && src[i] !== q) {
+            if (src[i] === '\\' && i + 1 < n) { out += '  '; i += 2; }
+            else { out += src[i] === '\n' ? '\n' : ' '; i++; }
+          }
+          if (i < n) { out += ' '; i++; }
+        } else {
+          out += ch;
+          i++;
+        }
+      }
+      return out;
+    }
+
+    function extractFunctions(cleanSrc, rawLines) {
+      const fns = [];
+      const re = /\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)([^{;]*)\{/g;
+      let m;
+      while ((m = re.exec(cleanSrc)) !== null) {
+        const name = m[1];
+        const params = m[2];
+        const headerRest = m[3];
+        const startIdx = m.index;
+        const braceStart = cleanSrc.indexOf('{', m.index + m[0].length - 1);
+        let depth = 0;
+        let endIdx = braceStart;
+        for (let i = braceStart; i < cleanSrc.length; i++) {
+          if (cleanSrc[i] === '{') depth++;
+          else if (cleanSrc[i] === '}') {
+            depth--;
+            if (depth === 0) { endIdx = i; break; }
+          }
+        }
+        const startLine = cleanSrc.slice(0, startIdx).split('\n').length;
+        const endLine = cleanSrc.slice(0, endIdx).split('\n').length;
+        const body = cleanSrc.slice(braceStart + 1, endIdx);
+        fns.push({
+          name,
+          params,
+          header: headerRest,
+          body,
+          startLine,
+          endLine,
+          snippet: (rawLines[startLine - 1] || '').trim()
+        });
+      }
+      return fns;
+    }
+
+    function hasAccessControl(fn, allFns) {
+      const h = fn.header;
+      const b = fn.body;
+      if (/\bonly[A-Z][A-Za-z0-9_]*/.test(h) || /\bauth\b|\brestricted\b|\brequiresAuth\b/.test(h)) return true;
+      if (/msg\.sender\s*==|msg\.sender\s*!=|require(Management|Governance|Owner|Admin|Keeper|Emergency|Role|Authorized)\s*\(|_check(Role|Owner|Admin|Auth)|_is(Manager|Keeper|Owner|Governance)\s*\(/.test(b)) return true;
+      // Check if function is a thin wrapper delegating to a protected overload with the same name
+      const callSelf = new RegExp('\\b' + fn.name + '\\s*\\(');
+      if (callSelf.test(b)) {
+        const protectedSibling = allFns.some((other) => other !== fn && other.name === fn.name && (/\bonly[A-Z][A-Za-z0-9_]*/.test(other.header) || /msg\.sender\s*==/.test(other.body)));
+        if (protectedSibling) return true;
+      }
+      return false;
+    }
+
+    function scanSolidity(rawSrc) {
+      const rawLines = rawSrc.split(/\r?\n/);
+      const clean = stripCommentsAndStrings(rawSrc);
+      const fns = extractFunctions(clean, rawLines);
+      const findings = [];
+      const ruleMap = Object.fromEntries(RULES.map((r) => [r.id, r]));
+
+      function pushFinding(ruleId, line, fnName, detail) {
+        const r = ruleMap[ruleId];
+        findings.push({
+          ruleId: r.id,
+          severity: r.severity,
+          title: r.title,
+          line,
+          function: fnName,
+          snippet: (rawLines[line - 1] || '').trim(),
+          detail,
+          recommendation: r.recommendation
+        });
+      }
+
+      const privNameRe = /^(set[A-Z]|update[A-Z]|add[A-Z]|remove[A-Z]|endorse[A-Z]|distribute|pause|unpause|shutdown|revoke|grant|sweep|upgrade)/;
+
+      for (const fn of fns) {
+        const isPublicOrExt = /\b(external|public)\b/.test(fn.header);
+        const isViewOrPure = /\b(view|pure)\b/.test(fn.header);
+        if (isViewOrPure) continue;
+
+        // VPA-001: Unprotected privileged setter
+        if (isPublicOrExt && privNameRe.test(fn.name) && !hasAccessControl(fn, fns)) {
+          pushFinding('VPA-001', fn.startLine, fn.name, 'Privileged function `' + fn.name + '` lacks an access-control modifier, msg.sender check, or protected overload.');
+        }
+
+        // VPA-002: Unguarded initializer or unprotected delegatecall
+        if (isPublicOrExt && /^init(ialize)?$/i.test(fn.name)) {
+          const hasInitGuard = /\binitializer\b|\breinitializer\b/.test(fn.header) ||
+            /require\s*\([^)]*(==\s*address\s*\(\s*0\s*\)|!\s*_?initialized|_?initialized\s*==\s*false)/.test(fn.body) ||
+            /if\s*\([^)]*(!=\s*address\s*\(\s*0\s*\)|_?initialized)\s*\)\s*revert/.test(fn.body);
+          if (!hasInitGuard) {
+            pushFinding('VPA-002', fn.startLine, fn.name, 'Initializer `' + fn.name + '` lacks a one-time initialization guard and can be re-entered.');
+          }
+        }
+        if (/\.delegatecall\s*\(/.test(fn.body) && !hasAccessControl(fn, fns)) {
+          const idx = fn.body.search(/\.delegatecall\s*\(/);
+          const line = fn.startLine + fn.body.slice(0, idx).split('\n').length - 1;
+          pushFinding('VPA-002', line, fn.name, 'Unprotected `delegatecall` inside `' + fn.name + '` without access control.');
+        }
+
+        // VPA-003: ERC-4626 deposit/mint/withdraw/redeem missing zero-share or slippage guard
+        if (isPublicOrExt && /^(deposit|mint|withdraw|redeem)$/i.test(fn.name)) {
+          const hasShareOrSlipGuard = /require\s*\([^)]*(shares\s*>\s*0|assets\s*>\s*0|minShares|minAssets|maxLoss|maxAssets|maxShares)/.test(fn.body) ||
+            /if\s*\([^)]*(shares\s*==\s*0|assets\s*==\s*0|shares\s*<\s*min|assets\s*<\s*min)/.test(fn.body);
+          if (!hasShareOrSlipGuard) {
+            pushFinding('VPA-003', fn.startLine, fn.name, 'ERC-4626 entrypoint `' + fn.name + '` lacks a zero-share/zero-asset or slippage bound check.');
+          }
+        }
+
+        // VPA-004: Fee or debt ratio setter missing upper-bound cap
+        if (isPublicOrExt && /(Fee|Ratio|Bps|MaxLoss)/i.test(fn.name) && /^(set|update)/i.test(fn.name)) {
+          const hasCap = /<=?\s*(MAX_BPS|MAX_FEE|MAX_FEE_BPS|10_?000|5_?000|2_?000|1e18|1e4)/.test(fn.body) ||
+            /if\s*\([^)]*>\s*(MAX_BPS|MAX_FEE|MAX_FEE_BPS|10_?000)/.test(fn.body);
+          if (!hasCap) {
+            pushFinding('VPA-004', fn.startLine, fn.name, 'Parameter setter `' + fn.name + '` updates a fee/ratio without an upper-bound cap check (e.g. MAX_BPS).');
+          }
+        }
+
+        // VPA-005: External low-level call before state update (CEI / Reentrancy)
+        const hasReentrancyGuard = /\bnonReentrant\b/.test(fn.header);
+        const callMatch = fn.body.match(/\.(call|sendValue)\s*(\{[^}]*\})?\s*\(/);
+        if (callMatch && !hasReentrancyGuard) {
+          const callPos = callMatch.index;
+          const afterCall = fn.body.slice(callPos + callMatch[0].length);
+          if (/\b[A-Za-z_][A-Za-z0-9_]*\s*(\[[^\]]+\])?\s*(\+|-)?=\s*[^=]/.test(afterCall)) {
+            const line = fn.startLine + fn.body.slice(0, callPos).split('\n').length - 1;
+            pushFinding('VPA-005', line, fn.name, 'State mutation detected after low-level external call in `' + fn.name + '` without `nonReentrant`.');
+          }
+        }
+
+        // VPA-006: Unchecked raw ERC-20 transfer / transferFrom
+        const bodyLines = fn.body.split('\n');
+        bodyLines.forEach((bl, idx) => {
+          if (/\.(transfer|transferFrom)\s*\(/.test(bl) && !/safeTransfer/.test(bl)) {
+            const checked = /\b(require|assert|if)\s*\(/.test(bl) || /bool\s+[A-Za-z_][A-Za-z0-9_]*\s*=/.test(bl) || /\breturn\b/.test(bl);
+            if (!checked) {
+              pushFinding('VPA-006', fn.startLine + idx, fn.name, 'Raw ERC-20 transfer/transferFrom return value is unchecked in `' + fn.name + '`.');
+            }
+          }
+        });
+
+        // VPA-007: Division before multiplication precision loss
+        bodyLines.forEach((bl, idx) => {
+          if (/\([^()]*\/[^()]*\)\s*\*/.test(bl) || /\b[A-Za-z0-9_]+\s*\/\s*[A-Za-z0-9_]+\s*\*\s*[A-Za-z0-9_]+/.test(bl)) {
+            pushFinding('VPA-007', fn.startLine + idx, fn.name, 'Division performed before multiplication in `' + fn.name + '`, risking rounding truncation.');
+          }
+        });
+
+        // VPA-008: Missing zero-address validation on critical role assignment
+        if (isPublicOrExt && /^set(Management|Governance|Owner|FeeRecipient|Accountant|Vault|Keeper|EmergencyAdmin|RoleManager)/i.test(fn.name)) {
+          const hasZeroCheck = /!=\s*address\s*\(\s*0\s*\)|address\s*\(\s*0\s*\)\s*!=|==\s*address\s*\(\s*0\s*\)/.test(fn.body);
+          if (!hasZeroCheck) {
+            pushFinding('VPA-008', fn.startLine, fn.name, 'Critical address setter `' + fn.name + '` assigns a role/recipient without address(0) validation.');
+          }
+        }
+      }
+
+      const order = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 };
+      findings.sort((a, b) => order[a.severity] - order[b.severity] || a.line - b.line);
+      return findings;
+    }
+
+    let lastFindings = [];
+    let activeSev = 'ALL';
+
+    function renderRulesTable() {
+      const tbody = document.getElementById('rules-tbody');
+      tbody.replaceChildren();
+      RULES.forEach((r) => {
+        const tr = document.createElement('tr');
+        const tdId = document.createElement('td');
+        tdId.style.fontFamily = 'var(--mono)';
+        tdId.textContent = r.id;
+        const tdSev = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + r.severity;
+        badge.textContent = r.severity;
+        tdSev.appendChild(badge);
+        const tdTitle = document.createElement('td');
+        tdTitle.textContent = r.title;
+        const tdRec = document.createElement('td');
+        tdRec.style.color = 'var(--muted)';
+        tdRec.textContent = r.recommendation;
+        tr.append(tdId, tdSev, tdTitle, tdRec);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderFindings() {
+      const list = document.getElementById('findings-list');
+      list.replaceChildren();
+
+      const crit = lastFindings.filter((f) => f.severity === 'CRITICAL').length;
+      const high = lastFindings.filter((f) => f.severity === 'HIGH').length;
+      const med = lastFindings.filter((f) => f.severity === 'MEDIUM').length;
+      document.getElementById('cnt-total').textContent = String(lastFindings.length);
+      document.getElementById('cnt-crit').textContent = String(crit);
+      document.getElementById('cnt-high').textContent = String(high);
+      document.getElementById('cnt-med').textContent = String(med);
+
+      const filtered = activeSev === 'ALL' ? lastFindings : lastFindings.filter((f) => f.severity === activeSev);
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = lastFindings.length === 0
+          ? 'No VPA-001 ~ VPA-008 vulnerabilities detected in current Solidity source.'
+          : 'No findings match the selected severity filter (' + activeSev + ').';
+        list.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((f) => {
+        const card = document.createElement('div');
+        card.className = 'finding ' + f.severity;
+
+        const head = document.createElement('div');
+        head.className = 'f-head';
+
+        const left = document.createElement('div');
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + f.severity;
+        badge.textContent = f.ruleId + ' · ' + f.severity;
+        const title = document.createElement('span');
+        title.className = 'f-title';
+        title.style.marginLeft = '8px';
+        title.textContent = f.title;
+        left.append(badge, title);
+
+        const lineEl = document.createElement('span');
+        lineEl.className = 'f-line';
+        lineEl.textContent = 'L' + f.line + ' · ' + f.function + '()';
+        head.append(left, lineEl);
+
+        const snip = document.createElement('div');
+        snip.className = 'f-snip';
+        snip.textContent = f.snippet || ('function ' + f.function + '(...)');
+
+        const detail = document.createElement('div');
+        detail.className = 'f-rec';
+        detail.textContent = f.detail + ' Fix: ' + f.recommendation;
+
+        card.append(head, snip, detail);
+        list.appendChild(card);
+      });
+    }
+
+    function runAudit() {
+      const src = document.getElementById('sol-input').value;
+      lastFindings = scanSolidity(src);
+      renderFindings();
+    }
+
+    function buildSarif() {
+      const levelMap = { CRITICAL: 'error', HIGH: 'error', MEDIUM: 'warning' };
+      return {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [
+          {
+            tool: {
+              driver: {
+                name: 'ERC-4626 Vault Periphery & Strategy Audit',
+                version: '1.0.0',
+                informationUri: 'https://ontechnologyco.github.io/vault-periphery-audit/',
+                rules: RULES.map((r) => ({
+                  id: r.id,
+                  shortDescription: { text: r.title },
+                  help: { text: r.recommendation },
+                  defaultConfiguration: { level: levelMap[r.severity] || 'warning' }
+                }))
+              }
+            },
+            results: lastFindings.map((f) => ({
+              ruleId: f.ruleId,
+              level: levelMap[f.severity] || 'warning',
+              message: { text: f.detail },
+              locations: [
+                {
+                  physicalLocation: {
+                    artifactLocation: { uri: 'Contract.sol' },
+                    region: { startLine: f.line }
+                  }
+                }
+              ]
+            }))
+          }
+        ]
+      };
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function setPreset(key, btnId) {
+      document.getElementById('sol-input').value = PRESETS[key];
+      ['btn-preset-vuln', 'btn-preset-hard', 'btn-preset-edge'].forEach((id) => {
+        document.getElementById(id).classList.toggle('active', id === btnId);
+      });
+      runAudit();
+    }
+
+    document.getElementById('btn-preset-vuln').addEventListener('click', () => setPreset('vuln', 'btn-preset-vuln'));
+    document.getElementById('btn-preset-hard').addEventListener('click', () => setPreset('hard', 'btn-preset-hard'));
+    document.getElementById('btn-preset-edge').addEventListener('click', () => setPreset('edge', 'btn-preset-edge'));
+    document.getElementById('btn-scan').addEventListener('click', runAudit);
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('sol-input').value = String(reader.result || '');
+        runAudit();
+      };
+      reader.readAsText(file);
+    });
+
+    document.querySelectorAll('.sev-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSev = btn.dataset.sev;
+        document.querySelectorAll('.sev-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderFindings();
+      });
+    });
+
+    document.getElementById('btn-json').addEventListener('click', () => {
+      const payload = {
+        tool: 'vault-periphery-audit',
+        version: '1.0.0',
+        total_findings: lastFindings.length,
+        findings: lastFindings
+      };
+      downloadFile('vault-periphery-audit-report.json', JSON.stringify(payload, null, 2), 'application/json');
+    });
+
+    document.getElementById('btn-sarif').addEventListener('click', () => {
+      downloadFile('vault-periphery-audit-report.sarif', JSON.stringify(buildSarif(), null, 2), 'application/sarif+json');
+    });
+
+    renderRulesTable();
+    setPreset('vuln', 'btn-preset-vuln');
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# ERC-4626 Vault Periphery & Strategy Audit
+
+> 100% client-side, zero-retention Solidity static security scanner for ERC-4626 tokenized strategies, fee accountants, debt allocators, role managers, and vault registries.
+
+- URL: https://ontechnologyco.github.io/vault-periphery-audit/
+- Hub: https://ontechnologyco.github.io/
+- Execution: Browser-only JavaScript (no backend, no telemetry, no source upload)
+- Export formats: SARIF 2.1.0, JSON
+
+## Rules (VPA-001 ~ VPA-008)
+- VPA-001 (CRITICAL): Unprotected Privileged Strategy / Accountant / Role Setter
+- VPA-002 (CRITICAL): Unprotected Delegatecall or Unguarded Cloned Proxy Initializer
+- VPA-003 (CRITICAL): ERC-4626 Deposit / Redeem Missing Zero-Share or Slippage Guard
+- VPA-004 (HIGH): Fee or Debt Ratio Configuration Missing Upper-Bound Cap
+- VPA-005 (HIGH): External Call Before State Update (CEI / Reentrancy Risk)
+- VPA-006 (HIGH): Unchecked Raw ERC-20 transfer / transferFrom Return Value
+- VPA-007 (MEDIUM): Division Before Multiplication Precision Loss in Accounting Math
+- VPA-008 (MEDIUM): Missing Zero-Address Validation on Critical Role Assignment
