@@ -656,7 +656,7 @@
         const UNCHECKED_CALL = /\.call\s*\{[^}]*\bvalue\s*:[^}]*\}\s*\(/;
         const CHECKED_ASSIGN = /\(\s*bool\s+[A-Za-z_][A-Za-z0-9_]*\s*,|\brequire\s*\(/;
         const NARROW_CAST = /\buint(?:16|32|64|96|128)\s*\(\s*([^)]+)\)/;
-        const AMOUNT_HINT = /\b(?:amount|credit|fare|ticket|fee|balance|value|qty|shares|ld|sd)\b/i;
+        const AMOUNT_HINT = /(?:amount|credit|fare|ticket|fee|balance|value|qty|shares|ld|sd)/i;
         const ZERO_SLIPPAGE = /\b(?:minAmountLD|minAmountOut|amountOutMin|minReceived|minOut)\s*(?::|=)\s*0\b/;
         const RAW_ERC20 = /\b(?:IERC20|ERC20|token|asset|lpToken|rewardToken)\s*(?:\([^;]*?\))?\s*\.\s*(?:approve|transfer|transferFrom)\s*\(/;
 
