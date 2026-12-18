@@ -514,7 +514,7 @@ contract EdgeCaseVaultPeriphery {
         }
 
         // VPA-004: Fee or debt ratio setter missing upper-bound cap
-        if (isPublicOrExt && /(Fee|Ratio|Bps|MaxLoss)/i.test(fn.name) && /^(set|update)/i.test(fn.name)) {
+        if (isPublicOrExt && /(Fee|Ratio|Bps|MaxLoss)/i.test(fn.name) && /^(set|update)/i.test(fn.name) && !/(Recipient|Manager|Admin|Address|Accountant|Collector)/i.test(fn.name) && /\buint\d*\b/.test(fn.params)) {
           const hasCap = /<=?\s*(MAX_BPS|MAX_FEE|MAX_FEE_BPS|10_?000|5_?000|2_?000|1e18|1e4)/.test(fn.body) ||
             /if\s*\([^)]*>\s*(MAX_BPS|MAX_FEE|MAX_FEE_BPS|10_?000)/.test(fn.body);
           if (!hasCap) {
