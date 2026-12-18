@@ -1,0 +1,16 @@
+# SellerMargin Pro v2.0 (셀러마진 프로)
+> 2026 Korean E-Commerce 5-Channel Net Margin, VAT, ROAS Simulator & Bulk SKU CSV Auditor
+
+- Live Web App: https://ontechnologyco.github.io/seller-margin-pro/
+- Price: Free (100% Client-Side Browser Processing, Zero Server Upload)
+- Supported Channels (2026 Standard Fees):
+  1. Naver SmartStore (Npay order fee 1.947%~3.63% + Naver Shopping 0%/1.0%/3.0%)
+  2. Coupang Wing (Marketplace category fee + 10% VAT)
+  3. Coupang RocketGrowth (6-tier fulfillment + 30-day free storage & daily overage fee)
+  4. 11st (Category fee + 3.3% buyer shipping payment fee)
+  5. Gmarket & Auction ESM PLUS (Category fee + 3.3% buyer shipping payment fee)
+- Key Features:
+  - Real-time 5-channel profit comparison with automatic best-channel highlight
+  - Recommended selling price reverse calculator & max purchase cost calculator
+  - ROAS ad-spend scenario simulator (150%~500% ROAS)
+  - Bulk SKU CSV batch upload/paste analysis with best-channel recommendation and Excel-ready UTF-8 BOM CSV export
