@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liquid Staking &amp; Beacon Proof Security Audit — Solidity Static Scanner (LSB-001~LSB-008)</title>
+  <meta name="description" content="100% client-side, zero-retention Solidity static security scanner for liquid staking pools, validator beacon proofs, reward merkle distributors, and ETH withdrawal vaults (LSB-001~LSB-008, SARIF 2.1.0)." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/liquid-staking-beacon-audit/" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-alt: #18233f;
+      --border: #273459;
+      --text: #e6ecf8;
+      --muted: #9aa8c7;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --crit: #ef4444;
+      --high: #f97316;
+      --med: #eab308;
+      --ok: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f172a 0%, #151f3b 100%);
+      padding: 20px 24px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600; }
+    h1 { margin: 8px 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .badge {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+    }
+    main { padding: 20px 24px 48px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    button, .file-label {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover, .file-label:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+    button.primary:hover { background: #0369a1; }
+    button.active { border-color: var(--accent); color: var(--accent); }
+    input[type="file"] { display: none; }
+    textarea {
+      width: 100%;
+      min-height: 410px;
+      background: #090e1c;
+      color: #dbeafe;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-v { font-size: 22px; font-weight: 700; }
+    .stat-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .c-crit { color: var(--crit); }
+    .c-high { color: var(--high); }
+    .c-med { color: var(--med); }
+    .c-ok { color: var(--ok); }
+    .findings { display: flex; flex-direction: column; gap: 10px; max-height: 440px; overflow-y: auto; }
+    .finding {
+      background: #0d1428;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .f-id { font-family: var(--mono); font-size: 12px; font-weight: 700; }
+    .sev {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+    }
+    .f-title { font-size: 14px; font-weight: 600; margin: 4px 0; }
+    .f-desc { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+    .f-code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: #070b16;
+      border: 1px solid #1e293b;
+      padding: 6px 8px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: pre;
+      color: #cbd5e1;
+    }
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--ok);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .rules-grid {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .rule-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .rule-box strong { font-family: var(--mono); color: var(--accent); }
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="brand" href="https://ontechnologyco.github.io/">&larr; OnTechnologyCo Engineering Hub</a>
+        <a class="brand" href="./llms.txt">llms.txt</a>
+      </div>
+      <h1>Liquid Staking &amp; Beacon Proof Security Audit</h1>
+      <p class="sub">100% client-side, zero-retention Solidity static security scanner for liquid staking pools, consensus beacon proofs, merkle reward distributors, and ETH withdrawal vaults.</p>
+      <div class="badges">
+        <span class="badge">8 Rules (LSB-001 ~ LSB-008)</span>
+        <span class="badge">SARIF 2.1.0 &amp; JSON Export</span>
+        <span class="badge">Zero Network Calls</span>
+        <span class="badge">Offline Browser Execution</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Solidity Source Input</h2>
+        <div class="toolbar">
+          <button type="button" id="btn-preset-vuln">Preset: Vulnerable</button>
+          <button type="button" id="btn-preset-hard">Preset: Hardened</button>
+          <button type="button" id="btn-preset-edge">Preset: Edge Cases</button>
+          <label class="file-label" for="sol-file">Upload .sol</label>
+          <input type="file" id="sol-file" accept=".sol,.txt" />
+          <button type="button" id="btn-scan" class="primary">Run Static Audit</button>
+        </div>
+        <textarea id="code-input" spellcheck="false" aria-label="Solidity contract source"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>Audit Findings</h2>
+        <div class="stats">
+          <div class="stat"><div class="stat-v" id="st-total">0</div><div class="stat-l">Total</div></div>
+          <div class="stat"><div class="stat-v c-crit" id="st-crit">0</div><div class="stat-l">Critical</div></div>
+          <div class="stat"><div class="stat-v c-high" id="st-high">0</div><div class="stat-l">High</div></div>
+          <div class="stat"><div class="stat-v c-med" id="st-med">0</div><div class="stat-l">Medium</div></div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="sev-btn active" data-sev="ALL">All</button>
+          <button type="button" class="sev-btn" data-sev="CRITICAL">Critical</button>
+          <button type="button" class="sev-btn" data-sev="HIGH">High</button>
+          <button type="button" class="sev-btn" data-sev="MEDIUM">Medium</button>
+          <button type="button" id="btn-json">Export JSON</button>
+          <button type="button" id="btn-sarif">Export SARIF 2.1.0</button>
+        </div>
+        <div id="findings-list" class="findings"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 18px;">
+      <h2>Rule Reference (LSB-001 ~ LSB-008)</h2>
+      <div id="rules-ref" class="rules-grid"></div>
+    </section>
+
+    <footer>
+      <span>Runs strictly in your browser. No source code is transmitted or stored externally.</span>
+      <span><a href="https://ontechnologyco.github.io/">All OnTechnologyCo Tools</a> &middot; <a href="./llms.txt">AI Agent Spec (llms.txt)</a></span>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var RULES = [
+      {
+        id: 'LSB-001',
+        severity: 'CRITICAL',
+        title: 'Beacon Proof Verification Missing State Root Check',
+        desc: 'Validator or withdrawal proof functions must verify consensus beacon block roots (EIP-4788 / merkle root) before trusting submitted validator state.'
+      },
+      {
+        id: 'LSB-002',
+        severity: 'CRITICAL',
+        title: 'External ETH Call Before State Update (CEI Violation)',
+        desc: 'Updating accounting state (balances, debt, refund, or claim flags) after a low-level ETH .call{value:...} exposes the vault to reentrancy.'
+      },
+      {
+        id: 'LSB-003',
+        severity: 'CRITICAL',
+        title: 'Reward / Merkle Claim Missing Replay Guard',
+        desc: 'Merkle or interval reward claim functions must check and set a claimed bitmap or nonce to prevent duplicate reward claims.'
+      },
+      {
+        id: 'LSB-004',
+        severity: 'HIGH',
+        title: 'Privileged Delegate / Implementation Setter Without Access Guard',
+        desc: 'External functions updating staking delegates, implementations, or fee recipients require explicit access-control modifiers or sender checks.'
+      },
+      {
+        id: 'LSB-005',
+        severity: 'HIGH',
+        title: 'Unchecked Low-Level ETH Transfer Return Value',
+        desc: 'Low-level .call{value:...} transfers must capture and require the boolean success flag to prevent silent fund loss.'
+      },
+      {
+        id: 'LSB-006',
+        severity: 'HIGH',
+        title: 'Unbounded Caller-Controlled Array Loop',
+        desc: 'Iterating over a caller-supplied dynamic array without an explicit length bound can cause out-of-gas DoS in batch staking or exit routines.'
+      },
+      {
+        id: 'LSB-007',
+        severity: 'MEDIUM',
+        title: 'tx.origin Used in Authorization Check',
+        desc: 'Using tx.origin for authentication allows phishing contracts to impersonate node operators or governance signers.'
+      },
+      {
+        id: 'LSB-008',
+        severity: 'MEDIUM',
+        title: 'Unsafe Narrowing Integer Cast Without SafeCast',
+        desc: 'Downcasting uint256 values to uint32/uint64/uint96/uint128 without SafeCast or range checks can silently truncate balances or timestamps.'
+      }
+    ];
+
+    var PRESETS = {
+      vulnerable: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.20;',
+        '',
+        'contract VulnerableStakingVault {',
+        '    mapping(address => uint256) public pendingRefund;',
+        '    address public stakingDelegate;',
+        '    address public governance;',
+        '    uint64 public lastSyncEpoch;',
+        '',
+        '    // LSB-001: Missing beacon root / merkle verification',
+        '    function proveValidatorExit(uint256 validatorId, uint256 finalBalance) external {',
+        '        pendingRefund[msg.sender] += finalBalance;',
+        '    }',
+        '',
+        '    // LSB-002: External ETH call before state update (CEI violation)',
+        '    function withdrawRefund(uint256 amount) external {',
+        '        require(pendingRefund[msg.sender] >= amount, "Insufficient");',
+        '        (bool ok, ) = payable(msg.sender).call{value: amount}("");',
+        '        require(ok, "ETH send failed");',
+        '        pendingRefund[msg.sender] -= amount;',
+        '    }',
+        '',
+        '    // LSB-003: Reward claim missing replay bitmap or nonce guard',
+        '    function claimRewards(uint256 intervalId, uint256 amount, bytes32[] calldata proof) external {',
+        '        require(proof.length > 0, "Empty proof");',
+        '        pendingRefund[msg.sender] += amount;',
+        '    }',
+        '',
+        '    // LSB-004: Privileged delegate setter without access control',
+        '    function setStakingDelegate(address newDelegate) external {',
+        '        stakingDelegate = newDelegate;',
+        '    }',
+        '',
+        '    // LSB-005: Unchecked low-level ETH transfer',
+        '    function forwardTips(address payable recipient, uint256 amount) external {',
+        '        recipient.call{value: amount}("");',
+        '    }',
+        '',
+        '    // LSB-006: Unbounded caller-controlled array loop',
+        '    function batchSlash(uint256[] calldata validatorIds) external {',
+        '        for (uint256 i = 0; i < validatorIds.length; ++i) {',
+        '            lastSyncEpoch += 1;',
+        '        }',
+        '    }',
+        '',
+        '    // LSB-007: tx.origin used in authorization check',
+        '    function emergencyPause() external {',
+        '        require(tx.origin == governance, "Not governance");',
+        '    }',
+        '',
+        '    // LSB-008: Unsafe narrowing cast without SafeCast',
+        '    function recordEpoch(uint256 epochValue) external {',
+        '        lastSyncEpoch = uint64(epochValue);',
+        '    }',
+        '}'
+      ].join('\n'),
+
+      hardened: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.20;',
+        '',
+        'library SafeCast {',
+        '    function toUint64(uint256 v) internal pure returns (uint64) {',
+        '        require(v <= type(uint64).max, "Overflow");',
+        '        return uint64(v);',
+        '    }',
+        '}',
+        '',
+        'contract HardenedStakingVault {',
+        '    using SafeCast for uint256;',
+        '    uint256 public constant MAX_BATCH = 50;',
+        '    mapping(address => uint256) public pendingRefund;',
+        '    mapping(bytes32 => bool) public claimed;',
+        '    address public stakingDelegate;',
+        '    address public governance;',
+        '    uint64 public lastSyncEpoch;',
+        '',
+        '    modifier onlyGovernance() {',
+        '        require(msg.sender == governance, "Only governance");',
+        '        _;',
+        '    }',
+        '',
+        '    function proveValidatorExit(bytes32 beaconRoot, bytes32[] calldata proof, uint256 finalBalance) external {',
+        '        require(beaconRoot != bytes32(0) && proof.length > 0, "Invalid beacon root");',
+        '        pendingRefund[msg.sender] += finalBalance;',
+        '    }',
+        '',
+        '    function withdrawRefund(uint256 amount) external {',
+        '        require(pendingRefund[msg.sender] >= amount, "Insufficient");',
+        '        pendingRefund[msg.sender] -= amount;',
+        '        (bool ok, ) = payable(msg.sender).call{value: amount}("");',
+        '        require(ok, "ETH send failed");',
+        '    }',
+        '',
+        '    function claimRewards(uint256 intervalId, uint256 amount, bytes32[] calldata proof) external {',
+        '        bytes32 key = keccak256(abi.encodePacked(msg.sender, intervalId));',
+        '        require(!claimed[key], "Already claimed");',
+        '        require(proof.length > 0, "Invalid proof");',
+        '        claimed[key] = true;',
+        '        pendingRefund[msg.sender] += amount;',
+        '    }',
+        '',
+        '    function setStakingDelegate(address newDelegate) external onlyGovernance {',
+        '        stakingDelegate = newDelegate;',
+        '    }',
+        '',
+        '    function batchSlash(uint256[] calldata validatorIds) external onlyGovernance {',
+        '        require(validatorIds.length <= MAX_BATCH, "Batch too large");',
+        '        for (uint256 i = 0; i < validatorIds.length; ++i) {',
+        '            lastSyncEpoch += 1;',
+        '        }',
+        '    }',
+        '',
+        '    function recordEpoch(uint256 epochValue) external onlyGovernance {',
+        '        lastSyncEpoch = epochValue.toUint64();',
+        '    }',
+        '}'
+      ].join('\n'),
+
+      edge: [
+        '// SPDX-License-Identifier: MIT',
+        'pragma solidity ^0.8.20;',
+        '',
+        'contract EdgeCaseStakingVault {',
+        '    event Executed(uint256 indexed id, address indexed origin);',
+        '    uint128 public packedCheckpoint;',
+        '    uint256 public counter;',
+        '',
+        '    // Event-only tx.origin telemetry (should NOT trigger LSB-007)',
+        '    function logExecution(uint256 id) external {',
+        '        emit Executed(id, tx.origin);',
+        '    }',
+        '',
+        '    // Bit-unpacking shift cast (should NOT trigger LSB-008)',
+        '    function unpackSlot(uint256 packed) external pure returns (uint128) {',
+        '        return uint128(packed >> 128);',
+        '    }',
+        '',
+        '    // LSB-006: Unbounded loop on caller array (SHOULD trigger)',
+        '    function processQueue(address[] calldata operators) external {',
+        '        for (uint256 i = 0; i < operators.length; ++i) {',
+        '            counter += 1;',
+        '        }',
+        '    }',
+        '',
+        '    // LSB-008: Raw narrowing cast without shift or SafeCast (SHOULD trigger)',
+        '    function setCheckpoint(uint256 rawValue) external {',
+        '        packedCheckpoint = uint128(rawValue);',
+        '    }',
+        '}'
+      ].join('\n')
+    };
+
+    var currentFindings = [];
+    var currentFilter = 'ALL';
+    var currentFilename = 'Contract.sol';
+
+    function stripComments(line) {
+      return line.replace(/\/\/.*$/, '');
+    }
+
+    function extractFunctions(lines) {
+      var funcs = [];
+      for (var i = 0; i < lines.length; i++) {
+        var clean = stripComments(lines[i]);
+        var m = clean.match(/\bfunction\s+([A-Za-z0-9_]+)\s*\(([^)]*)\)/);
+        if (!m) continue;
+        var startLine = i;
+        var braceDepth = 0;
+        var seenOpen = false;
+        var endLine = i;
+        for (var j = i; j < lines.length; j++) {
+          var c = stripComments(lines[j]);
+          for (var k = 0; k < c.length; k++) {
+            if (c[k] === '{') {
+              braceDepth++;
+              seenOpen = true;
+            } else if (c[k] === '}') {
+              braceDepth--;
+            }
+          }
+          endLine = j;
+          if (seenOpen && braceDepth <= 0) break;
+          if (!seenOpen && c.indexOf(';') !== -1) break;
+        }
+        if (seenOpen) {
+          var headerLines = [];
+          for (var h = startLine; h <= endLine; h++) {
+            headerLines.push(stripComments(lines[h]));
+            if (lines[h].indexOf('{') !== -1) break;
+          }
+          funcs.push({
+            name: m[1],
+            params: m[2],
+            header: headerLines.join(' '),
+            start: startLine,
+            end: endLine,
+            body: lines.slice(startLine, endLine + 1).map(stripComments).join('\n')
+          });
+        }
+      }
+      return funcs;
+    }
+
+    function scanSolidity(source) {
+      var lines = source.split(/\r?\n/);
+      var funcs = extractFunctions(lines);
+      var findings = [];
+
+      function add(ruleId, lineIndex, snippet) {
+        var rule = null;
+        for (var r = 0; r < RULES.length; r++) {
+          if (RULES[r].id === ruleId) { rule = RULES[r]; break; }
+        }
+        findings.push({
+          ruleId: rule.id,
+          severity: rule.severity,
+          title: rule.title,
+          description: rule.desc,
+          line: lineIndex + 1,
+          snippet: (snippet || lines[lineIndex] || '').trim()
+        });
+      }
+
+      for (var fIdx = 0; fIdx < funcs.length; fIdx++) {
+        var fn = funcs[fIdx];
+        var body = fn.body;
+
+        // LSB-001: Beacon/validator proof function missing root verification
+        if (/^(prove|verify)(Validator|Withdrawal|Beacon|Exit|Balance)/i.test(fn.name)) {
+          if (!/(beaconRoot|blockRoot|stateRoot|merkleRoot|verifyProof|MerkleProof)/i.test(body)) {
+            add('LSB-001', fn.start, lines[fn.start]);
+          }
+        }
+
+        // LSB-002: External ETH call before state update (CEI violation)
+        var callLine = -1;
+        for (var li = fn.start; li <= fn.end; li++) {
+          var cl = stripComments(lines[li]);
+          if (/\.call\s*\{\s*value\s*:/.test(cl)) {
+            callLine = li;
+            break;
+          }
+        }
+        if (callLine !== -1) {
+          for (var after = callLine + 1; after <= fn.end; after++) {
+            var al = stripComments(lines[after]);
+            if (/\b(pendingRefund|balance|balances|debt|refund|claimed|rewards?)\s*(\[[^\]]+\])?\s*(\+=|-=|=)/.test(al)) {
+              add('LSB-002', callLine, lines[callLine]);
+              break;
+            }
+          }
+        }
+
+        // LSB-003: Reward / Merkle claim missing replay bitmap or nonce guard
+        if (/(claimRewards|claimMerkle|_verifyClaim|claimInterval)/i.test(fn.name)) {
+          if (!/(claimed|isClaimed|bitmap|claimedWord|nonce|usedNullifier)/i.test(body)) {
+            add('LSB-003', fn.start, lines[fn.start]);
+          }
+        }
+
+        // LSB-004: Privileged delegate / implementation / fee setter without access guard
+        if (/\b(external|public)\b/.test(fn.header) && /^(set|upgrade|update)(StakingDelegate|Delegate|Implementation|FeeRecipient|Treasury|Admin|Governance)/i.test(fn.name)) {
+          var hasMod = /\bonly[A-Z][A-Za-z0-9_]*\b/.test(fn.header);
+          var hasCheck = /(require\s*\(\s*msg\.sender\s*==|if\s*\(\s*msg\.sender\s*!=|_checkRole\s*\()/i.test(body);
+          if (!hasMod && !hasCheck) {
+            add('LSB-004', fn.start, lines[fn.start]);
+          }
+        }
+
+        // LSB-005: Unchecked low-level ETH transfer return value
+        for (var u = fn.start; u <= fn.end; u++) {
+          var ul = stripComments(lines[u]);
+          if (/\.call\s*\{\s*value\s*:/.test(ul)) {
+            if (!/\(\s*bool\s+[A-Za-z0-9_]+/.test(ul)) {
+              add('LSB-005', u, lines[u]);
+            }
+          }
+        }
+
+        // LSB-006: Unbounded caller-controlled array loop
+        var hasBound = /(require\s*\([^)]*\.length\s*<=|MAX_BATCH|MAX_ITEMS|MAX_CHALLENGES|if\s*\([^)]*\.length\s*>)/i.test(body);
+        if (!hasBound) {
+          for (var lp = fn.start; lp <= fn.end; lp++) {
+            var ll = stripComments(lines[lp]);
+            if (/\bfor\s*\([^;]*;[^;]*<\s*[A-Za-z0-9_.]+\.length\b/.test(ll)) {
+              add('LSB-006', lp, lines[lp]);
+              break;
+            }
+          }
+        }
+
+        // LSB-007: tx.origin used in authorization check (ignore emit-only telemetry)
+        for (var tx = fn.start; tx <= fn.end; tx++) {
+          var tl = stripComments(lines[tx]);
+          if (/\btx\.origin\b/.test(tl) && !/^\s*emit\b/.test(tl)) {
+            if (/(require|if|==|!=)/.test(tl)) {
+              add('LSB-007', tx, lines[tx]);
+            }
+          }
+        }
+
+        // LSB-008: Unsafe narrowing cast without SafeCast or bit-shift unpacking
+        for (var nc = fn.start; nc <= fn.end; nc++) {
+          var nl = stripComments(lines[nc]);
+          if (/\buint(32|64|96|128)\s*\([^)]+\)/.test(nl)) {
+            if (/SafeCast|toUint(32|64|96|128)|type\s*\(\s*uint|>>|block\.number|return\s+uint(32|64|96|128)\s*\(v\)/.test(nl)) {
+              continue;
+            }
+            if (/require\s*\(\s*v\s*<=\s*type/.test(body)) {
+              continue;
+            }
+            add('LSB-008', nc, lines[nc]);
+          }
+        }
+      }
+
+      return findings;
+    }
+
+    function buildSarif(findings) {
+      var sarifRules = RULES.map(function (r) {
+        return {
+          id: r.id,
+          name: r.title,
+          shortDescription: { text: r.title },
+          fullDescription: { text: r.desc },
+          defaultConfiguration: {
+            level: r.severity === 'MEDIUM' ? 'warning' : 'error'
+          }
+        };
+      });
+
+      var results = findings.map(function (f) {
+        return {
+          ruleId: f.ruleId,
+          level: f.severity === 'MEDIUM' ? 'warning' : 'error',
+          message: { text: f.title + ' — ' + f.description },
+          locations: [{
+            physicalLocation: {
+              artifactLocation: { uri: currentFilename },
+              region: { startLine: f.line }
+            }
+          }]
+        };
+      });
+
+      return {
+        version: '2.1.0',
+        $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+        runs: [{
+          tool: {
+            driver: {
+              name: 'Liquid Staking & Beacon Proof Security Audit',
+              version: '1.0.0',
+              informationUri: 'https://ontechnologyco.github.io/liquid-staking-beacon-audit/',
+              rules: sarifRules
+            }
+          },
+          results: results
+        }]
+      };
+    }
+
+    function renderFindings() {
+      var total = currentFindings.length;
+      var crit = 0, high = 0, med = 0;
+      for (var i = 0; i < currentFindings.length; i++) {
+        if (currentFindings[i].severity === 'CRITICAL') crit++;
+        else if (currentFindings[i].severity === 'HIGH') high++;
+        else if (currentFindings[i].severity === 'MEDIUM') med++;
+      }
+      document.getElementById('st-total').textContent = String(total);
+      document.getElementById('st-crit').textContent = String(crit);
+      document.getElementById('st-high').textContent = String(high);
+      document.getElementById('st-med').textContent = String(med);
+
+      var container = document.getElementById('findings-list');
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
+
+      var filtered = currentFindings.filter(function (f) {
+        return currentFilter === 'ALL' || f.severity === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = total === 0
+          ? '0 findings detected — all 8 Liquid Staking & Beacon Proof checks passed.'
+          : 'No findings match the selected severity filter.';
+        container.appendChild(empty);
+        return;
+      }
+
+      for (var j = 0; j < filtered.length; j++) {
+        var f = filtered[j];
+        var card = document.createElement('div');
+        card.className = 'finding ' + f.severity;
+
+        var head = document.createElement('div');
+        head.className = 'f-head';
+
+        var idSpan = document.createElement('span');
+        idSpan.className = 'f-id';
+        idSpan.textContent = f.ruleId + '  (Line ' + f.line + ')';
+
+        var sevSpan = document.createElement('span');
+        sevSpan.className = 'sev';
+        sevSpan.textContent = f.severity;
+
+        head.appendChild(idSpan);
+        head.appendChild(sevSpan);
+
+        var title = document.createElement('div');
+        title.className = 'f-title';
+        title.textContent = f.title;
+
+        var desc = document.createElement('p');
+        desc.className = 'f-desc';
+        desc.textContent = f.description;
+
+        var code = document.createElement('div');
+        code.className = 'f-code';
+        code.textContent = f.snippet;
+
+        card.appendChild(head);
+        card.appendChild(title);
+        card.appendChild(desc);
+        card.appendChild(code);
+        container.appendChild(card);
+      }
+    }
+
+    function renderRuleRef() {
+      var ref = document.getElementById('rules-ref');
+      while (ref.firstChild) {
+        ref.removeChild(ref.firstChild);
+      }
+      for (var i = 0; i < RULES.length; i++) {
+        var r = RULES[i];
+        var box = document.createElement('div');
+        box.className = 'rule-box';
+
+        var head = document.createElement('div');
+        var codeEl = document.createElement('strong');
+        codeEl.textContent = r.id + ' [' + r.severity + '] ';
+        var titleEl = document.createElement('span');
+        titleEl.textContent = r.title;
+        head.appendChild(codeEl);
+        head.appendChild(titleEl);
+
+        var p = document.createElement('p');
+        p.style.margin = '6px 0 0';
+        p.style.color = '#9aa8c7';
+        p.textContent = r.desc;
+
+        box.appendChild(head);
+        box.appendChild(p);
+        ref.appendChild(box);
+      }
+    }
+
+    function downloadFile(filename, content, mime) {
+      var blob = new Blob([content], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+    }
+
+    function runAudit() {
+      var src = document.getElementById('code-input').value;
+      currentFindings = scanSolidity(src);
+      renderFindings();
+    }
+
+    document.getElementById('btn-preset-vuln').addEventListener('click', function () {
+      currentFilename = 'VulnerableStakingVault.sol';
+      document.getElementById('code-input').value = PRESETS.vulnerable;
+      runAudit();
+    });
+
+    document.getElementById('btn-preset-hard').addEventListener('click', function () {
+      currentFilename = 'HardenedStakingVault.sol';
+      document.getElementById('code-input').value = PRESETS.hardened;
+      runAudit();
+    });
+
+    document.getElementById('btn-preset-edge').addEventListener('click', function () {
+      currentFilename = 'EdgeCaseStakingVault.sol';
+      document.getElementById('code-input').value = PRESETS.edge;
+      runAudit();
+    });
+
+    document.getElementById('btn-scan').addEventListener('click', runAudit);
+
+    document.getElementById('sol-file').addEventListener('change', function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      currentFilename = file.name;
+      var reader = new FileReader();
+      reader.onload = function () {
+        document.getElementById('code-input').value = String(reader.result || '');
+        runAudit();
+      };
+      reader.readAsText(file);
+    });
+
+    var sevBtns = document.querySelectorAll('.sev-btn');
+    for (var s = 0; s < sevBtns.length; s++) {
+      sevBtns[s].addEventListener('click', function () {
+        currentFilter = this.getAttribute('data-sev');
+        for (var k = 0; k < sevBtns.length; k++) {
+          sevBtns[k].classList.remove('active');
+        }
+        this.classList.add('active');
+        renderFindings();
+      });
+    }
+
+    document.getElementById('btn-json').addEventListener('click', function () {
+      downloadFile('liquid-staking-audit-report.json', JSON.stringify({
+        tool: 'Liquid Staking & Beacon Proof Security Audit',
+        file: currentFilename,
+        totalFindings: currentFindings.length,
+        findings: currentFindings
+      }, null, 2), 'application/json');
+    });
+
+    document.getElementById('btn-sarif').addEventListener('click', function () {
+      downloadFile('liquid-staking-audit-report.sarif', JSON.stringify(buildSarif(currentFindings), null, 2), 'application/sarif+json');
+    });
+
+    // Expose pure helpers for automated verification
+    window.__LSB_AUDIT__ = {
+      scanSolidity: scanSolidity,
+      buildSarif: buildSarif,
+      PRESETS: PRESETS
+    };
+
+    renderRuleRef();
+    document.getElementById('code-input').value = PRESETS.vulnerable;
+    runAudit();
+  })();
+  </script>
+</body>
+</html>

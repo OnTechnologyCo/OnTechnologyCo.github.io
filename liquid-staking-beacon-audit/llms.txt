@@ -1,0 +1,19 @@
+# Liquid Staking & Beacon Proof Security Audit
+
+> 100% client-side, zero-retention Solidity static security scanner for liquid staking pools, consensus beacon proofs, merkle reward distributors, and ETH withdrawal vaults.
+
+- URL: https://ontechnologyco.github.io/liquid-staking-beacon-audit/
+- Hub: https://ontechnologyco.github.io/
+- Execution: Pure browser JavaScript, zero network calls, zero source retention
+- Export Formats: JSON, SARIF 2.1.0
+
+## Detection Rules (LSB-001 ~ LSB-008)
+
+- LSB-001 (CRITICAL): Beacon Proof Verification Missing State Root Check
+- LSB-002 (CRITICAL): External ETH Call Before State Update (CEI Violation)
+- LSB-003 (CRITICAL): Reward / Merkle Claim Missing Replay Guard
+- LSB-004 (HIGH): Privileged Delegate / Implementation Setter Without Access Guard
+- LSB-005 (HIGH): Unchecked Low-Level ETH Transfer Return Value
+- LSB-006 (HIGH): Unbounded Caller-Controlled Array Loop
+- LSB-007 (MEDIUM): tx.origin Used in Authorization Check
+- LSB-008 (MEDIUM): Unsafe Narrowing Integer Cast Without SafeCast
