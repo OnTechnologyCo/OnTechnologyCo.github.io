@@ -2,6 +2,7 @@
 > 2026 Korean E-Commerce 5-Channel Net Margin, VAT, ROAS Simulator & Bulk SKU CSV Auditor
 
 - Live Web App: https://ontechnologyco.github.io/seller-margin-pro/
+- Chrome / Edge Extension v2.0.0 Download (MV3, 5-channel auto price extractor): https://ontechnologyco.github.io/seller-margin-pro/sellermargin-pro-v2.0.0.zip
 - Price: Free (100% Client-Side Browser Processing, Zero Server Upload)
 - Supported Channels (2026 Standard Fees):
   1. Naver SmartStore (Npay order fee 1.947%~3.63% + Naver Shopping 0%/1.0%/3.0%)
