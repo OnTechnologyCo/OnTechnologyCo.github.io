@@ -538,7 +538,7 @@ contract InlineLockAndCommentEdge {
         }
 
         // CLM-008: Missing zero-address validation on critical owner / recipient setter
-        if (isExtPub && !isViewPure && /^set[A-Z][A-Za-z0-9_]*(Owner|Recipient|Governance|Factory|Treasury)/i.test(fn.name) && /\baddress\b/.test(fn.params)) {
+        if (isExtPub && !isViewPure && /^set[A-Za-z0-9_]*(Owner|Recipient|Governance|Factory|Treasury)$/i.test(fn.name) && /\baddress\b/.test(fn.params)) {
           const hasZeroCheck = /!=\s*address\s*\(\s*0\s*\)|==\s*address\s*\(\s*0\s*\)|ZeroAddress/i.test(fn.bodyClean);
           if (!hasZeroCheck) {
             add('CLM-008', fn.startLine, fn.snippet, `Critical address setter \`${fn.name}\` does not validate against \`address(0)\`.`);
