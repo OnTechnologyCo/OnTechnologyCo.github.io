@@ -1,0 +1,18 @@
+# Interchain Mailbox, ISM & Warp Route Security Audit
+
+> 100% client-side, zero-retention Solidity static security scanner for permissionless cross-chain Mailbox handlers, Interchain Security Modules (ISM), remote router enrollment, interchain accounts, post-dispatch hooks, and warp token bridges.
+
+- URL: https://ontechnologyco.github.io/interchain-mailbox-ism-audit/
+- Hub: https://ontechnologyco.github.io/
+- Execution: Pure browser JavaScript (no server upload, no telemetry, $0 free)
+- Exports: JSON & SARIF 2.1.0
+
+## Rule Catalog (ICM-001 ~ ICM-008)
+- ICM-001 (CRITICAL): MailboxHandleAccessGuard — External/public handle(uint32,bytes32,bytes) receiver missing onlyMailbox, onlyRemoteRouter, or msg.sender == mailbox guard (excluding unconditional revert stubs).
+- ICM-002 (CRITICAL): IsmVerifySignatureGuard — ISM verify(bytes,bytes) missing cryptographic signature/proof verification (ECDSA/ecrecover/SignatureChecker/threshold) or zero-signer check.
+- ICM-003 (HIGH): RouterEnrollmentGuard — Remote router or ISM/hook admin mutation (enrollRemoteRouter, setInterchainSecurityModule, setHook) missing onlyOwner, onlyRole, or restricted access control.
+- ICM-004 (HIGH): InterchainAccountExecGuard — Interchain account remote execution (callRemote, executeCalls, multicall) invoking low-level .call without access control or target validation.
+- ICM-005 (HIGH): WarpRouteMintBurnGuard — Cross-chain warp token transferRemote/mint/burn path missing onlyMailbox/onlyRemoteRouter/nonReentrant or positive amount validation.
+- ICM-006 (HIGH): RawERC20TransferCheck — Raw ERC-20 .transfer() or .transferFrom() invoked without SafeERC20 or explicit boolean return-value check.
+- ICM-007 (MEDIUM): HookFeePaymentGuard — Payable post-dispatch hook (postDispatch, payForGas) processing msg.value without minimum fee enforcement or excess refund handling.
+- ICM-008 (MEDIUM): UncheckedLowLevelCall — Low-level .call() invocation without checking boolean success return value.
