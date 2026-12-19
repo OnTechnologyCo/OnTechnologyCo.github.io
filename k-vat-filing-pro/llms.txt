@@ -1,0 +1,24 @@
+# 부가세 뚝딱 2026·2027 (K-VAT Filing Pro)
+
+URL: https://ontechnologyco.github.io/k-vat-filing-pro/
+Category: Practical Korean SMB, E-Commerce Seller & Tax Utility (100% Client-Side, Free, Zero Server Transmission)
+Target Deadline: 2027-01-25 (2026 2nd Half Final Korean VAT Return / 2026년 2기 부가가치세 확정신고)
+
+## Core Capabilities
+1. **2026·2027 Korean VAT Return Calculator & Hometax Box Mapper**
+   - Supports Individual General (`일반과세자`, 2026.07~12), Individual Simplified (`간이과세자`, 2026.01~12), and Corporate (`법인사업자`, 2026.10~12).
+   - Implements verified 2026·2027 Korean VAT rules:
+     - Simplified taxpayer revenue threshold: 104,000,000 KRW (48,000,000 KRW for real estate rental).
+     - Simplified VAT payment exemption under 48,000,000 KRW (still requires mandatory filing by Jan 25, 2027).
+     - Industry value-added rates: 15% (retail/e-commerce/restaurant), 20% (manufacturing/agri/parcel), 25% (lodging), 30% (IT/construction/services), 40% (professional/finance/real estate).
+     - Credit card & cash receipt issuance tax credit: 1.3% up to 10,000,000 KRW/year for individuals with <=1B KRW prior-year gross sales.
+     - Deemed input tax credit (의제매입세액공제) for general restaurant (9/109, 8/108, 6/106) and manufacturing (4/104, 2/102) with turnover-based caps; automatically excluded for simplified taxpayers.
+     - Electronic filing tax credit (10,000 KRW) and estimated prepaid VAT deduction.
+     - Maps results directly to Hometax VAT return boxes `[1]`, `[3]`, `[4]`, `[5]`, `[10]`, `[14]`, `[16]`, `[19]`, `[21]` with A4 print/PDF summary & JSON save/load.
+2. **Multi-Channel E-Commerce & Delivery App Sales Aggregator**
+   - Aggregates Naver SmartStore, Coupang Wing/RocketGrowth, 11st/Gmarket, Baemin, Coupang Eats/Yogiyo, Self-mall PG, Offline POS, and B2B Tax Invoices.
+   - Detects missing platform fee purchase tax invoices and potential card/tax-invoice double-counting; transfers totals to Tab 1 in one click.
+3. **General vs. Simplified Conversion Break-Even Simulator**
+   - Compares annual VAT liability across 7 revenue brackets (30M to 150M KRW) and calculates exact break-even purchase ratio.
+4. **Bulk CSV Non-Deductible VAT Detector & Late Penalty Calculator**
+   - Flags non-deductible expenses (entertainment, passenger vehicles, passenger transit, tax-exempt items, simplified receipts), exports UTF-8 BOM CSV, and computes non-filing (20%), under-reporting (10%), and daily late payment (0.022%/day) penalties with statutory reductions.
