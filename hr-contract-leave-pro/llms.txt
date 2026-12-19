@@ -1,0 +1,15 @@
+# 근로계약·연차 뚝딱 2026·2027 (K-HR Contract & Leave Pro v1.0)
+> URL: https://ontechnologyco.github.io/hr-contract-leave-pro/
+> 100% Client-Side Korean HR & Small-Business Legal Compliance Web App (Zero Server Upload)
+
+## Core Features
+1. **MOEL Standard Labor Contract A4 PDF Generator**: Regular, Fixed-Term, Part-Time, and Freelancer (3.3%) presets with live Labor Standards Act Art. 17 mandatory field checklist, SVG employer seal, A4 print/PDF export, and JSON backup/restore.
+2. **2026 & 2027 Annual Leave & Unused Leave Allowance Calculator**: Labor Standards Act Art. 60 rules (<1 yr 1 day/month up to 11 days; 1+ yr 15 days +1 day every 2 yrs up to 25 days), hire-date vs fiscal-year (Jan 1) comparison, part-time pro-rata leave, and ordinary-wage unused leave allowance.
+3. **2026 -> 2027 Minimum Wage & Probation Compliance Auditor**: Verified against 2026 (10,320 KRW/h, 2,156,880 KRW/209h) and 2027 (10,700 KRW/h, 2,236,300 KRW/209h) official rates, Minimum Wage Act Art. 5(2) probation 10% reduction legality checks (contract >= 12 months, non-simple labor, <= 3 months), and Art. 54 statutory break checks.
+4. **Bulk Employee CSV HR Analyzer**: Audit entire staff rosters locally for 2027 minimum wage shortfalls, illegal probation deductions, and year-end unused annual leave payouts with UTF-8 BOM Excel CSV export.
+
+## Companion Korean SMB Tools
+- PaySlip Pro (임금명세서·4대보험): https://ontechnologyco.github.io/payslip-2026-pro/
+- K-Biz Invoice & Tax Pro (견적·거래명세서·부가세·3.3%): https://ontechnologyco.github.io/kbiz-invoice-tax-pro/
+- SellerMargin Pro (스마트스토어·쿠팡 마진): https://ontechnologyco.github.io/seller-margin-pro/
+- K-Biz n8n AI Automation Kit: https://ontechnologyco.github.io/n8n-kbiz-automation-kit/

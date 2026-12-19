@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>근로계약·연차 뚝딱 2026·2027 (K-HR Contract &amp; Leave Pro) — 표준근로계약서 PDF·연차수당·최저임금 진단</title>
+  <meta name="description" content="2026년(시급 10,320원) 및 2027년(시급 10,700원·월 2,236,300원) 최신 최저임금 완벽 반영! 고용노동부 표준근로계약서 A4 PDF 즉시 발급(정규직·기간제·알바·프리랜서), 입사일 vs 회계연도 연차·미사용 연차수당 계산기, 수습 10% 감액 적법성 및 전 직원 CSV 일괄 진단기. 100% 브라우저 로컬 처리." />
+  <meta property="og:title" content="근로계약·연차 뚝딱 2026·2027 (K-HR Contract &amp; Leave Pro)" />
+  <meta property="og:description" content="2026·2027 최저임금 검증 표준근로계약서 PDF 발급기 + 입사일/회계연도 연차수당 계산기 + 전 직원 CSV HR 진단기" />
+  <link rel="canonical" href="https://ontechnologyco.github.io/hr-contract-leave-pro/" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="container topbar-row">
+      <div class="brand">
+        <h1>근로계약·연차 뚝딱 2026·2027 <span style="font-weight:500;font-size:0.95rem;color:#93c5fd;">K-HR Pro v1.0</span></h1>
+        <p>고용노동부 표준근로계약서 A4 PDF 발급 · 연차/미사용 수당 · 2027 최저임금(10,700원) 위반·수습 적법성 진단</p>
+      </div>
+      <div class="badge-strip">
+        <span class="pill">2026 최저시급 10,320원</span>
+        <span class="pill pill-hot">2027 최저시급 10,700원 (+3.7%)</span>
+        <span class="pill">100% 브라우저 로컬 · 서버 전송 0%</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="suite-nav no-print" aria-label="소상공인 실무 도구 모음">
+    <div class="container">
+      <span class="suite-label">한국 소상공인·B2B 실무 뚝딱 시리즈:</span>
+      <a class="suite-link" href="../payslip-2026-pro/">월급뚝딱 (임금명세서·4대보험)</a>
+      <a class="suite-link" href="../kbiz-invoice-tax-pro/">세무·거래서류 뚝딱 (견적·부가세·3.3%)</a>
+      <a class="suite-link" href="../seller-margin-pro/">셀러마진 프로 (스마트스토어·쿠팡)</a>
+      <a class="suite-link" href="../n8n-kbiz-automation-kit/">K-Biz n8n 자동화 키트</a>
+      <a class="suite-link" href="../">전체 도구 허브</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="tabs no-print" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="contract" role="tab" aria-selected="true">1. 표준근로계약서 A4 PDF</button>
+      <button type="button" class="tab-btn" data-tab="leave" role="tab" aria-selected="false">2. 연차 · 미사용 연차수당</button>
+      <button type="button" class="tab-btn" data-tab="audit" role="tab" aria-selected="false">3. 2026→2027 최저임금·수습 진단</button>
+      <button type="button" class="tab-btn" data-tab="bulk" role="tab" aria-selected="false">4. 전 직원 일괄 CSV HR 진단</button>
+    </div>
+
+    <!-- TAB 1: Standard Labor Contract Builder -->
+    <section id="panel-contract" class="panel active">
+      <div class="grid-2">
+        <div class="card no-print">
+          <h2>계약서 입력 · 프리셋 선택</h2>
+          <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+            <button type="button" class="btn btn-sm" data-preset="regular">정규직 (2027)</button>
+            <button type="button" class="btn btn-sm" data-preset="parttime">알바·단시간 (주 20h)</button>
+            <button type="button" class="btn btn-sm" data-preset="fixed">기간제 (6개월)</button>
+            <button type="button" class="btn btn-sm" data-preset="freelancer">프리랜서 용역</button>
+          </div>
+
+          <div id="contract-audit-banner" class="status-box status-ok"></div>
+
+          <div class="form-grid">
+            <label class="field">적용 연도
+              <select id="c-year">
+                <option value="2027" selected>2027년 (10,700원)</option>
+                <option value="2026">2026년 (10,320원)</option>
+              </select>
+            </label>
+            <label class="field">계약 유형
+              <select id="c-type">
+                <option value="regular">표준근로계약서 (정규직)</option>
+                <option value="fixed">표준근로계약서 (기간제)</option>
+                <option value="parttime">단시간근로자 표준근로계약서 (알바)</option>
+                <option value="freelancer">프리랜서 업무위탁(용역) 계약서</option>
+              </select>
+            </label>
+            <label class="field">사업체명(사업주)
+              <input id="c-employer" type="text" value="온테크 커피 스튜디오" />
+            </label>
+            <label class="field">대표자 성명
+              <input id="c-ceo" type="text" value="홍길동" />
+            </label>
+            <label class="field form-full">사업장 소재지(근무장소)
+              <input id="c-workplace" type="text" value="서울특별시 강남구 테헤란로 123, 2층" />
+            </label>
+            <label class="field">근로자(수급인) 성명
+              <input id="c-employee" type="text" value="김민수" />
+            </label>
+            <label class="field">연락처
+              <input id="c-phone" type="text" value="010-1234-5678" />
+            </label>
+            <label class="field">근로개시일
+              <input id="c-start" type="date" value="2027-01-01" />
+            </label>
+            <label class="field">종료일 (정규직은 공란)
+              <input id="c-end" type="date" value="" />
+            </label>
+            <label class="field form-full">담당 업무 내용
+              <input id="c-duty" type="text" value="매장 운영, 고객 응대 및 재고 관리" />
+            </label>
+            <label class="field">주 소정근로시간 (시간)
+              <input id="c-weekly-hours" type="number" min="1" max="52" step="0.5" value="40" />
+            </label>
+            <label class="field">1일 근무시간 / 휴게(분)
+              <div style="display:flex;gap:6px;">
+                <input id="c-daily-hours" type="number" min="1" max="16" step="0.5" value="8" aria-label="1일 근무시간" />
+                <input id="c-break-min" type="number" min="0" max="180" step="10" value="60" aria-label="휴게시간 분" />
+              </div>
+            </label>
+            <label class="field">근무요일 및 시간
+              <input id="c-schedule" type="text" value="월~금 09:00~18:00 (휴게 12:00~13:00)" />
+            </label>
+            <label class="field">주휴일
+              <input id="c-holiday" type="text" value="매주 일요일" />
+            </label>
+            <label class="field">임금 형태
+              <select id="c-pay-type">
+                <option value="monthly" selected>월급 (원)</option>
+                <option value="hourly">시급 (원)</option>
+              </select>
+            </label>
+            <label class="field">임금 금액 (원)
+              <input id="c-pay-amount" type="number" min="0" step="1000" value="2400000" />
+            </label>
+            <label class="field">임금 지급일
+              <input id="c-pay-day" type="text" value="매월 10일 (근로자 명의 예금통장 입금)" />
+            </label>
+            <label class="field">계약 작성일
+              <input id="c-sign-date" type="date" value="2026-12-19" />
+            </label>
+          </div>
+
+          <div class="check-row">
+            <label><input id="c-probation" type="checkbox" /> 수습기간(3개월 90%)</label>
+            <label><input id="c-simple" type="checkbox" /> 단순노무직종</label>
+            <label><input id="c-seal" type="checkbox" checked /> 사업주 직인(SVG) 표시</label>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btn-print-contract" class="btn btn-primary">A4 인쇄 / PDF 저장</button>
+            <button type="button" id="btn-save-json" class="btn">JSON 저장</button>
+            <button type="button" id="btn-load-json" class="btn">JSON 불러오기</button>
+            <input id="file-load-json" type="file" accept="application/json" style="display:none;" />
+          </div>
+
+          <h3>근로기준법 제17조 필수기재 체크리스트</h3>
+          <div id="contract-checklist" class="check-row" style="gap:8px;"></div>
+        </div>
+
+        <div class="a4-sheet" id="contract-preview">
+          <h2 class="a4-title" id="pv-title">표 준 근 로 계 약 서</h2>
+          <p class="a4-intro" id="pv-intro"></p>
+          <table class="a4-table">
+            <tbody id="pv-tbody"></tbody>
+          </table>
+          <ol class="a4-clauses" id="pv-clauses"></ol>
+          <p class="a4-sign-date" id="pv-sign-date"></p>
+          <div class="a4-sign-grid">
+            <div class="a4-sign-box" id="pv-employer-box"></div>
+            <div class="a4-sign-box" id="pv-employee-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Annual Leave & Unused Leave Allowance -->
+    <section id="panel-leave" class="panel no-print">
+      <div class="grid-equal">
+        <div class="card">
+          <h2>2026·2027 연차유급휴가 · 미사용 수당 계산기</h2>
+          <div class="form-grid">
+            <label class="field">입사일
+              <input id="l-hire" type="date" value="2025-03-02" />
+            </label>
+            <label class="field">정산(계산) 기준일
+              <input id="l-ref" type="date" value="2026-12-31" />
+            </label>
+            <label class="field">주 소정근로시간
+              <input id="l-weekly" type="number" min="1" max="52" value="40" />
+            </label>
+            <label class="field">1일 소정근로시간
+              <input id="l-daily" type="number" min="1" max="12" value="8" />
+            </label>
+            <label class="field">월 통상임금 (원)
+              <input id="l-wage" type="number" min="0" step="10000" value="2800000" />
+            </label>
+            <label class="field">이미 사용한 연차 (일)
+              <input id="l-used" type="number" min="0" max="35" step="0.5" value="6" />
+            </label>
+          </div>
+          <div class="check-row">
+            <label><input id="l-size5" type="checkbox" checked /> 상시근로자 5인 이상 사업장</label>
+            <label><input id="l-att80" type="checkbox" checked /> 전년도 출근율 80% 이상</label>
+          </div>
+          <div id="leave-status" class="status-box status-ok" style="margin-top:12px;"></div>
+          <div class="kpi-grid" id="leave-kpis"></div>
+        </div>
+
+        <div class="card">
+          <h2>근속연수별 연차 발생표 (근로기준법 제60조)</h2>
+          <p style="font-size:0.84rem;color:#475569;margin-top:0;">
+            입사일 기준이 법정 원칙이며, 회계연도(1월 1일) 기준 운영 사업장도 퇴사 시 입사일 기준보다 불리하면 차액을 정산해야 합니다.
+          </p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>근속 구간</th>
+                  <th>연도</th>
+                  <th>발생 연차</th>
+                  <th>시간 환산</th>
+                  <th>법정 기준</th>
+                </tr>
+              </thead>
+              <tbody id="leave-schedule-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Minimum Wage & Probation Compliance Auditor -->
+    <section id="panel-audit" class="panel no-print">
+      <div class="grid-equal">
+        <div class="card">
+          <h2>2026→2027 최저임금 · 수습 감액 적법성 진단</h2>
+          <div class="form-grid">
+            <label class="field">검증 기준 연도
+              <select id="a-year">
+                <option value="2027" selected>2027년 (시급 10,700원 / 월 2,236,300원)</option>
+                <option value="2026">2026년 (시급 10,320원 / 월 2,156,880원)</option>
+              </select>
+            </label>
+            <label class="field">급여 지급 방식
+              <select id="a-pay-type">
+                <option value="monthly" selected>월급제</option>
+                <option value="hourly">시급제</option>
+              </select>
+            </label>
+            <label class="field">지급 금액 (원)
+              <input id="a-amount" type="number" min="0" step="1000" value="2156880" />
+            </label>
+            <label class="field">계약기간 (개월, 정규직 12 이상)
+              <input id="a-months" type="number" min="1" max="120" value="12" />
+            </label>
+            <label class="field">주 소정근로시간
+              <input id="a-weekly" type="number" min="1" max="52" value="40" />
+            </label>
+            <label class="field">1일 근무시간 / 휴게(분)
+              <div style="display:flex;gap:6px;">
+                <input id="a-daily" type="number" min="1" max="16" value="8" />
+                <input id="a-break" type="number" min="0" max="180" value="60" />
+              </div>
+            </label>
+          </div>
+          <div class="check-row">
+            <label><input id="a-probation" type="checkbox" /> 수습 10% 감액 적용</label>
+            <label><input id="a-simple" type="checkbox" /> 단순노무종사자(서빙·배달·편의점·청소 등)</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>진단 결과 및 2027년 1월 1일 인상 영향</h2>
+          <div id="audit-status" class="status-box status-ok"></div>
+          <div class="kpi-grid" id="audit-kpis"></div>
+          <ul id="audit-warnings" style="margin:8px 0 0;padding-left:18px;font-size:0.86rem;color:#b91c1c;"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Bulk CSV HR Analyzer -->
+    <section id="panel-bulk" class="panel no-print">
+      <div class="card">
+        <h2>전 직원 일괄 CSV HR 진단기 (2027 최저임금 · 수습 · 연차수당)</h2>
+        <p style="font-size:0.86rem;color:#475569;margin-top:0;">
+          CSV 컬럼: <code>직원명,고용형태,입사일,주근로시간,급여유형,급여액,수습여부,단순노무여부,미사용연차</code> (100% 브라우저 로컬 분석)
+        </p>
+        <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
+          <select id="b-year" style="width:auto;">
+            <option value="2027" selected>2027년 기준 (10,700원)</option>
+            <option value="2026">2026년 기준 (10,320원)</option>
+          </select>
+          <button type="button" id="btn-bulk-sample" class="btn">샘플 5명 불러오기</button>
+          <button type="button" id="btn-bulk-upload" class="btn">CSV 파일 열기</button>
+          <input id="file-bulk-csv" type="file" accept=".csv,text/csv,text/plain" style="display:none;" />
+          <button type="button" id="btn-bulk-run" class="btn btn-primary">일괄 진단 실행</button>
+          <button type="button" id="btn-bulk-export" class="btn btn-accent">결과 엑셀 CSV 다운로드</button>
+        </div>
+        <textarea id="b-csv" rows="6" placeholder="직원명,고용형태,입사일,주근로시간,급여유형,급여액,수습여부,단순노무여부,미사용연차"></textarea>
+
+        <div class="kpi-grid" id="bulk-kpis"></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>직원명</th>
+                <th>고용형태</th>
+                <th>주근로</th>
+                <th>환산 시급</th>
+                <th>월 환산 급여</th>
+                <th>2027 월 인상필요</th>
+                <th>미사용 연차수당</th>
+                <th>판정</th>
+                <th>비고 / 리스크</th>
+              </tr>
+            </thead>
+            <tbody id="bulk-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer no-print">
+      <p>
+        <strong>근로계약·연차 뚝딱 2026·2027 (K-HR Contract &amp; Leave Pro v1.0)</strong> ·
+        본 도구는 고용노동부 2026년(시급 10,320원)·2027년(시급 10,700원) 최저임금 고시 및 근로기준법 제17조·제54조·제55조·제60조를 기준으로 제작되었으며,
+        모든 입력 데이터는 브라우저 내에서만 처리됩니다. 개별 노무 분쟁·특수 직종은 관할 고용노동청 또는 공인노무사 확인을 권장합니다.
+      </p>
+    </footer>
+  </main>
+
+  <script src="./hr-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
