@@ -1,0 +1,21 @@
+# 연말정산 뚝딱 2026·2027 (K-YearEnd Tax Refund Pro v1.0)
+> URL: https://ontechnologyco.github.io/k-yearend-tax-pro/
+> Category: Practical Korean B2B / SMB HR & Employee Tax Software (100% Client-Side, Zero Server Upload)
+
+## Core Capabilities
+1. **2026 Year-End Settlement Refund Simulator (2027.01 Filing):**
+   - Full statutory 5-tier Earned Income Deduction (up to 20M KRW), 8-tier Progressive Income Tax (6%–45% + 10% Local Tax), and Earned Income Tax Credit caps (740k/660k/500k/200k KRW).
+   - **2026 Tax Law Updates:** Child-expanded credit card deduction base caps (`<=70M KRW`: 3.0M / 3.5M / 4.0M KRW; `>70M KRW`: 2.5M / 2.75M / 3.0M KRW), expanded child tax credits (250k / 550k / 950k+ KRW), monthly rent credit up to 10M KRW (weekend dual-income & 3+ children 100m2 relaxation), elementary arts/sports academy 15% education credit, and 500k KRW marriage tax credit.
+   - A4 PDF print report and local JSON save/load.
+2. **Pre-Dec 31 Last-Minute Tax-Saving Action Plan:**
+   - Automatically calculates remaining Pension/IRP 9M KRW cap savings (16.5% / 13.2%), Hometown Donation 100k KRW 100% refund + 30% gift, and Credit-to-Debit card 25% threshold switching.
+3. **Dual-Income Couple 16-Combination Optimizer:**
+   - Exhaustively searches all 16 allocations of children, dependents, medical, and education expenses between Spouse A and Spouse B to minimize combined tax.
+4. **SMB HR Bulk CSV Year-End Batch Simulator:**
+   - Paste or load employee CSV rows for instant company-wide refund/payable summary with UTF-8 BOM Excel CSV export.
+
+## Related Practical Korean SMB Tools
+- K-Payroll & Severance Pro: https://ontechnologyco.github.io/k-payroll-severance-pro/
+- K-HR Contract & Leave Pro: https://ontechnologyco.github.io/hr-contract-leave-pro/
+- K-Biz Invoice & Tax Pro: https://ontechnologyco.github.io/kbiz-invoice-tax-pro/
+- SellerMargin Pro v2.0: https://ontechnologyco.github.io/seller-margin-pro/
