@@ -1,0 +1,22 @@
+# 급여명세서·4대보험·퇴직금 뚝딱 2026·2027 (K-Payroll & Severance Pro v1.0)
+
+> 100% client-side Korean payroll, 2026 vs 2027 4대보험 net salary comparator, Labor Standards Act Art. 48 A4 PDF payslip generator, retirement severance & NTS retirement income tax calculator, and bulk CSV payroll ledger tool. Zero server uploads.
+
+## URL
+https://ontechnologyco.github.io/k-payroll-severance-pro/
+
+## Key Statutory Features (2026 & 2027 South Korea)
+- **2026 vs 2027 4대보험 요율**:
+  - National Pension (국민연금): 2026 9.5% (4.75% each) -> 2027 10.0% (5.0% each, statutory reform), cap 6,590,000 KRW.
+  - Health Insurance (건강보험): 7.19% (3.595% each, frozen in 2027).
+  - Long-Term Care (장기요양보험): 2026 13.14% of health insurance -> 2027 13.90%.
+  - Employment Insurance (고용보험 실업급여): 2026 1.8% (0.9% each) -> 2027 2.0% (1.0% each, with 1.8% freeze toggle).
+- **Tab 1 — A4 PDF Payslip Generator (근로기준법 제48조 제2항)**: Auto-generates legally required overtime/night/holiday calculation formulas, NTS 10-digit business registration checksum, SVG company seal, 7-point compliance checklist, JSON save/load, and A4 print/PDF.
+- **Tab 2 — 2026 vs 2027 Net Salary & Employer Total Cost Comparator**: Side-by-side worker net pay delta, employer 4-insurance + 1/12 severance reserve total labor cost, and 30M-100M KRW salary table.
+- **Tab 3 — Severance & Retirement Income Tax Calculator (근로자퇴직급여 보장법)**: Automatic Labor Standards Act Art. 2(2) average daily wage vs ordinary daily wage protection + NTS tenure deduction & converted pay progressive tax.
+- **Tab 4 — Bulk CSV Payroll Ledger**: Batch calculate all employees' 4-insurance, income tax, net pay, employer cost, and export Excel-safe UTF-8 BOM CSV.
+
+## Companion Tools
+- https://ontechnologyco.github.io/hr-contract-leave-pro/
+- https://ontechnologyco.github.io/kbiz-invoice-tax-pro/
+- https://ontechnologyco.github.io/seller-margin-pro/
