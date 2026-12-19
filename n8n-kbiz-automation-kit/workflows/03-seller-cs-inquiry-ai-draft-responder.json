@@ -1,0 +1,209 @@
+{
+  "id": "kbiz-wf-03-cs-ai-responder",
+  "name": "03. 고객 CS·교환/반품 자동 분류 & AI 맞춤 답변 초안 생성",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "CS 문의 Webhook 접수",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        260
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kbiz-cs-intake",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "n2",
+      "name": "CS 유형·긴급도 1차 분류",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Classify Korean customer inquiry urgency & build polite draft context\nconst body = $input.first().json;\nconst text = String(body.message || body.body?.message || '');\nconst urgentKeywords = ['환불', '파손', '오배송', '불량', '취소', '클레임', '신고'];\nconst isUrgent = urgentKeywords.some(k => text.includes(k));\nconst category = text.includes('배송') ? '배송문의'\n  : (text.includes('교환') || text.includes('반품') || text.includes('환불')) ? '교환/반품'\n  : text.includes('영수증') || text.includes('세금계산서') ? '증빙/정산'\n  : '일반상품문의';\n\nreturn [{\n  json: {\n    customerName: body.customerName || '고객',\n    orderNo: body.orderNo || 'N/A',\n    category,\n    isUrgent,\n    originalMessage: text,\n    receivedAtKst: new Date().toISOString()\n  }\n}];"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "AI 정중한 한국어 답변 초안 작성",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENAI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: '당신은 한국 이커머스 브랜드의 친절한 CS 매니저입니다. 3~5문장으로 정중하고 명확한 답변 초안을 작성하세요.' }, { role: 'user', content: `유형: ${$json.category}\n주문번호: ${$json.orderNo}\n문의내용: ${$json.originalMessage}` }] }) }}"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "긴급 클레임 여부 분기",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('CS 유형·긴급도 1차 분류').item.json.isUrgent }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "name": "텔레그램 긴급 CS 즉시 알림",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1240,
+        180
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=[긴급 CS 접수]\n유형: {{ $('CS 유형·긴급도 1차 분류').item.json.category }}\n주문: {{ $('CS 유형·긴급도 1차 분류').item.json.orderNo }}\nAI 초안:\n{{ $json.choices[0].message.content }}"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Google Sheets CS 티켓 아카이브",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1240,
+        360
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CS_LOG_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "CSTickets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "CS 문의 Webhook 접수": {
+      "main": [
+        [
+          {
+            "node": "CS 유형·긴급도 1차 분류",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CS 유형·긴급도 1차 분류": {
+      "main": [
+        [
+          {
+            "node": "AI 정중한 한국어 답변 초안 작성",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 정중한 한국어 답변 초안 작성": {
+      "main": [
+        [
+          {
+            "node": "긴급 클레임 여부 분기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "긴급 클레임 여부 분기": {
+      "main": [
+        [
+          {
+            "node": "텔레그램 긴급 CS 즉시 알림",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets CS 티켓 아카이브",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets CS 티켓 아카이브",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "kbiz-n8n-automation-kit-v1"
+  },
+  "tags": [
+    {
+      "name": "K-Biz"
+    },
+    {
+      "name": "CS"
+    },
+    {
+      "name": "AI"
+    },
+    {
+      "name": "CustomerSupport"
+    }
+  ]
+}

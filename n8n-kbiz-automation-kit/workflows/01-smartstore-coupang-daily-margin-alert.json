@@ -1,0 +1,211 @@
+{
+  "id": "kbiz-wf-01-seller-margin",
+  "name": "01. 스마트스토어·쿠팡 일일 순마진 집계 & 텔레그램 알림",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "매일 21시 KST 실행",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        260
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Google Sheets 주문 시트 조회",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        420,
+        260
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.SELLER_ORDERS_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "DailyOrders"
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "name": "2026 채널별 순마진·부가세 계산",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// 2026 SmartStore (5.83%) & Coupang (10.8%) Daily Net Margin Calculator\nconst MARGIN_ALERT_THRESHOLD = 15;\nconst VAT_RATE = 0.10;\nconst FEE_RATES = { smartstore: 0.0583, coupang: 0.108, coupang_rocket: 0.108 };\n\nconst orders = $input.all().map(item => item.json);\nlet totalRev = 0;\nlet totalNet = 0;\nconst alerts = [];\n\nfor (const o of orders) {\n  const qty = Number(o.qty || 1);\n  const salePrice = Number(o.salePrice || 0) * qty;\n  const cost = Number(o.unitCost || 0) * qty;\n  const shipping = Number(o.shippingCost || 3000);\n  const adSpend = Number(o.adSpend || 0);\n  const ch = String(o.channel || 'smartstore').toLowerCase();\n  const feeRate = FEE_RATES[ch] ?? 0.08;\n  const platformFee = Math.round(salePrice * feeRate);\n  const vat = Math.round((salePrice - cost) * (VAT_RATE / (1 + VAT_RATE)));\n  const netProfit = salePrice - cost - platformFee - shipping - adSpend - Math.max(0, vat);\n  const marginPct = salePrice > 0 ? Number(((netProfit / salePrice) * 100).toFixed(1)) : 0;\n  totalRev += salePrice;\n  totalNet += netProfit;\n  if (marginPct < MARGIN_ALERT_THRESHOLD) {\n    alerts.push(`${o.productName || 'SKU'} (${ch}): 마진 ${marginPct}% (${netProfit.toLocaleString('ko-KR')}원)`);\n  }\n}\n\nconst overallMargin = totalRev > 0 ? Number(((totalNet / totalRev) * 100).toFixed(1)) : 0;\nreturn [{\n  json: {\n    dateKst: new Date().toISOString().slice(0, 10),\n    orderCount: orders.length,\n    totalRev,\n    totalNet,\n    overallMargin,\n    hasAlert: alerts.length > 0,\n    alertSummary: alerts.length ? alerts.join('\\n') : '모든 상품 목표 마진 충족',\n    telegramText: `[셀러 일일 정산 리포트]\\n주문수: ${orders.length}건\\n총매출: ${totalRev.toLocaleString('ko-KR')}원\\n순이익: ${totalNet.toLocaleString('ko-KR')}원 (${overallMargin}%)\\n주의 SKU:\\n${alerts.length ? alerts.join('\\n') : '없음'}`\n  }\n}];"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "저마진 경고 여부 분기",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.hasAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "name": "텔레그램 일일 정산 리포트 발송",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1220,
+        180
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.telegramText }}"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Google Sheets 일일 정산 장부 기록",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1220,
+        360
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.SELLER_ORDERS_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "MarginLedger"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "매일 21시 KST 실행": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets 주문 시트 조회",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets 주문 시트 조회": {
+      "main": [
+        [
+          {
+            "node": "2026 채널별 순마진·부가세 계산",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2026 채널별 순마진·부가세 계산": {
+      "main": [
+        [
+          {
+            "node": "저마진 경고 여부 분기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "저마진 경고 여부 분기": {
+      "main": [
+        [
+          {
+            "node": "텔레그램 일일 정산 리포트 발송",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets 일일 정산 장부 기록",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets 일일 정산 장부 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "kbiz-n8n-automation-kit-v1"
+  },
+  "tags": [
+    {
+      "name": "K-Biz"
+    },
+    {
+      "name": "Seller"
+    },
+    {
+      "name": "SmartStore"
+    },
+    {
+      "name": "Coupang"
+    }
+  ]
+}

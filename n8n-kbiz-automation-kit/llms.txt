@@ -1,0 +1,18 @@
+# K-Biz n8n AI Automation Kit v1.0.0
+URL: https://ontechnologyco.github.io/n8n-kbiz-automation-kit/
+Publisher: OnTechnologyCo
+Category: Practical B2B / Korean SMB & E-Commerce Seller Automation
+
+## Summary
+Free, 100% browser-local interactive hub providing 5 schema-validated, import-ready n8n v1.x JSON workflow templates tailored for Korean SmartStore/Coupang sellers, small businesses, and B2B teams, plus a custom JSON parameter builder and an n8n vs Make vs Zapier monthly cost & labor ROI simulator.
+
+## Included Workflows (dist/kbiz-n8n-automation-kit-v1.0.0.zip)
+1. 01-smartstore-coupang-daily-margin-alert.json — Daily 2026 SmartStore (5.83%) & Coupang (10.8%) net margin & 10% VAT rollup with Telegram low-margin alert and Google Sheets ledger.
+2. 02-korean-tax-invoice-receipt-vat-tracker.json — Gmail Korean tax invoice/receipt AI JSON extraction, 10% VAT cross-check, and purchase VAT ledger append.
+3. 03-seller-cs-inquiry-ai-draft-responder.json — Customer inquiry urgency classifier, polite Korean AI draft reply generator, Telegram urgent claim alert, and CS ticket log.
+4. 04-b2b-quote-invoice-followup-automation.json — B2B quote webhook with auto quote number (Q-YYYYMMDD-NNN) & 10% VAT HTML email, plus 72-hour automatic follow-up and CRM alert.
+5. 05-korean-business-news-competitor-briefing.json — Weekday 08:00 KST Google News KR RSS deduplication, keyword filtering, and 3-bullet AI executive briefing via Telegram.
+
+## Related Practical Tools
+- SellerMargin Pro v2.0: https://ontechnologyco.github.io/seller-margin-pro/
+- PaySlip Pro 2026-2027 (월급뚝딱): https://ontechnologyco.github.io/payslip-2026-pro/

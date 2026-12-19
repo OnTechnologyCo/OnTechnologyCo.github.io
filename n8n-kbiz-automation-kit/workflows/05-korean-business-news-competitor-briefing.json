@@ -1,0 +1,162 @@
+{
+  "id": "kbiz-wf-05-morning-news-briefing",
+  "name": "05. 매일 오전 8시 업계·경쟁사 뉴스 AI 3줄 요약 브리핑",
+  "active": false,
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "매일 오전 8시 KST 실행",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        260
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Google News KR RSS 수집",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        260
+      ],
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=%EC%9D%B4%EC%BB%A4%EB%A8%B8%EC%8A%A4+OR+AI+%EC%9E%90%EB%8F%99%ED%99%94&hl=ko&gl=KR&ceid=KR:ko"
+      }
+    },
+    {
+      "id": "n3",
+      "name": "중복 제거 & 핵심 키워드 필터",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Deduplicate RSS headlines and keep top 8 relevant industry items\nconst keywords = ['AI', '자동화', '스마트스토어', '쿠팡', '이커머스', 'SaaS', '소상공인'];\nconst items = $input.all().map(i => i.json);\nconst seen = new Set();\nconst filtered = [];\n\nfor (const it of items) {\n  const title = String(it.title || '').trim();\n  const link = String(it.link || '').trim();\n  if (!title || seen.has(title)) continue;\n  seen.add(title);\n  const matched = keywords.some(k => title.toLowerCase().includes(k.toLowerCase()));\n  filtered.push({ title, link, matched });\n}\n\nfiltered.sort((a, b) => Number(b.matched) - Number(a.matched));\nconst top = filtered.slice(0, 8);\nconst digestInput = top.map((x, idx) => `${idx + 1}. ${x.title} (${x.link})`).join('\\n');\n\nreturn [{\n  json: {\n    count: top.length,\n    digestInput: digestInput || '수집된 신규 기사가 없습니다.'\n  }\n}];"
+      }
+    },
+    {
+      "id": "n4",
+      "name": "AI 경영진용 3줄 브리핑 요약",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENAI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: '한국 중소기업 대표/셀러를 위해 오늘의 핵심 뉴스를 3개 불릿과 1줄 액션 아이템으로 간결하게 요약하세요.' }, { role: 'user', content: $json.digestInput }] }) }}"
+      }
+    },
+    {
+      "id": "n5",
+      "name": "텔레그램 모닝 브리핑 전송",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1220,
+        260
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=[오늘의 K-Biz AI 모닝 브리핑]\n{{ $json.choices[0].message.content }}"
+      }
+    }
+  ],
+  "connections": {
+    "매일 오전 8시 KST 실행": {
+      "main": [
+        [
+          {
+            "node": "Google News KR RSS 수집",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google News KR RSS 수집": {
+      "main": [
+        [
+          {
+            "node": "중복 제거 & 핵심 키워드 필터",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "중복 제거 & 핵심 키워드 필터": {
+      "main": [
+        [
+          {
+            "node": "AI 경영진용 3줄 브리핑 요약",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 경영진용 3줄 브리핑 요약": {
+      "main": [
+        [
+          {
+            "node": "텔레그램 모닝 브리핑 전송",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "kbiz-n8n-automation-kit-v1"
+  },
+  "tags": [
+    {
+      "name": "K-Biz"
+    },
+    {
+      "name": "News"
+    },
+    {
+      "name": "Briefing"
+    },
+    {
+      "name": "AI"
+    }
+  ]
+}
