@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>주문서·택배송장·CS 뚝딱 프로 v1.0 | 스마트스토어·쿠팡 100% 로컬 발주·송장변환기</title>
+  <meta name="description" content="스마트스토어·쿠팡·11번가·G마켓 주문서를 100% 브라우저 로컬에서 합포장·제주도서산간 판별·CJ대한통운/우체국/한진/로젠/롯데 택배 송장 CSV로 변환하고, 송장번호 역매칭·반품 손익 계산·CS 매크로까지 해결하는 무료 셀러 실무 도구." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-seller-order-waybill-pro/" />
+  <meta property="og:title" content="주문서·택배송장·CS 뚝딱 프로 v1.0 (K-Seller Order & Waybill Pro)" />
+  <meta property="og:description" content="고객 개인정보(주소·전화번호) 서버 전송 ZERO! 멀티마켓 주문서 취합·합포장·제주도서산간 자동판별·택배사 6종 변환·송장 역매칭·반품손익·CS 매크로." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/k-seller-order-waybill-pro/" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-primary">100% 브라우저 로컬 처리</span>
+          <span class="badge badge-safe">개인정보 서버 전송 ZERO</span>
+          <span class="badge badge-free">완전 무료 · UTF-8 BOM 엑셀 호환</span>
+        </div>
+        <h1>주문서 · 택배송장 · CS 뚝딱 프로 <span class="ver">v1.0</span></h1>
+        <p class="subtitle">
+          스마트스토어 · 쿠팡 Wing · 11번가 · G마켓/옥션 주문서를 붙여넣거나 CSV 업로드만으로
+          <strong>합포장 · 제주/도서산간 판별 · 6대 택배사/발주서 변환 · 송장번호 역매칭 · 반품 손익 · CS 응대</strong>까지 한 번에 끝내세요.
+        </p>
+      </div>
+      <div class="hero-links">
+        <a class="btn-outline" href="https://ontechnologyco.github.io/">← 전체 셀러 도구 허브</a>
+        <a class="btn-outline" href="https://ontechnologyco.github.io/k-seller-ad-seo-pro/">광고·ROAS·SEO 프로</a>
+        <a class="btn-outline" href="https://ontechnologyco.github.io/seller-margin-pro/">셀러마진 프로</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-bar">
+    <div class="container tab-list" role="tablist">
+      <button class="tab-btn active" data-tab="tab-orders" role="tab" aria-selected="true">1. 주문서 취합 · 택배변환</button>
+      <button class="tab-btn" data-tab="tab-tracking" role="tab" aria-selected="false">2. 송장번호 역매칭 (발송처리)</button>
+      <button class="tab-btn" data-tab="tab-return" role="tab" aria-selected="false">3. 반품 · 교환 손익 계산기</button>
+      <button class="tab-btn" data-tab="tab-cs" role="tab" aria-selected="false">4. 셀러 CS 매크로 12종</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- TAB 1: ORDER CONVERTER -->
+    <section id="tab-orders" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>1단계. 마켓 주문서 붙여넣기 또는 CSV/TSV 업로드</h2>
+          <div class="btn-group">
+            <button id="btn-sample-ss" class="btn btn-sm btn-secondary">스마트스토어 샘플 불러오기</button>
+            <button id="btn-sample-cp" class="btn btn-sm btn-secondary">쿠팡 Wing 샘플 불러오기</button>
+            <label class="btn btn-sm btn-outline file-label">
+              CSV/TSV 파일 열기
+              <input id="order-file-input" type="file" accept=".csv,.tsv,.txt" hidden />
+            </label>
+            <button id="btn-clear-orders" class="btn btn-sm btn-ghost">초기화</button>
+          </div>
+        </div>
+        <textarea id="order-input" rows="7" placeholder="스마트스토어 / 쿠팡 / 11번가 / G마켓 엑셀(CSV/TSV)에서 복사해 붙여넣거나 위 샘플 버튼을 눌러 바로 체험해보세요. (모든 데이터는 내 PC 브라우저에서만 처리됩니다)"></textarea>
+
+        <div class="controls-grid">
+          <label class="toggle-box">
+            <input type="checkbox" id="chk-bundle" checked />
+            <span>동일 수취인 + 연락처 + 주소 <strong>자동 합포장</strong></span>
+          </label>
+          <div class="inline-field">
+            <label for="inp-jeju-fee">제주 추가비(원)</label>
+            <input type="number" id="inp-jeju-fee" value="3000" step="500" min="0" />
+          </div>
+          <div class="inline-field">
+            <label for="inp-island-fee">도서산간 추가비(원)</label>
+            <input type="number" id="inp-island-fee" value="5000" step="500" min="0" />
+          </div>
+          <div class="inline-field">
+            <label for="sel-courier">출력 양식</label>
+            <select id="sel-courier">
+              <option value="cj">CJ대한통운 (CNPlus)</option>
+              <option value="epost">우체국택배 (계약소포)</option>
+              <option value="hanjin">한진택배 (N-Focus)</option>
+              <option value="logen">로젠택배 (iLogen)</option>
+              <option value="lotte">롯데택배</option>
+              <option value="purchase">위탁·공급처 발주서 표준</option>
+            </select>
+          </div>
+          <button id="btn-parse-orders" class="btn btn-primary">주문서 분석 · 변환 실행</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="order-kpi-grid">
+        <div class="kpi-card"><span class="kpi-label">감지된 채널</span><strong id="kpi-channel">-</strong></div>
+        <div class="kpi-card"><span class="kpi-label">원본 주문 건수</span><strong id="kpi-raw">0건</strong></div>
+        <div class="kpi-card"><span class="kpi-label">출고 송장 수</span><strong id="kpi-ship">0건</strong></div>
+        <div class="kpi-card accent"><span class="kpi-label">합포장 절감 박스</span><strong id="kpi-saved">0박스</strong></div>
+        <div class="kpi-card warn"><span class="kpi-label">제주 / 도서산간</span><strong id="kpi-remote">0 / 0건</strong></div>
+        <div class="kpi-card warn"><span class="kpi-label">예상 추가운임 합계</span><strong id="kpi-extra">0원</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>2단계. 변환 결과 미리보기 및 엑셀(CSV) 다운로드</h2>
+          <div class="btn-group">
+            <button id="btn-download-courier" class="btn btn-primary">선택 택배사 CSV 다운로드 (UTF-8 BOM)</button>
+            <button id="btn-copy-courier" class="btn btn-secondary">표 내용 복사 (TSV)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="shipment-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>상태/경고</th>
+                <th>수취인</th>
+                <th>연락처</th>
+                <th>우편번호</th>
+                <th>배송지 주소</th>
+                <th>품목명 / 옵션</th>
+                <th>수량</th>
+                <th>배송메세지</th>
+                <th>주문번호</th>
+              </tr>
+            </thead>
+            <tbody id="shipment-tbody">
+              <tr><td colspan="10" class="empty-cell">주문서를 입력하거나 샘플 버튼을 눌러 분석을 실행하세요.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRACKING REVERSE MATCHER -->
+    <section id="tab-tracking" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>택배사 송장출력 파일 → 스마트스토어/쿠팡 발송처리 역매칭</h2>
+          <div class="btn-group">
+            <button id="btn-sample-tracking" class="btn btn-sm btn-secondary">샘플 송장 데이터 불러오기</button>
+            <label class="btn btn-sm btn-outline file-label">
+              송장 CSV 열기
+              <input id="tracking-file-input" type="file" accept=".csv,.tsv,.txt" hidden />
+            </label>
+          </div>
+        </div>
+        <p class="hint">
+          1번 탭에서 불러온 원본 주문서와 택배사에서 발급받은 송장 목록을 <strong>주문번호 → 수취인+연락처 → 뒷4자리</strong> 순으로 자동 매칭합니다.
+          합포장된 주문도 자동으로 개별 상품주문번호로 분리해 스마트스토어/쿠팡 일괄발송 양식으로 내보냅니다.
+        </p>
+        <textarea id="tracking-input" rows="6" placeholder="택배사 프로그램에서 내보낸 송장번호 CSV/TSV를 붙여넣으세요 (받는분성명, 전화번호, 택배사, 운송장번호, 고객주문번호 등)"></textarea>
+
+        <div class="controls-grid">
+          <div class="inline-field">
+            <label for="sel-default-courier">기본 택배사명</label>
+            <select id="sel-default-courier">
+              <option value="CJ대한통운">CJ대한통운</option>
+              <option value="우체국택배">우체국택배</option>
+              <option value="한진택배">한진택배</option>
+              <option value="로젠택배">로젠택배</option>
+              <option value="롯데택배">롯데택배</option>
+            </select>
+          </div>
+          <div class="inline-field">
+            <label for="sel-dispatch-market">발송처리 마켓 양식</label>
+            <select id="sel-dispatch-market">
+              <option value="smartstore">스마트스토어 일괄발송 CSV</option>
+              <option value="coupang">쿠팡 Wing 송장등록 CSV</option>
+            </select>
+          </div>
+          <button id="btn-match-tracking" class="btn btn-primary">송장번호 역매칭 실행</button>
+          <button id="btn-download-dispatch" class="btn btn-secondary">마켓 발송처리 CSV 다운로드</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><span class="kpi-label">원본 주문 수</span><strong id="tk-total">0건</strong></div>
+        <div class="kpi-card accent"><span class="kpi-label">매칭 성공</span><strong id="tk-matched">0건</strong></div>
+        <div class="kpi-card warn"><span class="kpi-label">미매칭 (확인필요)</span><strong id="tk-unmatched">0건</strong></div>
+        <div class="kpi-card"><span class="kpi-label">매칭률</span><strong id="tk-rate">0%</strong></div>
+      </div>
+
+      <div class="card">
+        <h3>매칭 결과 상세</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>매칭상태</th>
+                <th>상품주문번호</th>
+                <th>수취인</th>
+                <th>연락처</th>
+                <th>택배사</th>
+                <th>송장번호</th>
+                <th>상품명</th>
+              </tr>
+            </thead>
+            <tbody id="tracking-tbody">
+              <tr><td colspan="7" class="empty-cell">1번 탭에 주문서를 먼저 불러온 뒤 송장 데이터를 매칭해보세요.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RETURN / EXCHANGE CALCULATOR -->
+    <section id="tab-return" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>반품 · 교환 · 취소 조건 입력</h2>
+          <div class="form-grid">
+            <label>
+              <span>판매가 (원)</span>
+              <input type="number" id="ret-sale" value="29900" step="100" />
+            </label>
+            <label>
+              <span>상품 매입원가 (원)</span>
+              <input type="number" id="ret-cost" value="12000" step="100" />
+            </label>
+            <label>
+              <span>마켓 수수료율 (%)</span>
+              <input type="number" id="ret-fee" value="5.85" step="0.1" />
+            </label>
+            <label>
+              <span>반품 귀책 사유</span>
+              <select id="ret-reason">
+                <option value="buyer_remorse">구매자 단순변심 (고객 부담)</option>
+                <option value="seller_fault">불량 · 파손 · 오배송 (판매자 부담)</option>
+              </select>
+            </label>
+            <label>
+              <span>초도 배송 조건</span>
+              <select id="ret-free-ship">
+                <option value="true">무료배송 상품 (반품 시 왕복 차감)</option>
+                <option value="false">유료배송 상품 (초도비 고객 선결제)</option>
+              </select>
+            </label>
+            <label>
+              <span>고객 결제 초도배송비 (원)</span>
+              <input type="number" id="ret-init-ship" value="3000" step="500" />
+            </label>
+            <label>
+              <span>실제 출고 택배비 (원)</span>
+              <input type="number" id="ret-real-out" value="2800" step="100" />
+            </label>
+            <label>
+              <span>실제 회수 택배비 (원)</span>
+              <input type="number" id="ret-real-in" value="3000" step="100" />
+            </label>
+            <label>
+              <span>고객 청구 반품배송비 (원)</span>
+              <input type="number" id="ret-buyer-fee" value="6000" step="500" />
+            </label>
+            <label>
+              <span>제주/도서산간 편도 추가비 (원)</span>
+              <input type="number" id="ret-zone-extra" value="0" step="500" />
+            </label>
+            <label>
+              <span>회수 상품 재판매 가능 여부</span>
+              <select id="ret-resell">
+                <option value="true">재판매 가능 (재포장비만 발생)</option>
+                <option value="false">훼손/폐기 (매입원가 전액 손실)</option>
+              </select>
+            </label>
+            <label>
+              <span>검수 · 재포장 부자재비 (원)</span>
+              <input type="number" id="ret-repack" value="500" step="100" />
+            </label>
+          </div>
+          <button id="btn-calc-return" class="btn btn-primary full-width">반품 정산 · 손익 계산하기</button>
+        </div>
+
+        <div class="card result-card">
+          <h2>반품 정산 및 셀러 실손익 분석</h2>
+          <div class="result-highlight">
+            <span>셀러 최종 순손익 영향</span>
+            <strong id="res-net-impact">-300원</strong>
+          </div>
+          <p id="res-verdict" class="verdict-box">계산 결과가 여기에 표시됩니다.</p>
+          <dl class="metric-list">
+            <div><dt>고객 총 결제금액</dt><dd id="res-paid">0원</dd></div>
+            <div><dt>반품배송비 차감액</dt><dd id="res-deduct">0원</dd></div>
+            <div class="strong-row"><dt>고객 최종 환불 예정액</dt><dd id="res-refund">0원</dd></div>
+            <div><dt>셀러 실제 왕복 물류비</dt><dd id="res-logistics">0원</dd></div>
+            <div><dt>고객 부담 회수 배송비</dt><dd id="res-recovered">0원</dd></div>
+            <div><dt>순 물류비 차액(손실)</dt><dd id="res-net-logi">0원</dd></div>
+            <div><dt>재고/재포장 손실</dt><dd id="res-inv-loss">0원</dd></div>
+            <div><dt>마켓 수수료 환급(참고)</dt><dd id="res-fee-refund">0원</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CS MACRO STUDIO -->
+    <section id="tab-cs" class="tab-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>1. 고객 · 주문 정보 입력 (실시간 치환)</h2>
+          <div class="form-grid">
+            <label><span>스토어명</span><input type="text" id="cs-store" value="온테크 스토어" /></label>
+            <label><span>고객명</span><input type="text" id="cs-customer" value="김민수" /></label>
+            <label><span>상품명</span><input type="text" id="cs-product" value="무선 탁상용 가습기" /></label>
+            <label><span>주문번호</span><input type="text" id="cs-orderid" value="202612200011" /></label>
+            <label><span>택배사</span><input type="text" id="cs-courier" value="CJ대한통운" /></label>
+            <label><span>송장번호</span><input type="text" id="cs-tracking" value="6510-1111-2222" /></label>
+            <label><span>예상출고일</span><input type="text" id="cs-shipdate" value="내일 오후 4시 이전" /></label>
+            <label><span>추가배송비(원)</span><input type="text" id="cs-extra" value="3,000" /></label>
+            <label><span>반품배송비(원)</span><input type="text" id="cs-returnfee" value="6,000" /></label>
+            <label>
+              <span>응대 톤앤매너</span>
+              <select id="cs-tone">
+                <option value="polite">정중 · 신뢰형 (기본 권장)</option>
+                <option value="friendly">친근 · 부드러운 톡톡형</option>
+                <option value="official">간결 · 공식 안내형</option>
+              </select>
+            </label>
+          </div>
+          <h3 class="mt-16">2. CS 상황 선택 (12종)</h3>
+          <div id="cs-template-list" class="chip-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 id="cs-preview-title">완성된 CS 응대 문구</h2>
+            <button id="btn-copy-cs" class="btn btn-primary">문구 원클릭 복사</button>
+          </div>
+          <textarea id="cs-output" rows="12" readonly></textarea>
+          <p class="hint mt-8">네이버 톡톡, 쿠팡 윙 고객문의, 문자(SMS)에 바로 붙여넣어 사용하세요. 위 입력란을 수정하면 문구가 즉시 갱신됩니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>주문서·택배송장·CS 뚝딱 프로 v1.0</strong> — 100% 클라이언트 로컬 실행 (서버 전송·저장 없음)
+      </div>
+      <div class="footer-links">
+        <a href="https://ontechnologyco.github.io/">OnTechnologyCo Hub</a>
+        <a href="https://ontechnologyco.github.io/k-import-cost-pro/">수입원가·관부가세 프로</a>
+        <a href="https://ontechnologyco.github.io/k-seller-ad-seo-pro/">광고·ROAS·SEO 프로</a>
+        <a href="./llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="./order-waybill-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
