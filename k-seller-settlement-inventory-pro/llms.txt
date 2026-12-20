@@ -1,0 +1,29 @@
+# 정산대사·재고발주·현금흐름 뚝딱 프로 v1.0 (K-Seller Settlement, Inventory & Cashflow Pro)
+
+> 100% browser-local (zero server upload) Korean e-commerce settlement reconciliation, SKU safety stock / reorder point (ROP) purchase order generator, Coupang Rocket Growth fulfillment & long-term storage simulator, and monthly P&L / cashflow working-capital calculator.
+
+## Live URL
+- https://ontechnologyco.github.io/k-seller-settlement-inventory-pro/
+
+## Core Capabilities
+1. **Multi-Market Settlement CSV Reconciliation & Anomaly Detection**
+   - Auto-detects Korean/English CSV & TSV headers from Naver SmartStore, Coupang Wing/Rocket Growth, 11st, and Gmarket.
+   - Detects negative payouts, 0-KRW held/missing payouts, excessive effective fee rates, calculation mismatches, duplicate order IDs, and cross-matches against order lists to catch unsettled orders.
+   - Exports UTF-8 BOM Excel-safe anomaly reports.
+2. **SKU Safety Stock, Reorder Point (ROP) & Purchase Order Generator**
+   - Computes stockout D-Day, Z-score safety stock (90%/95%/98%/99% service levels), reorder point, MOQ-rounded order quantities, ABC revenue grades, and dead/overstock warnings.
+   - Exports supplier-grouped purchase order CSV (UTF-8 BOM).
+3. **Coupang Rocket Growth Fulfillment & Long-Term Storage Simulator**
+   - Classifies size tier (XS/S/M/L/XL) from LxWxH (cm) and weight (kg), calculates VAT-inclusive fulfillment + category fees + tiered 31/61/91/181+ day long-term storage surcharges and break-even holding days.
+4. **Monthly Seller P&L, VAT Reserve & Cash Conversion Cycle (CCC) Simulator**
+   - Calculates gross profit, contribution margin, operating profit, break-even monthly revenue (BEP), general vs simplified taxpayer monthly VAT reserve, required working capital, and annualized factoring (선정산) APR.
+
+## Privacy & Security
+- Runs 100% client-side in the browser. Sensitive revenue, settlement, and supplier cost CSVs never leave the user's device.
+
+## Related K-Seller Tools
+- Hub: https://ontechnologyco.github.io/
+- Order & Waybill Pro: https://ontechnologyco.github.io/k-seller-order-waybill-pro/
+- Ad ROAS & SEO Pro: https://ontechnologyco.github.io/k-seller-ad-seo-pro/
+- Import & Customs Cost Pro: https://ontechnologyco.github.io/k-import-cost-pro/
+- VAT Filing Pro: https://ontechnologyco.github.io/k-vat-filing-pro/
