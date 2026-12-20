@@ -1,0 +1,25 @@
+# 광고·ROAS·상품명 SEO 뚝딱 프로 (K-Seller Ad ROAS & SEO Pro v1.0)
+URL: https://ontechnologyco.github.io/k-seller-ad-seo-pro/
+Publisher: OnTechnologyCo (https://ontechnologyco.github.io/)
+
+## Summary
+100% browser-local (zero server upload, zero external CDN, zero login) Korean e-commerce advertising ROAS, Max CPC, CSV/TSV wasted-spend diagnostics, SmartStore/Coupang product title SEO auditor, and promotion/bundle margin defense studio.
+
+## Core Modules
+1. Break-even ROAS & Max CPC Calculator (`calcBreakEvenRoas`):
+   - Presets for Naver SmartStore (5.85%), Coupang Wing (11.88%), Coupang Rocket Growth (14.5%), Gmarket/Auction/11st (13.0%), Own Mall PG (3.3%).
+   - Accurate Korean General vs Simplified taxpayer VAT treatment (including 1.1x unrecoverable 10% ad VAT for simplified taxpayers), return loss rate, target margin ROAS/ACOS/CPA/Max CPC, and interactive CVR x CPC profit matrix.
+2. Coupang & Naver Ad CSV/TSV Bulk Diagnostics (`analyzeAdCsv`):
+   - Client-side RFC-4180 CSV/TSV parser for Korean ad reports (keyword/campaign, impressions, clicks, spend, conversions, revenue).
+   - Auto-classifies every keyword into STOP_LOSS, REDUCE_BID, MAINTAIN, SCALE_UP, or LOW_DATA, calculates total wasted spend, copies negative-keyword lists in 1 click, and exports UTF-8 BOM CSV for Excel.
+3. SmartStore & Coupang Product Title SEO Auditor & Cleaner (`auditProductTitle`):
+   - Checks ideal length (50/60 chars, 100 hard limit), mobile first-25-char truncation preview, duplicate keyword abuse, Korean prohibited/exaggeration/IP-risk/promo-abuse words, special characters, 0-100 SEO score, 1-click cleaned title, and keyword combinator.
+4. Promotion, Coupon & Bundle (1+1 / 2+1 / Free Shipping) Margin Defense Simulator (`simulatePromoBundles`):
+   - Compares 9 promo scenarios (5%~20% coupon, 2-pack combined shipping, gift promo, 2+1, 1+1) with per-order net profit, break-even ROAS, and required sales volume lift (%) to defend baseline profit.
+
+## Related Practical Seller Tools
+- Seller Margin Pro: https://ontechnologyco.github.io/seller-margin-pro/
+- K-Import & Customs Cost Pro: https://ontechnologyco.github.io/k-import-cost-pro/
+- K-Seller Image & Detail Studio: https://ontechnologyco.github.io/k-image-seller-studio/
+- K-Excel & CSV Studio: https://ontechnologyco.github.io/k-excel-csv-studio/
+- K-VAT Filing Pro: https://ontechnologyco.github.io/k-vat-filing-pro/

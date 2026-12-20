@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>광고·ROAS·상품명 SEO 뚝딱 프로 — 스마트스토어·쿠팡 손익분기 ROAS·적자키워드 진단·SEO 검수</title>
+  <meta name="description" content="100% 브라우저 로컬 무료 셀러 도구. 스마트스토어·쿠팡 손익분기 ROAS/Max CPC 계산기, 광고 성과 CSV 적자키워드 자동 추출, 상품명 SEO 금지어·중복 검수, 1+1/쿠폰 마진 방어 시뮬레이터.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">광고·ROAS·상품명 SEO 뚝딱 프로</h1>
+        <p class="brand-sub">스마트스토어 · 쿠팡 윙/로켓그로스 · 자사몰 셀러를 위한 손익분기 ROAS · 적자키워드 추출 · 상품명 SEO · 번들 마진 방어 스튜디오</p>
+      </div>
+      <div class="badge-row">
+        <span class="pill green">100% 로컬 처리 · 서버 전송 0</span>
+        <span class="pill">v1.0 무료</span>
+      </div>
+    </header>
+
+    <nav class="nav-links" aria-label="셀러 연계 도구">
+      <a href="../">← 전체 도구 허브</a>
+      <a href="../k-import-cost-pro/">수입원가·관부가세</a>
+      <a href="../seller-margin-pro/">셀러마진 프로</a>
+      <a href="../k-image-seller-studio/">이미지·상세페이지</a>
+      <a href="../k-excel-csv-studio/">엑셀·CSV 송장</a>
+      <a href="../k-vat-filing-pro/">부가세 뚝딱</a>
+    </nav>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-roas" role="tab" aria-selected="true">1. 손익분기 ROAS · 입찰가</button>
+      <button class="tab-btn" data-tab="tab-csv" role="tab" aria-selected="false">2. 광고 CSV 적자키워드 진단</button>
+      <button class="tab-btn" data-tab="tab-seo" role="tab" aria-selected="false">3. 상품명 SEO · 금지어 검수</button>
+      <button class="tab-btn" data-tab="tab-promo" role="tab" aria-selected="false">4. 쿠폰·1+1·번들 마진 방어</button>
+    </div>
+
+    <!-- TAB 1: Break-Even ROAS & Max CPC -->
+    <section id="tab-roas" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>상품 원가 · 마켓 수수료 입력</h2>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="roas-preset">판매 채널 프리셋</label>
+              <select id="roas-preset">
+                <option value="smartstore">네이버 스마트스토어 (수수료 5.85%)</option>
+                <option value="coupang_wing">쿠팡 마켓플레이스 윙 (수수료 11.88%)</option>
+                <option value="coupang_rg">쿠팡 로켓그로스 (수수료+입출고 14.5%)</option>
+                <option value="openmarket_etc">G마켓·옥션·11번가 (수수료 13.0%)</option>
+                <option value="own_mall">자사몰 카페24·아임웹 (PG 3.3%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roas-price">판매가 (VAT 포함, 원)</label>
+              <input id="roas-price" type="number" min="100" step="100" value="39900">
+            </div>
+            <div class="field">
+              <label for="roas-cogs">매입·제조원가 (VAT 포함, 원)</label>
+              <input id="roas-cogs" type="number" min="0" step="100" value="14000">
+            </div>
+            <div class="field">
+              <label for="roas-fee">마켓 수수료율 (%)</label>
+              <input id="roas-fee" type="number" min="0" max="80" step="0.05" value="5.85">
+            </div>
+            <div class="field">
+              <label for="roas-ship">셀러 부담 배송비 (원)</label>
+              <input id="roas-ship" type="number" min="0" step="100" value="3000">
+            </div>
+            <div class="field">
+              <label for="roas-pack">포장·택배박스·사은품 (원)</label>
+              <input id="roas-pack" type="number" min="0" step="100" value="500">
+            </div>
+            <div class="field">
+              <label for="roas-ret">예상 반품·교환 손실률 (%)</label>
+              <input id="roas-ret" type="number" min="0" max="50" step="0.5" value="2.0">
+            </div>
+            <div class="field">
+              <label for="roas-target-margin">목표 순마진율 (광고비 차감 후, %)</label>
+              <input id="roas-target-margin" type="number" min="0" max="70" step="1" value="15">
+            </div>
+            <div class="field">
+              <label for="roas-cvr">예상 구매전환율 CVR (%)</label>
+              <input id="roas-cvr" type="number" min="0.1" max="50" step="0.1" value="3.0">
+            </div>
+            <div class="field">
+              <label for="roas-tax">사업자 과세유형</label>
+              <select id="roas-tax">
+                <option value="general">일반과세자 (광고비 VAT 10% 매입공제)</option>
+                <option value="simplified">간이과세자 (광고비 VAT 10% 비공제·1.1배)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roas-va">간이과세 업종 부가가치율 (%)</label>
+              <input id="roas-va" type="number" min="5" max="40" step="5" value="15">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-roas-sync-csv" class="btn primary" type="button">2번 탭(광고 CSV 진단)으로 ROAS 전송</button>
+            <button id="btn-roas-sync-promo" class="btn" type="button">4번 탭(번들 시뮬레이터)으로 복사</button>
+            <button id="btn-print" class="btn" type="button">A4 리포트 인쇄/PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>손익분기 ROAS · 최대 입찰가 결과</h2>
+          <div class="grid-2" id="roas-kpi-grid"></div>
+          <h3 style="margin-top: 16px;">주문 1건당 원가·세금 구조 (광고비 집행 전)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>항목</th><th>금액 (원)</th><th>판매가 비중</th></tr>
+              </thead>
+              <tbody id="roas-breakdown-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>전환율(CVR) × 클릭단가(CPC) 손익 매트릭스</h2>
+        <p class="brand-sub" style="margin-bottom: 10px;">초록: 목표 순마진 달성 · 파랑: 흑자(손익분기 이상) · 빨강: 적자(입찰가 인하 또는 상세페이지 전환율 개선 필요)</p>
+        <div class="table-wrap">
+          <table>
+            <thead id="roas-matrix-head"></thead>
+            <tbody id="roas-matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Ad CSV Bulk Diagnostics -->
+    <section id="tab-csv" class="tab-panel">
+      <div class="card">
+        <h2>쿠팡·네이버 광고 성과 CSV/TSV 일괄 진단 (100% 브라우저 로컬)</h2>
+        <div class="grid-4" style="margin-bottom: 12px;">
+          <div class="field">
+            <label for="csv-be-roas">손익분기 ROAS (%)</label>
+            <input id="csv-be-roas" type="number" min="100" step="10" value="350">
+          </div>
+          <div class="field">
+            <label for="csv-target-roas">목표 ROAS (%)</label>
+            <input id="csv-target-roas" type="number" min="100" step="10" value="550">
+          </div>
+          <div class="field">
+            <label for="csv-min-clicks">제외 판정 최소 클릭수</label>
+            <input id="csv-min-clicks" type="number" min="3" step="1" value="15">
+          </div>
+          <div class="field">
+            <label for="csv-file">CSV/TSV 파일 업로드 (선택)</label>
+            <input id="csv-file" type="file" accept=".csv,.tsv,.txt">
+          </div>
+        </div>
+        <div class="field">
+          <label for="csv-input">광고 리포트 붙여넣기 (헤더: 키워드/캠페인, 노출수, 클릭수, 광고비, 전환수, 전환매출)</label>
+          <textarea id="csv-input" rows="6" placeholder="쿠팡 윙 광고 보고서 또는 네이버 검색광고 CSV/TSV 데이터를 그대로 붙여넣으세요."></textarea>
+        </div>
+        <div class="btn-row">
+          <button id="btn-csv-sample" class="btn" type="button">샘플 광고 리포트 불러오기 (10개 키워드)</button>
+          <button id="btn-csv-analyze" class="btn primary" type="button">적자·고효율 키워드 일괄 진단</button>
+          <button id="btn-csv-copy-stop" class="btn danger" type="button">제외(OFF) 추천 키워드 복사</button>
+          <button id="btn-csv-export" class="btn success" type="button">진단 리포트 CSV 다운로드 (UTF-8 BOM)</button>
+          <span id="csv-status" class="status-msg"></span>
+        </div>
+      </div>
+
+      <div class="grid-4" id="csv-kpi-grid" style="margin-bottom: 16px;"></div>
+
+      <div class="card">
+        <h2>키워드별 상세 진단 결과</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>키워드 / 캠페인</th>
+                <th>판정</th>
+                <th>노출</th>
+                <th>클릭</th>
+                <th>CTR</th>
+                <th>CPC</th>
+                <th>광고비</th>
+                <th>전환</th>
+                <th>CVR</th>
+                <th>전환매출</th>
+                <th>ROAS</th>
+                <th>추정 순이익</th>
+                <th>진단 사유</th>
+              </tr>
+            </thead>
+            <tbody id="csv-result-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Product Title SEO Auditor & Combinator -->
+    <section id="tab-seo" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>스마트스토어 · 쿠팡 상품명 SEO 검수기</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="seo-platform">타겟 마켓</label>
+              <select id="seo-platform">
+                <option value="smartstore">네이버 스마트스토어 (권장 25~50자)</option>
+                <option value="coupang">쿠팡 윙·로켓 (권장 25~60자)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>샘플 테스트</label>
+              <div class="btn-row" style="margin-top: 0;">
+                <button id="btn-seo-sample-bad" class="btn" type="button">위험 상품명 샘플</button>
+                <button id="btn-seo-sample-good" class="btn" type="button">최적화 상품명 샘플</button>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="seo-title-input">검수할 상품명 입력</label>
+              <textarea id="seo-title-input" rows="3" placeholder="예: ★초특가★ 무선 청소기 강력흡입 무선 청소기 1위 무료배송"></textarea>
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <div class="kpi-label">모바일 검색결과 첫 25자 노출 미리보기</div>
+            <div style="margin-top: 4px;">
+              <span id="seo-mobile-visible" class="mobile-title-preview"></span>
+              <span id="seo-mobile-cut" class="mobile-title-cut"></span>
+            </div>
+          </div>
+
+          <div class="preview-box" style="border-color: var(--green);">
+            <div class="kpi-label">1-Click 자동 정제 상품명 제안 (중복·금지어·특수문자 제거)</div>
+            <div id="seo-cleaned-output" style="margin-top: 6px; font-weight: 700; color: var(--green);"></div>
+            <div class="btn-row">
+              <button id="btn-seo-apply-clean" class="btn success" type="button">정제 상품명 바로 적용</button>
+              <button id="btn-seo-copy-clean" class="btn" type="button">정제 상품명 복사</button>
+              <span id="seo-status" class="status-msg"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>SEO 점수 및 정책 위반 진단</h2>
+          <div class="grid-3" id="seo-kpi-grid" style="margin-bottom: 14px;"></div>
+          <ul id="seo-issues-list" class="issue-list"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>연관 키워드 조합기 (브랜드 + 타겟/용도 + 속성 + 메인 키워드)</h2>
+        <div class="grid-4">
+          <div class="field">
+            <label for="comb-brand">브랜드명 (선택)</label>
+            <input id="comb-brand" type="text" value="에어라이트">
+          </div>
+          <div class="field">
+            <label for="comb-main">메인 핵심 키워드</label>
+            <input id="comb-main" type="text" value="무선 진공청소기">
+          </div>
+          <div class="field">
+            <label for="comb-attrs">핵심 속성 (쉼표 구분)</label>
+            <input id="comb-attrs" type="text" value="초경량, 강력흡입, 저소음 헤파필터">
+          </div>
+          <div class="field">
+            <label for="comb-targets">타겟·용도 (쉼표 구분)</label>
+            <input id="comb-targets" type="text" value="원룸 자취방, 차량용 핸디, 반려동물 털">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-comb-gen" class="btn primary" type="button">상품명 후보 생성</button>
+        </div>
+        <div id="comb-results" class="btn-row" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Promo & Bundle Margin Defense Simulator -->
+    <section id="tab-promo" class="tab-panel">
+      <div class="card">
+        <h2>프로모션 · 쿠폰 · 1+1 · 2+1 번들 마진 방어 시뮬레이터</h2>
+        <div class="grid-4">
+          <div class="field">
+            <label for="promo-price">단품 정가 (원)</label>
+            <input id="promo-price" type="number" min="100" step="100" value="39900">
+          </div>
+          <div class="field">
+            <label for="promo-cogs">단품 원가 (원)</label>
+            <input id="promo-cogs" type="number" min="0" step="100" value="14000">
+          </div>
+          <div class="field">
+            <label for="promo-fee">마켓 수수료율 (%)</label>
+            <input id="promo-fee" type="number" min="0" max="80" step="0.05" value="5.85">
+          </div>
+          <div class="field">
+            <label for="promo-ship">셀러 부담 배송비 (원)</label>
+            <input id="promo-ship" type="number" min="0" step="100" value="3000">
+          </div>
+          <div class="field">
+            <label for="promo-pack">포장비 (원)</label>
+            <input id="promo-pack" type="number" min="0" step="100" value="500">
+          </div>
+          <div class="field">
+            <label for="promo-gift">사은품 매입원가 (원)</label>
+            <input id="promo-gift" type="number" min="0" step="100" value="1500">
+          </div>
+          <div class="field">
+            <label for="promo-tax">과세유형</label>
+            <select id="promo-tax">
+              <option value="general">일반과세자</option>
+              <option value="simplified">간이과세자</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="promo-va">간이 부가가치율 (%)</label>
+            <input id="promo-va" type="number" min="5" max="40" step="5" value="15">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>9대 프로모션 시나리오별 손익 &amp; 기존 순이익 유지 필요 판매량 증가율</h2>
+        <p class="brand-sub" style="margin-bottom: 10px;">예: 15% 쿠폰 할인 시 주문 1건당 순이익이 줄어들므로, 기존 총 순이익을 지키려면 판매량이 +N% 이상 늘어나야 합니다.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>프로모션 시나리오</th>
+                <th>결제금액</th>
+                <th>출고수량</th>
+                <th>총 원가</th>
+                <th>수수료</th>
+                <th>배송·포장</th>
+                <th>부가세</th>
+                <th>건당 순이익</th>
+                <th>순마진율</th>
+                <th>손익분기 ROAS</th>
+                <th>필요 판매량 증가</th>
+              </tr>
+            </thead>
+            <tbody id="promo-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>광고·ROAS·상품명 SEO 뚝딱 프로 v1.0 — 모든 계산과 CSV 파싱은 사용자 브라우저 내에서만 실행되며 외부 서버로 전송되지 않습니다.</div>
+      <div>Powered by <a href="../" style="color: var(--accent); text-decoration: none;">OnTechnologyCo Practical B2B Suite</a></div>
+    </footer>
+  </div>
+
+  <script src="./ad-seo-engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
