@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>수입원가·관부가세 뚝딱 프로 — 2026 1688 중국사입·해외직구·CBM·한중 FTA 원가 계산기</title>
+  <meta name="description" content="2026 관세청 기준 1688·알리바바 사업자 통관 수입원가, 관세·부가세, 한중 FTA 원산지증명서 손익분기, 다품목 합배송 원가 배분(CSV), 해외직구 목록통관($150/$200), 해운 CBM vs 항공 부피무게 비교를 100% 브라우저 로컬에서 즉시 계산합니다.">
+  <meta name="keywords" content="1688 사입 원가 계산기, 사업자 통관 관부가세 계산기, 한중 FTA 원산지증명서 손익분기, 배대지 CBM 계산기, 항공 부피무게, 해외직구 목록통관 150달러 200달러, 구매대행 마진 계산기, 스마트스토어 쿠팡 권장 판매가">
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-import-cost-pro/">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "수입원가·관부가세 뚝딱 프로 (K-Import & Customs Cost Pro v1.0)",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser (100% Client-Side Local)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "url": "https://ontechnologyco.github.io/k-import-cost-pro/",
+    "inLanguage": "ko-KR",
+    "description": "1688·타오바오·알리바바 사업자 사입 원가, 관세·수입부가세, 한중 FTA C/O 손익분기, 다품목 합배송 원가 배분 CSV, 해외직구 $150/$200 목록통관, 해운 CBM vs 항공 부피무게 비교기"
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>수입원가·관부가세 뚝딱 프로 v1.0</h1>
+        <p>2026 관세청 기준 1688·알리바바 사업자 사입원가 · 한중 FTA 손익분기 · 다품목 합배송 배분 · 해외직구 $150/$200</p>
+      </div>
+      <div class="badges">
+        <span class="badge ok">100% 브라우저 로컬 · 서버전송 0건</span>
+        <span class="badge">2026 관세청 공식 산식</span>
+        <span class="badge">무료 · UTF-8 BOM CSV</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="계산기 탭">
+      <button type="button" class="tab-btn active" data-tab="tab-biz">1. 사업자 사입·FTA·판매가</button>
+      <button type="button" class="tab-btn" data-tab="tab-multi">2. 다품목 합배송 배분·CSV</button>
+      <button type="button" class="tab-btn" data-tab="tab-personal">3. 해외직구 목록통관($150/$200)</button>
+      <button type="button" class="tab-btn" data-tab="tab-freight">4. 해운 CBM vs 항공·컨테이너</button>
+    </nav>
+
+    <!-- TAB 1: 사업자 사입 원가 -->
+    <section id="tab-biz" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>사입 조건 및 통관 입력</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="biz-currency">결제 통화</label>
+              <select id="biz-currency"></select>
+            </div>
+            <div class="field">
+              <label for="biz-fx">적용 환율 (원 / 1외화)</label>
+              <input id="biz-fx" type="number" step="0.1" value="200">
+            </div>
+            <div class="field">
+              <label for="biz-unit-price">개당 현지 단가 (외화)</label>
+              <input id="biz-unit-price" type="number" step="0.1" value="35">
+            </div>
+            <div class="field">
+              <label for="biz-qty">사입 수량 (개)</label>
+              <input id="biz-qty" type="number" step="1" value="200">
+            </div>
+            <div class="field">
+              <label for="biz-inland">현지 내륙운송비 합계 (외화)</label>
+              <input id="biz-inland" type="number" step="1" value="180">
+            </div>
+            <div class="field">
+              <label for="biz-pay-fee">결제·송금 수수료 (%)</label>
+              <input id="biz-pay-fee" type="number" step="0.1" value="3.0">
+            </div>
+            <div class="field full">
+              <label for="biz-hs-preset">품목별 HS 코드 관세율 프리셋</label>
+              <select id="biz-hs-preset"></select>
+            </div>
+            <div class="field">
+              <label for="biz-base-tariff">기본 관세율 (%)</label>
+              <input id="biz-base-tariff" type="number" step="0.1" value="13">
+            </div>
+            <div class="field">
+              <label for="biz-fta-tariff">한·중 FTA 협정세율 (%)</label>
+              <input id="biz-fta-tariff" type="number" step="0.1" value="0">
+            </div>
+            <div class="field">
+              <label for="biz-co-fee">FTA 원산지증명서(C/O) 발급비 (원)</label>
+              <input id="biz-co-fee" type="number" step="1000" value="45000">
+            </div>
+            <div class="field">
+              <label for="biz-intl-freight">국제운임 (해운/항공, 원)</label>
+              <input id="biz-intl-freight" type="number" step="1000" value="132000">
+            </div>
+            <div class="field">
+              <label for="biz-agency">배대지 검수·원산지표기·포장비 (원)</label>
+              <input id="biz-agency" type="number" step="1000" value="40000">
+            </div>
+            <div class="field">
+              <label for="biz-broker">관세사 통관수수료 (원)</label>
+              <input id="biz-broker" type="number" step="1000" value="33000">
+            </div>
+            <div class="field">
+              <label for="biz-domestic">국내 택배·용달 입고비 (원)</label>
+              <input id="biz-domestic" type="number" step="1000" value="25000">
+            </div>
+            <div class="field">
+              <label for="biz-kc">KC인증·식약처 검사비 (선택, 원)</label>
+              <input id="biz-kc" type="number" step="10000" value="0">
+            </div>
+            <div class="field">
+              <label for="biz-taxpayer">과세 유형</label>
+              <select id="biz-taxpayer">
+                <option value="general">일반과세자 (수입부가세 100% 매입공제)</option>
+                <option value="simplified">간이과세자 (수입부가세 원가 포함)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="biz-margin">목표 순마진율 (%)</label>
+              <input id="biz-margin" type="number" step="1" value="28">
+            </div>
+            <div class="field full">
+              <label class="check-row">
+                <input id="biz-use-fta" type="checkbox" checked>
+                <span>한·중 FTA 원산지증명서(C/O) 적용하여 관세 절감 반영</span>
+              </label>
+            </div>
+          </div>
+          <div id="biz-kc-notice" class="notice warn"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>개당 실수입원가 &amp; 통관 요약</h2>
+            <div class="kpi-grid">
+              <div class="kpi highlight">
+                <div class="label">개당 실부담 원가 (Landed Cost)</div>
+                <div class="val" id="res-unit-effective">-</div>
+                <div class="sub" id="res-multiplier">-</div>
+              </div>
+              <div class="kpi">
+                <div class="label">개당 현금 투입액 (수입부가세 포함)</div>
+                <div class="val" id="res-unit-cash">-</div>
+                <div class="sub" id="res-total-cash">-</div>
+              </div>
+              <div class="kpi">
+                <div class="label">과세가격 (CIF)</div>
+                <div class="val" id="res-cif">-</div>
+                <div class="sub" id="res-goods-krw">-</div>
+              </div>
+              <div class="kpi">
+                <div class="label">통관 납부세액 (관세 + 부가세)</div>
+                <div class="val" id="res-tax-sum">-</div>
+                <div class="sub" id="res-tax-detail">-</div>
+              </div>
+            </div>
+            <div id="res-fta-verdict" class="notice ok"></div>
+          </div>
+
+          <div class="card">
+            <h2>오픈마켓 채널별 권장 판매가 역산</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>판매 채널</th>
+                    <th>수수료</th>
+                    <th>택배비</th>
+                    <th>권장 판매가</th>
+                    <th>개당 순이익</th>
+                    <th>실마진율</th>
+                  </tr>
+                </thead>
+                <tbody id="res-channel-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>원가 구성 내역서</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>항목</th><th>금액 (원)</th><th>개당 단가</th></tr>
+                </thead>
+                <tbody id="res-breakdown-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 다품목 합배송 원가 배분 -->
+    <section id="tab-multi" class="panel">
+      <div class="card">
+        <h2>다품목 합배송 공통 비용 설정</h2>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="multi-fx">적용 환율 (원/외화)</label>
+            <input id="multi-fx" type="number" step="0.1" value="200">
+          </div>
+          <div class="field">
+            <label for="multi-freight">공통 국제운임 합계 (원)</label>
+            <input id="multi-freight" type="number" step="1000" value="240000">
+          </div>
+          <div class="field">
+            <label for="multi-customs">공통 통관·배대지 수수료 (원)</label>
+            <input id="multi-customs" type="number" step="1000" value="85000">
+          </div>
+          <div class="field">
+            <label for="multi-domestic">공통 국내 입고 운송비 (원)</label>
+            <input id="multi-domestic" type="number" step="1000" value="40000">
+          </div>
+          <div class="field">
+            <label for="multi-method">공통비 배분 기준</label>
+            <select id="multi-method">
+              <option value="cbm">부피(CBM) 비례 배분 (해운/부피화물 추천)</option>
+              <option value="value">물품 금액(FOB) 비례 배분</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="multi-margin">스마트스토어 목표 마진율 (%)</label>
+            <input id="multi-margin" type="number" step="1" value="28">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-add-sku" class="btn primary">+ SKU 품목 추가</button>
+          <button type="button" id="btn-sample-sku" class="btn">1688 샘플 3품목 불러오기</button>
+          <button type="button" id="btn-export-csv" class="btn">엑셀용 UTF-8 BOM CSV 다운로드</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>SKU별 입력 및 자동 배분 결과 (일반과세자 실원가 기준)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>상품명 (SKU)</th>
+                <th>수량</th>
+                <th>외화단가</th>
+                <th>총 CBM</th>
+                <th>관세(%)</th>
+                <th>배분비율</th>
+                <th>배분운임</th>
+                <th>관세+부가세</th>
+                <th>개당 실원가</th>
+                <th>스마트스토어 권장가</th>
+                <th>삭제</th>
+              </tr>
+            </thead>
+            <tbody id="multi-tbody"></tbody>
+          </table>
+        </div>
+        <div id="multi-summary" class="notice"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 해외직구 목록통관 -->
+    <section id="tab-personal" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>해외직구 개인 통관 조건 (자가사용)</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="per-origin">발송 국가</label>
+              <select id="per-origin">
+                <option value="OTHER">중국 · 일본 · 유럽 · 기타 ($150 면세)</option>
+                <option value="US">미국 발송 ($200 목록통관 면세)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="per-fx">관세청 고시환율 (원 / $1)</label>
+              <input id="per-fx" type="number" step="1" value="1430">
+            </div>
+            <div class="field">
+              <label for="per-item-usd">물품 가격 (현지세금·내륙배송 포함, USD)</label>
+              <input id="per-item-usd" type="number" step="1" value="180">
+            </div>
+            <div class="field">
+              <label for="per-freight-usd">국제 배송비 (면세 초과 시 과세가격 포함, USD)</label>
+              <input id="per-freight-usd" type="number" step="1" value="18">
+            </div>
+            <div class="field">
+              <label for="per-tariff">품목 관세율 (%)</label>
+              <select id="per-tariff">
+                <option value="8">일반 생활·전자·잡화 (8%)</option>
+                <option value="13">의류 · 신발 · 가방 (13%)</option>
+                <option value="0">컴퓨터·모니터·도서 (0%)</option>
+                <option value="6.5">화장품 (6.5%)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label class="check-row">
+                <input id="per-excluded" type="checkbox">
+                <span>목록통관 배제 품목 (건강기능식품 · 식품 · 의약품 · 일부 화장품 → 미국발도 $150 기준 적용)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>면세 판정 및 예상 관부가세</h2>
+          <div class="kpi-grid">
+            <div id="per-status-kpi" class="kpi ok">
+              <div class="label">관부가세 판정</div>
+              <div class="val" id="per-status-val">-</div>
+              <div class="sub" id="per-limit-sub">-</div>
+            </div>
+            <div class="kpi highlight">
+              <div class="label">예상 납부 관부가세 합계</div>
+              <div class="val" id="per-tax-total">-</div>
+              <div class="sub" id="per-tax-breakdown">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">과세가격 (물품+국제운임)</div>
+              <div class="val" id="per-cif-val">-</div>
+              <div class="sub">초과 시 전체 금액에 부과</div>
+            </div>
+            <div class="kpi">
+              <div class="label">총 예상 지출액</div>
+              <div class="val" id="per-grand-total">-</div>
+              <div class="sub">물품 + 배송비 + 세금</div>
+            </div>
+          </div>
+          <div id="per-advice" class="notice"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 해운 CBM vs 항공 부피무게 -->
+    <section id="tab-freight" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>박스 규격 및 운임 단가</h2>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="fr-len">가로 (cm)</label>
+              <input id="fr-len" type="number" step="1" value="60">
+            </div>
+            <div class="field">
+              <label for="fr-wid">세로 (cm)</label>
+              <input id="fr-wid" type="number" step="1" value="40">
+            </div>
+            <div class="field">
+              <label for="fr-hei">높이 (cm)</label>
+              <input id="fr-hei" type="number" step="1" value="50">
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="field">
+              <label for="fr-weight">박스당 실제 무게 (kg)</label>
+              <input id="fr-weight" type="number" step="0.5" value="12">
+            </div>
+            <div class="field">
+              <label for="fr-boxes">총 박스 수량 (박스)</label>
+              <input id="fr-boxes" type="number" step="1" value="10">
+            </div>
+            <div class="field">
+              <label for="fr-cbm-rate">해운 LCL 단가 (원 / 1 CBM)</label>
+              <input id="fr-cbm-rate" type="number" step="5000" value="110000">
+            </div>
+            <div class="field">
+              <label for="fr-min-cbm">해운 최소 청구 CBM</label>
+              <input id="fr-min-cbm" type="number" step="0.1" value="0.5">
+            </div>
+            <div class="field">
+              <label for="fr-air-rate">항공 특송 단가 (원 / 1 kg)</label>
+              <input id="fr-air-rate" type="number" step="500" value="8500">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-apply-freight" class="btn primary">추천 운임을 탭 1(사업자 사입) 국제운임에 반영</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>해운 LCL vs 항공 특송 비교 결과</h2>
+          <div class="kpi-grid">
+            <div class="kpi highlight">
+              <div class="label">해운 LCL 예상 운임</div>
+              <div class="val" id="fr-sea-cost">-</div>
+              <div class="sub" id="fr-sea-sub">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">항공 특송 예상 운임</div>
+              <div class="val" id="fr-air-cost">-</div>
+              <div class="sub" id="fr-air-sub">-</div>
+            </div>
+          </div>
+          <div id="fr-verdict" class="notice ok"></div>
+
+          <h3>컨테이너 적재율 시뮬레이션 (실용 적재 용적 기준)</h3>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.83rem;">
+              <span>20ft 표준 컨테이너 (실용 28 CBM)</span>
+              <strong id="fr-c20-pct">0%</strong>
+            </div>
+            <div class="progress-track"><div id="fr-c20-bar" class="progress-fill"></div></div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.83rem;">
+              <span>40ft 표준 컨테이너 (실용 58 CBM)</span>
+              <strong id="fr-c40-pct">0%</strong>
+            </div>
+            <div class="progress-track"><div id="fr-c40-bar" class="progress-fill"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.83rem;">
+              <span>40ft High Cube (실용 68 CBM)</span>
+              <strong id="fr-c40hq-pct">0%</strong>
+            </div>
+            <div class="progress-track"><div id="fr-c40hq-bar" class="progress-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="suite-links" aria-label="셀러 실무 연계 도구">
+      <a href="../seller-margin-pro/">셀러마진 프로 (5채널 순마진·ROAS)</a>
+      <a href="../k-image-seller-studio/">이미지·상세페이지 뚝딱 프로</a>
+      <a href="../k-excel-csv-studio/">엑셀·CSV·택배송장 뚝딱 프로</a>
+      <a href="../k-vat-filing-pro/">부가세 뚝딱 프로 2026·2027</a>
+      <a href="../">전체 도구 허브로 이동</a>
+    </nav>
+
+    <footer class="footer">
+      본 도구는 2026년 관세청 공개 기준(과세가격 CIF, 기본/FTA 관세율, 부가세 10%, 목록통관 $150/$200)을 바탕으로 브라우저 내에서만 계산되며 입력 데이터는 외부 서버로 전송되지 않습니다. 실제 통관 시 HS 코드 분류·관세청 주간 고시환율·개별소비세 여부에 따라 차이가 발생할 수 있으므로 정식 수입신고 전 담당 관세사 확인을 권장합니다.
+    </footer>
+  </div>
+
+  <script src="import-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
