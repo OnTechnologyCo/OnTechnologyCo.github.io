@@ -1,0 +1,21 @@
+# 외식·배달·매장 원가·배달앱 수수료·BEP 뚝딱 프로 (K-Store Cost & BEP Pro v1.0)
+
+> URL: https://ontechnologyco.github.io/k-store-bep-pro/
+> Publisher: OnTechnologyCo
+> Cost: Free (0 KRW), 100% Browser-Local (Zero server uploads)
+
+## What It Solves
+Korean restaurant, cafe, and delivery store owners (자영업자·소상공인) often lose money on delivery orders without realizing it due to tiered delivery app commissions, owner-paid delivery fees, payment fees, VAT, packaging costs, and food-cost loss rates. This tool provides a complete 100% client-side financial workbench.
+
+## Core Modules
+1. **Delivery App Real Margin & Reverse Pricing Calculator**:
+   - Compares 8 channels simultaneously: Baemin1Plus (Top 35% 7.8%+3,400 KRW, Mid 6.8%+3,100 KRW, Low 2.0%+2,900 KRW), CoupangEats (Top 35%), Yogiyo Light (9.7%), App Pickup (6.8%), Direct Pickup (1.1% card fee), and Hall Dining (0% packaging/delivery, 1.1% card fee).
+   - Calculates exact brokerage fee, payment fee, fee VAT (10%), optional general-taxpayer net VAT, and reverse-calculates the exact 100-KRW minimum menu price for any target net margin %.
+2. **Recipe (BOM) Food Cost % & Inflation Stress Tester**:
+   - Computes per-serving food cost accounting for ingredient purchase unit, usage quantity, and trim/waste loss rate (%).
+   - Evaluates +10% and +20% ingredient inflation shocks and recommends selling price by target Food Cost %.
+3. **Store Monthly Fixed Cost, 2026 Labor (10,320 KRW + Weekly Holiday Pay) & BEP Simulator**:
+   - Automatic weekly holiday pay (주휴수당) for workers >= 15 hours/week + optional employer social insurance (~10.5%).
+   - Weighted contribution margin ratio across Delivery / Pickup / Hall mix -> Monthly BEP sales, Daily BEP orders, Target Monthly Profit sales, and full monthly P&L.
+4. **Menu Board CSV Batch Loss Auditor & Price-Hike Simulator**:
+   - Auto-decodes UTF-8 and EUC-KR Korean CSVs, flags loss/danger/caution/healthy menus, simulates price adjustments and food-cost cuts with monthly & annual profit uplift, and exports UTF-8 BOM CSV reports.
