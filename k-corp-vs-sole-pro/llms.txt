@@ -1,0 +1,19 @@
+# 2026 법인전환·사업자 절세 & 대표이사 급여·배당 최적화 프로 (K-Corp vs Sole Pro v1.0)
+URL: https://ontechnologyco.github.io/k-corp-vs-sole-pro/
+Owner: OnTechnologyCo
+License: Free 100% browser-local web application (zero server upload)
+
+## Summary
+A 100% client-side Korean 2026 B2B & small-business tax decision workbench comparing Sole Proprietors (개인사업자) vs Corporations (법인사업자).
+
+## Core Modules
+1. Sole Proprietor vs Corporation Tax & Insurance Comparator:
+   - 2026 8-bracket Korean progressive income tax (6%~45%) + local 10% + regional NPS & NHIS (including property score) + sector-specific faithful filing (성실신고확인) threshold check.
+   - 2026 Korean corporate tax (9% <= 200M, 19% 200M~20B, 21%, 24%) + CEO earned income tax + employee/employer 4-major insurance + dividend tax (15.4% separate <= 20M, financial comprehensive tax + 10% gross-up + extra NHIS above 20M) + retained earnings.
+   - Automatic breakeven operating profit search & 5-year cumulative savings.
+2. CEO Salary & Dividend Golden-Ratio Grid Optimizer:
+   - Scans salary × dividend combinations meeting a target net personal cash floor and ranks the Top 5 lowest total-tax-burden plans.
+3. Incorporation Cost & Payback Calculator:
+   - Registration license tax (0.4%, 3x surcharge in Seoul metropolitan overpopulated zones, startup exemption option), local education tax, professional conversion fees (general/comprehensive/in-kind), bookkeeping fee delta, and payback months.
+4. Profit Sweep (50M ~ 500M KRW) & Exports:
+   - UTF-8 BOM Excel-safe CSV download, JSON snapshot export, and A4 print/PDF layout.
