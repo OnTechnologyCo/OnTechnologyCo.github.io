@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 부동산 취득세·양도세·증여세·상속세 통합 절세 스튜디오 | K-Property & Gift Tax Pro</title>
+  <meta name="description" content="2026년 최신 한국 지방세법·소득세법·상증세법 기준 100% 브라우저 로컬 부동산 취득세(6~9억 선형보간·생애최초/신생아 감면), 양도소득세(12억 비과세·장특공제 80%·다주택 중과비교), 증여세(혼인·출산 1억 추가공제·부담부증여 비교), 상속세 통합 계산기." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-property-gift-tax-pro/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2026 부동산 취득세·양도세·증여세·상속세 통합 절세 스튜디오" />
+  <meta property="og:description" content="서버 전송 0% · 로그인 없음 · 취득세·양도세·혼인출산 1억 증여공제·부담부증여 비교·상속세 + 엑셀 CSV/PDF 리포트" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/k-property-gift-tax-pro/" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "K-Property & Gift/Inheritance Tax Pro (2026 부동산 취득세·양도세·증여세·상속세 통합 절세 스튜디오)",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web Browser",
+    "url": "https://ontechnologyco.github.io/k-property-gift-tax-pro/",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "inLanguage": "ko-KR",
+    "description": "100% browser-local 2026 Korean real-estate acquisition tax, capital gains tax, gift tax (including 100M KRW marriage/birth deduction & burdened gift comparison), and inheritance tax studio with UTF-8 BOM CSV and printable PDF reports."
+  }
+  </script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge accent">2026 세법 반영 v1.0</span>
+          <span class="badge">100% 브라우저 로컬 계산 (서버 전송 0%)</span>
+          <span class="badge">엑셀 CSV · JSON · A4 PDF</span>
+        </div>
+        <h1>2026 부동산 취득세·양도세·증여세·상속세 통합 절세 스튜디오</h1>
+        <p class="subtitle">
+          취득세 6~9억 정밀세율·생애최초/출산 감면, 1주택 12억 비과세·장특공제 80%, 혼인·출산 1억 증여공제 &amp; 부담부증여 비교, 상속세 공제 최적화까지 한 번에 시뮬레이션하세요.
+        </p>
+      </div>
+      <div class="hero-actions no-print">
+        <button class="btn" id="btnExportCsv" type="button">📊 통합 CSV 저장</button>
+        <button class="btn ghost" id="btnExportJson" type="button">💾 시나리오 JSON</button>
+        <button class="btn ghost" id="btnImportJson" type="button">📂 JSON 불러오기</button>
+        <input id="fileImportJson" type="file" accept="application/json" style="display:none" />
+        <button class="btn ghost" id="btnPrint" type="button">🖨️ A4 리포트 인쇄</button>
+        <a class="btn ghost" href="https://ontechnologyco.github.io/">🏠 전체 도구 허브</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs no-print" role="tablist" aria-label="세금 계산 모듈">
+      <button class="tab active" data-tab="acq" role="tab" aria-selected="true">1. 취득세 · 부대비용</button>
+      <button class="tab" data-tab="cgt" role="tab" aria-selected="false">2. 양도소득세 · 중과비교</button>
+      <button class="tab" data-tab="gift" role="tab" aria-selected="false">3. 증여세 · 부담부증여</button>
+      <button class="tab" data-tab="inherit" role="tab" aria-selected="false">4. 상속세 · 공제최적화</button>
+    </nav>
+
+    <!-- PANEL 1: 취득세 -->
+    <section id="panel-acq" class="panel active">
+      <div class="card">
+        <h2>1. 2026 부동산 취득세 · 부대비용 계산기</h2>
+        <p class="hint">1주택 6억~9억 선형보간 세율(지방세법 제11조), 생애최초(200만)/출산(500만) 감면, 다주택 중과(8%·12%), 채권할인·인지세·법무사 보수 추정까지 합산합니다.</p>
+        <div class="preset-row no-print">
+          <button class="preset-btn" type="button" data-preset="acq-first">프리셋: 생애최초 7.5억 아파트</button>
+          <button class="preset-btn" type="button" data-preset="acq-newborn">프리셋: 출산가구 10억 1주택</button>
+          <button class="preset-btn" type="button" data-preset="acq-multi">프리셋: 조정지역 2주택 10억 (85㎡초과)</button>
+        </div>
+        <div class="form-grid cols-3">
+          <label>취득가액 (원)
+            <input type="number" id="acqPrice" value="750000000" step="10000000" min="0" />
+          </label>
+          <label>부동산 유형
+            <select id="acqType">
+              <option value="house" selected>주택 (아파트·빌라·단독)</option>
+              <option value="non_house">비주택 (상가·오피스텔·토지 4.6%)</option>
+              <option value="farmland">농지 (유상취득 3.4%)</option>
+            </select>
+          </label>
+          <label>취득 후 세대 주택 수
+            <select id="acqHouseCount">
+              <option value="1" selected>1주택</option>
+              <option value="2">2주택</option>
+              <option value="3">3주택</option>
+              <option value="4">4주택 이상</option>
+            </select>
+          </label>
+          <label>취득세 감면 혜택 (1주택 · 12억 이하)
+            <select id="acqBenefit">
+              <option value="none">감면 없음</option>
+              <option value="first_time" selected>생애최초 주택 (최대 200만원)</option>
+              <option value="newborn">출산·양육 주택 (최대 500만원)</option>
+            </select>
+          </label>
+          <label>국민주택채권 할인율 (%, 추정)
+            <input type="number" id="acqBondRate" value="12" step="0.5" min="0" max="40" />
+          </label>
+          <div style="display:flex; flex-direction:column; gap:8px; justify-content:flex-end;">
+            <label class="check-row"><input type="checkbox" id="acqAdjusted" /> 조정대상지역 소재</label>
+            <label class="check-row"><input type="checkbox" id="acqOver85" /> 전용면적 85㎡ 초과</label>
+            <label class="check-row"><input type="checkbox" id="acqCorp" /> 법인 취득 (12% 중과)</label>
+          </div>
+        </div>
+        <div id="acqResult" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: 양도소득세 -->
+    <section id="panel-cgt" class="panel">
+      <div class="card">
+        <h2>2. 2026 양도소득세 · 장특공제(최대 80%) · 다주택 중과 비교</h2>
+        <p class="hint">1세대 1주택 12억 비과세(초과분 안분과세), 보유·거주기간별 장기보유특별공제, 8단계 누진세율(6%~45%) 및 다주택 중과유예 vs 중과(+20%p/+30%p) 비교를 제공합니다.</p>
+        <div class="preset-row no-print">
+          <button class="preset-btn" type="button" data-preset="cgt-1house">프리셋: 1주택 15억 매도 (10년 보유·거주)</button>
+          <button class="preset-btn" type="button" data-preset="cgt-multi">프리셋: 2주택 9억→13억 (6년 보유)</button>
+        </div>
+        <div class="form-grid cols-3">
+          <label>양도가액 / 매도가 (원)
+            <input type="number" id="cgtSalePrice" value="1500000000" step="10000000" min="0" />
+          </label>
+          <label>취득가액 / 매수가 (원)
+            <input type="number" id="cgtBuyPrice" value="1000000000" step="10000000" min="0" />
+          </label>
+          <label>필요경비 (취득세·중개보수·샷시 등, 원)
+            <input type="number" id="cgtExpenses" value="35000000" step="1000000" min="0" />
+          </label>
+          <label>부동산 유형
+            <select id="cgtType">
+              <option value="house" selected>주택</option>
+              <option value="non_house">비주택 (상가·토지·오피스텔)</option>
+            </select>
+          </label>
+          <label>보유기간 (년)
+            <input type="number" id="cgtHoldYears" value="10" step="0.5" min="0" max="50" />
+          </label>
+          <label>실거주기간 (년, 1주택 장특용)
+            <input type="number" id="cgtLiveYears" value="10" step="0.5" min="0" max="50" />
+          </label>
+          <label>보유 주택 수
+            <select id="cgtHouseCount">
+              <option value="1" selected>1주택</option>
+              <option value="2">2주택</option>
+              <option value="3">3주택 이상</option>
+            </select>
+          </label>
+          <div style="display:flex; flex-direction:column; gap:8px; justify-content:flex-end;">
+            <label class="check-row"><input type="checkbox" id="cgtOneHouseExempt" checked /> 1세대 1주택 비과세 요건 충족 (2년+)</label>
+            <label class="check-row"><input type="checkbox" id="cgtApplyHeavy" /> 다주택 중과 적용 (유예 종료 시나리오)</label>
+            <label class="check-row"><input type="checkbox" id="cgtBasicDed" checked /> 양도소득 기본공제 250만원 적용</label>
+          </div>
+        </div>
+        <div id="cgtResult" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: 증여세 & 부담부증여 -->
+    <section id="panel-gift" class="panel">
+      <div class="card">
+        <h2>3. 2026 증여세 · 혼인/출산 1억 추가공제 · 부담부증여 비교</h2>
+        <p class="hint">배우자 6억·성년자녀 5천만 기본공제에 2024~2026 혼인·출산 증여재산 추가공제 1억원(총 1.5억 비과세) 및 세대생략 30%/40% 할증을 반영합니다.</p>
+        <div class="preset-row no-print">
+          <button class="preset-btn" type="button" data-preset="gift-marriage">프리셋: 신혼부부 1.5억 혼인증여 (세금 0원)</button>
+          <button class="preset-btn" type="button" data-preset="gift-burden">프리셋: 8억 아파트 (전세 3억 부담부증여 비교)</button>
+          <button class="preset-btn" type="button" data-preset="gift-spouse">프리셋: 배우자 7억 증여</button>
+        </div>
+        <div class="form-grid cols-3">
+          <label>증여재산가액 (원)
+            <input type="number" id="giftAmount" value="800000000" step="10000000" min="0" />
+          </label>
+          <label>증여자와의 관계 (10년 기본공제)
+            <select id="giftRel">
+              <option value="adult_child" selected>성년 직계비속 (5,000만원)</option>
+              <option value="minor_child">미성년 직계비속 (2,000만원)</option>
+              <option value="spouse">배우자 (6억원)</option>
+              <option value="ascendant">직계존속 (5,000만원)</option>
+              <option value="relative">기타친족·사위·며느리 (1,000만원)</option>
+              <option value="other">기타 타인 (0원)</option>
+            </select>
+          </label>
+          <label>혼인·출산 추가공제 (최대 1억원, 원)
+            <input type="number" id="giftMarriage" value="100000000" step="10000000" min="0" max="100000000" />
+          </label>
+          <label>10년 내 사전증여 합산액 (원)
+            <input type="number" id="giftPrior" value="0" step="10000000" min="0" />
+          </label>
+          <label>사전증여 기납부세액 (원)
+            <input type="number" id="giftPriorTax" value="0" step="1000000" min="0" />
+          </label>
+          <div style="display:flex; flex-direction:column; gap:8px; justify-content:flex-end;">
+            <label class="check-row"><input type="checkbox" id="giftSkipGen" /> 세대생략 증여 (조부모→손자녀 +30%/40%)</label>
+            <label class="check-row"><input type="checkbox" id="giftReportCredit" checked /> 3개월 내 자진신고 세액공제 (3%)</label>
+          </div>
+        </div>
+
+        <h3>부담부증여(전세금·대출 승계) vs 단순증여 세금 비교 옵션</h3>
+        <div class="form-grid cols-3">
+          <label>수증자 인수 채무액 (전세보증금·주담대, 원)
+            <input type="number" id="giftDebt" value="300000000" step="10000000" min="0" />
+          </label>
+          <label>증여자 당초 취득가액 (원, 채무분 양도세용)
+            <input type="number" id="giftOrigBuy" value="600000000" step="10000000" min="0" />
+          </label>
+          <label>증여자 보유기간 (년)
+            <input type="number" id="giftHoldYears" value="6" step="1" min="0" max="50" />
+          </label>
+        </div>
+        <div id="giftResult" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: 상속세 -->
+    <section id="panel-inherit" class="panel">
+      <div class="card">
+        <h2>4. 2026 상속세 · 배우자/일괄/금융/동거주택 공제 시뮬레이터</h2>
+        <p class="hint">기초+인적공제 vs 일괄공제(5억) 자동 유리 선택, 배우자 상속공제(5억~30억 법정상속분 한도), 금융재산 공제(최대 2억), 동거주택 공제(최대 6억)를 자동 계산합니다.</p>
+        <div class="preset-row no-print">
+          <button class="preset-btn" type="button" data-preset="inh-std">프리셋: 22억 자산 (배우자+자녀2·동거주택)</button>
+          <button class="preset-btn" type="button" data-preset="inh-single">프리셋: 10억 자산 (배우자 없음·자녀2)</button>
+        </div>
+        <div class="form-grid cols-3">
+          <label>총 상속재산가액 (부동산+금융, 원)
+            <input type="number" id="inhAssets" value="2200000000" step="50000000" min="0" />
+          </label>
+          <label>10년 내 상속인 사전증여 합산액 (원)
+            <input type="number" id="inhPriorGifts" value="0" step="10000000" min="0" />
+          </label>
+          <label>채무 · 공과금 · 장례비 (원)
+            <input type="number" id="inhDebts" value="100000000" step="10000000" min="0" />
+          </label>
+          <label>배우자 실제 상속액 (원, 최소 5억 공제)
+            <input type="number" id="inhSpouseActual" value="500000000" step="50000000" min="0" />
+          </label>
+          <label>자녀 수 (명)
+            <input type="number" id="inhChildren" value="2" step="1" min="0" max="20" />
+          </label>
+          <label>순금융재산가액 (예금·주식-금융채무, 원)
+            <input type="number" id="inhFinancial" value="1000000000" step="50000000" min="0" />
+          </label>
+          <label>동거주택 상속공제 대상 주택순가액 (최대 6억, 원)
+            <input type="number" id="inhCohabit" value="600000000" step="50000000" min="0" />
+          </label>
+          <label>사전증여 기납부세액 (원)
+            <input type="number" id="inhPriorTax" value="0" step="1000000" min="0" />
+          </label>
+          <div style="display:flex; flex-direction:column; gap:8px; justify-content:flex-end;">
+            <label class="check-row"><input type="checkbox" id="inhHasSpouse" checked /> 배우자 생존</label>
+            <label class="check-row"><input type="checkbox" id="inhReportCredit" checked /> 6개월 내 자진신고 세액공제 (3%)</label>
+          </div>
+        </div>
+        <div id="inheritResult" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- 연관 실용 도구 -->
+    <section class="card no-print">
+      <h2>🔗 함께 쓰면 좋은 OnTechnologyCo 2026 무료 금융·세무 도구</h2>
+      <div class="cross-links">
+        <a class="cross-card" href="https://ontechnologyco.github.io/k-loan-dsr-pro/">
+          <strong>대출·스트레스 DSR 3단계 계산기</strong>
+          <span>주담대 한도 · 4방식 상환표 CSV · 대환대출 손익분기</span>
+        </a>
+        <a class="cross-card" href="https://ontechnologyco.github.io/k-lease-rent-pro/">
+          <strong>전월세 전환율·복비·월세세액공제 프로</strong>
+          <span>임대차 중개보수 상한 · 전세대출 vs 월세 비교 · 내용증명</span>
+        </a>
+        <a class="cross-card" href="https://ontechnologyco.github.io/k-income-tax-33-pro/">
+          <strong>2026 프리랜서 3.3% 종소세·건보료 프로</strong>
+          <span>단순/기준경비율 · N잡 합산 건보료 · 노란우산/IRP 절세</span>
+        </a>
+        <a class="cross-card" href="https://ontechnologyco.github.io/k-yearend-tax-pro/">
+          <strong>2026 연말정산 환급 시뮬레이터</strong>
+          <span>신용/체크카드 황금비율 · 맞벌이 부부 인적공제 최적화</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        ※ 본 도구는 2026년 한국 지방세법·소득세법·상속세 및 증여세법의 일반 기준을 바탕으로 한 <strong>사전 시뮬레이션용</strong>입니다.
+        실제 세액은 일시적 2주택 특례, 조정대상지역 지정 변동, 감정평가액, 농특세 비과세 특례 등에 따라 달라질 수 있으므로 실제 신고·계약 전 국세청 홈택스/위택스 또는 담당 세무사의 최종 확인을 권장합니다.
+      </p>
+      <p>© 2026 OnTechnologyCo · 100% Browser-Local Privacy-First Suite</p>
+    </footer>
+  </main>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
