@@ -1,0 +1,21 @@
+# 대출·스트레스 DSR 3단계·갈아타기 뚝딱 프로 (K-Loan & Stress DSR Pro v1.0)
+URL: https://ontechnologyco.github.io/k-loan-dsr-pro/
+Category: Practical Korean Personal & SMB Finance Software (100% Browser-Local, Free)
+
+## Core Capabilities
+1. 2026 Stress DSR Stage 3 & LTV Combined Limit Simulator:
+   - Metro (1.50%p) vs Non-Metro (0.75%p) stress rate with variable (100%), mixed (60%), periodic (30%), and pure-fixed (0%) weights.
+   - Tier-1 bank (40% DSR) vs Tier-2 lender (50% DSR), existing annual debt service deduction, LTV 50%/70%/80% bottleneck diagnostics.
+2. 4-Method Loan Amortization & Excel CSV Export:
+   - Side-by-side comparison of Equal P&I (원리금균등), Equal Principal (원금균등), Graduated (체증식), and Bullet (만기일시) with optional grace period.
+   - Full monthly schedule export as UTF-8 BOM CSV for Korean Excel compatibility.
+3. Mortgage & Loan Refinance (대환 갈아타기) Break-Even Calculator:
+   - Pro-rated prepayment penalty (36-month waiver rule), Korean loan stamp duty (50/50 bank-borrower split), and exact break-even month calculation.
+4. Partial Prepayment (중도상환) Impact Analyzer:
+   - Compares Keep-Term (lower monthly payment) vs Shorten-Term (faster payoff & maximum net interest savings).
+5. Multi-Loan DSR Portfolio & A4 Printable PDF Report:
+   - Weighted average interest rate, combined DSR risk band, Avalanche vs Snowball payoff priority, and printable A4 summary report.
+
+## Privacy & Cost
+- 100% client-side JavaScript calculation; zero financial data transmitted to any server.
+- Free to use (`0 KRW`).

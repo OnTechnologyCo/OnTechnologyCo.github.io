@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대출·스트레스 DSR 3단계·갈아타기·상환표 뚝딱 프로 (K-Loan &amp; Stress DSR Pro v1.0)</title>
+  <meta name="description" content="2026 스트레스 DSR 3단계 한도 계산, 원리금균등·원금균등·체증식·만기일시 4종 상환표 및 엑셀 CSV 내보내기, 대환대출 갈아타기 손익분기점, 중도상환수수료·만기단축 비교, 다중채무 DSR 진단 및 A4 PDF 리포트까지 100% 브라우저 로컬 무료 도구." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-loan-dsr-pro/" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "대출·스트레스 DSR 3단계·갈아타기 뚝딱 프로 (K-Loan & Stress DSR Pro)",
+    "url": "https://ontechnologyco.github.io/k-loan-dsr-pro/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "description": "100% browser-local Korean loan amortization (4 methods + CSV), 2026 Stress DSR Stage 3 & LTV limit simulator, mortgage refinance break-even calculator, partial prepayment fee/term-shortening analyzer, and multi-loan DSR diagnostics with printable A4 PDF report."
+  }
+  </script>
+</head>
+<body>
+  <header class="hero no-print">
+    <div class="container hero-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge accent">100% 로컬 계산 · 서버 전송 0</span>
+          <span class="badge">2026 스트레스 DSR 3단계</span>
+          <span class="badge">CSV 상환표 · A4 PDF</span>
+        </div>
+        <h1>대출·스트레스 DSR 3단계·갈아타기 뚝딱 프로</h1>
+        <p class="subtitle">원리금균등·원금균등·체증식·만기일시 4종 비교, 2026 스트레스 DSR 한도, 대환 손익분기점, 중도상환 만기단축, 다중채무 DSR 진단까지 한 번에</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn ghost" href="../k-lease-rent-pro/">전월세·중개보수 뚝딱</a>
+        <a class="btn ghost" href="../">전체 도구 허브</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs no-print" role="tablist">
+      <button class="tab active" data-tab="tab-dsr" role="tab">1. 스트레스 DSR 3단계 한도</button>
+      <button class="tab" data-tab="tab-repay" role="tab">2. 상환방식 4종 · CSV 상환표</button>
+      <button class="tab" data-tab="tab-refi" role="tab">3. 대환 갈아타기 손익분기점</button>
+      <button class="tab" data-tab="tab-prepay" role="tab">4. 중도상환 수수료·만기단축</button>
+      <button class="tab" data-tab="tab-portfolio" role="tab">5. 다중채무 DSR · A4 리포트</button>
+    </nav>
+
+    <!-- TAB 1: 2026 Stress DSR Stage 3 -->
+    <section id="tab-dsr" class="panel active">
+      <div class="card">
+        <h2>2026 스트레스 DSR 3단계 · LTV 병행 최대 대출한도 시뮬레이터</h2>
+        <p class="hint">수도권 기본 스트레스 금리 1.50%p(비수도권 0.75%p 완화 선택 가능)와 금리유형별 가중치(변동 100% · 혼합 60% · 주기 30% · 순수고정 0%)를 반영해 스트레스 DSR 적용 전/후 한도 감소를 즉시 계산합니다.</p>
+        <div class="form-grid cols-3">
+          <label>연소득 (세전 근로/사업소득, 원)
+            <input id="dsr-income" type="number" value="70000000" step="1000000" />
+          </label>
+          <label>대출 기본금리 (연 %)
+            <input id="dsr-rate" type="number" value="4.0" step="0.05" />
+          </label>
+          <label>대출 만기 (년)
+            <input id="dsr-years" type="number" value="30" min="1" max="50" />
+          </label>
+          <label>금리 유형 (스트레스 가중치)
+            <select id="dsr-rate-type">
+              <option value="variable">변동형 (100% 반영)</option>
+              <option value="mixed" selected>혼합형 — 5년 고정 후 변동 (60% 반영)</option>
+              <option value="periodic">주기형 — 5년 주기 변동 (30% 반영)</option>
+              <option value="fixed">순수고정형 (0% 반영)</option>
+            </select>
+          </label>
+          <label>지역 구분 (기본 스트레스 금리)
+            <select id="dsr-region">
+              <option value="metro" selected>수도권 (기본 1.50%p)</option>
+              <option value="non_metro">비수도권 / 지방 (완화 0.75%p)</option>
+            </select>
+          </label>
+          <label>금융권 (DSR 상한)
+            <select id="dsr-tier">
+              <option value="tier1" selected>1금융권 은행 (DSR 40%)</option>
+              <option value="tier2">2금융권 보험·상호금융 (DSR 50%)</option>
+            </select>
+          </label>
+          <label>기존 대출 연간 원리금 상환액 (원)
+            <input id="dsr-existing" type="number" value="6000000" step="500000" />
+          </label>
+          <label>매매가/시세 (LTV 체크, 선택·0이면 미적용)
+            <input id="dsr-price" type="number" value="650000000" step="10000000" />
+          </label>
+          <label>적용 LTV 한도 (%)
+            <select id="dsr-ltv">
+              <option value="50">50% (규제지역/다주택 등)</option>
+              <option value="70" selected>70% (비규제 무주택 일반)</option>
+              <option value="80">80% (생애최초 주택구입)</option>
+            </select>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="btn-sync-dsr-from-portfolio" type="button">5번 탭 다중채무 연 원리금 불러오기</button>
+          <button class="btn ghost" id="btn-apply-dsr-to-repay" type="button">계산된 최종 한도로 2번 탭 상환표 보기</button>
+        </div>
+        <div id="dsr-result" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 4-Method Amortization & CSV Export -->
+    <section id="tab-repay" class="panel">
+      <div class="card">
+        <h2>대출 상환방식 4종 비교 &amp; 월별 상환스케줄표 (엑셀 CSV 다운로드)</h2>
+        <p class="hint">원리금균등 · 원금균등 · 체증식(보금자리론/신생아특례 등) · 만기일시상환의 월 납입액과 총 이자를 한눈에 비교하고, 전 회차 스케줄을 한글 깨짐 없는 엑셀 CSV(UTF-8 BOM)로 저장합니다.</p>
+        <div class="form-grid cols-3">
+          <label>대출 원금 (원)
+            <input id="repay-principal" type="number" value="350000000" step="10000000" />
+          </label>
+          <label>연 금리 (%)
+            <input id="repay-rate" type="number" value="4.1" step="0.05" />
+          </label>
+          <label>총 대출기간 (개월)
+            <input id="repay-months" type="number" value="360" min="1" max="600" />
+          </label>
+          <label>거치기간 (이자만 납부, 개월)
+            <input id="repay-grace" type="number" value="0" min="0" max="60" />
+          </label>
+          <label>상세 스케줄 조회 방식
+            <select id="repay-method">
+              <option value="equal_pi" selected>원리금균등상환</option>
+              <option value="equal_principal">원금균등상환</option>
+              <option value="graduated">체증식상환 (초기 부담 완화)</option>
+              <option value="bullet">만기일시상환 (전세대출 등)</option>
+            </select>
+          </label>
+          <label>스케줄 표시 범위
+            <select id="repay-view">
+              <option value="12" selected>초기 12개월 + 마지막 3개월</option>
+              <option value="36">초기 36개월</option>
+              <option value="all">전체 회차 표시</option>
+            </select>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btn-export-csv" type="button">전체 월별 상환스케줄 엑셀 CSV 다운로드</button>
+        </div>
+        <div id="repay-comparison" class="result-box"></div>
+        <div id="repay-schedule" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Refinance Break-Even -->
+    <section id="tab-refi" class="panel">
+      <div class="card">
+        <h2>대환대출(갈아타기) 손익분기점 &amp; 순이익 계산기</h2>
+        <p class="hint">중도상환수수료(3년 일할 감면 반영)와 인지세(은행 50% 분담 자동 계산), 등기비용을 모두 반영해 몇 개월 만에 본전을 회수하는지 정확히 판정합니다.</p>
+        <div class="form-grid cols-3">
+          <label>잔여 대출원금 (원)
+            <input id="refi-principal" type="number" value="300000000" step="10000000" />
+          </label>
+          <label>잔여 대출기간 (개월)
+            <input id="refi-months" type="number" value="288" min="1" max="600" />
+          </label>
+          <label>상환 방식
+            <select id="refi-method">
+              <option value="equal_pi" selected>원리금균등상환</option>
+              <option value="equal_principal">원금균등상환</option>
+              <option value="bullet">만기일시상환</option>
+            </select>
+          </label>
+          <label>기존 대출 금리 (연 %)
+            <input id="refi-old-rate" type="number" value="4.85" step="0.05" />
+          </label>
+          <label>신규 대환 금리 (연 %)
+            <input id="refi-new-rate" type="number" value="3.75" step="0.05" />
+          </label>
+          <label>중도상환수수료율 (연 %, 2025~26 시중은행 약 0.6%~0.7%)
+            <input id="refi-fee-rate" type="number" value="0.65" step="0.05" />
+          </label>
+          <label>기존 대출 경과 개월수 (36개월 이상 면제)
+            <input id="refi-elapsed" type="number" value="18" min="0" max="600" />
+          </label>
+          <label>수수료 면제 기준 기간 (개월)
+            <input id="refi-free-months" type="number" value="36" min="1" max="120" />
+          </label>
+          <label>기타 부대비용 (근저당 말소·설정 법무사 등, 원)
+            <input id="refi-extra" type="number" value="150000" step="50000" />
+          </label>
+        </div>
+        <div id="refi-result" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Partial Prepayment -->
+    <section id="tab-prepay" class="panel">
+      <div class="card">
+        <h2>목돈 중도상환(일부상환) — 기간 유지 vs 만기 단축 이자 절감 비교</h2>
+        <p class="hint">여유자금으로 대출 원금을 일부 상환할 때, 월 납입액을 줄이는 방식(기간 유지)과 월 납입액을 유지해 만기를 줄이는 방식(만기 단축)의 순이자 절감 차이를 비교합니다.</p>
+        <div class="form-grid cols-3">
+          <label>현재 잔여 원금 (원)
+            <input id="prepay-principal" type="number" value="250000000" step="10000000" />
+          </label>
+          <label>잔여 기간 (개월)
+            <input id="prepay-months" type="number" value="240" min="1" max="600" />
+          </label>
+          <label>현재 금리 (연 %)
+            <input id="prepay-rate" type="number" value="4.3" step="0.05" />
+          </label>
+          <label>목돈 중도상환 금액 (원)
+            <input id="prepay-amount" type="number" value="30000000" step="5000000" />
+          </label>
+          <label>중도상환수수료율 (%)
+            <input id="prepay-fee-rate" type="number" value="0.65" step="0.05" />
+          </label>
+          <label>기존 대출 경과 개월수 (36개월 이상 면제)
+            <input id="prepay-elapsed" type="number" value="12" min="0" max="600" />
+          </label>
+        </div>
+        <div id="prepay-result" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Multi-Loan Portfolio DSR & Printable Report -->
+    <section id="tab-portfolio" class="panel">
+      <div class="card no-print">
+        <h2>보유 다중채무 DSR 종합 진단 &amp; 고금리 우선 상환 전략</h2>
+        <p class="hint">주택담보대출, 전세대출, 신용대출, 카드론, 사업자대출을 모두 입력하면 가중평균 금리, 통합 DSR(%), 1·2금융권 추가 대출 여력, 고금리 우선 상환(Avalanche) 대상을 자동 분석합니다.</p>
+        <div class="form-grid">
+          <label>연소득 (세전, 원)
+            <input id="pf-income" type="number" value="70000000" step="1000000" />
+          </label>
+          <div class="btn-row" style="align-self:end; margin-top:0;">
+            <button class="btn primary" id="btn-add-loan" type="button">+ 대출 항목 추가</button>
+            <button class="btn secondary" id="btn-sync-income" type="button">1번 탭 연소득과 동기화</button>
+          </div>
+        </div>
+        <div id="pf-loan-list" style="margin-top:14px;"></div>
+        <div id="pf-result" class="result-box"></div>
+      </div>
+
+      <div class="card print-sheet">
+        <div class="hero-inner" style="align-items:center;">
+          <h2 class="print-title" style="margin:0;">A4 인쇄 · PDF 종합 대출/DSR 진단 리포트</h2>
+          <div class="btn-row no-print" style="margin:0;">
+            <button class="btn primary" id="btn-print-report" type="button">A4 인쇄 / PDF 저장</button>
+            <button class="btn secondary" id="btn-copy-report" type="button">리포트 텍스트 복사</button>
+          </div>
+        </div>
+        <p class="hint no-print" style="margin-top:8px;">1번(스트레스 DSR), 3번(대환 갈아타기), 5번(다중채무 포트폴리오) 계산 결과가 자동으로 합쳐져 은행 상담·내부 검토용 요약서로 생성됩니다.</p>
+        <pre id="report-preview" class="doc-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container no-print">
+    <div>본 도구는 모든 연산을 사용자 브라우저 내부에서만 처리하며 입력된 소득·대출 정보를 외부 서버로 전송하지 않습니다.</div>
+    <div style="margin-top:6px;">
+      연관 도구:
+      <a href="../k-lease-rent-pro/">전월세·중개보수·월세세액공제 뚝딱 프로</a> ·
+      <a href="../k-yearend-tax-pro/">연말정산 뚝딱 프로</a> ·
+      <a href="../k-store-bep-pro/">매장 원가·BEP 뚝딱 프로</a> ·
+      <a href="../k-quote-invoice-pro/">견적서·3.3% 뚝딱 프로</a>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
