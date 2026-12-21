@@ -1,0 +1,11 @@
+# 종합소득세·프리랜서 3.3% 환급·N잡 합산·건보료 뚝딱 프로 (K-Income Tax & 3.3% Refund Pro v1.0)
+
+- URL: https://ontechnologyco.github.io/k-income-tax-33-pro/
+- Category: Practical Korean B2B / Freelancer / Consumer Tax Utility (100% browser-local, zero server upload, free)
+
+## Capabilities
+1. **3.3% Freelancer Refund & 3-Method Comparator**: Compares Simple Expense Ratio (with 40M KRW tiered rate drop across 8 Korean NTS industry presets: 940909, 940926, 940906, 940100, 940306, 940918, 940911, 525101), Standard Expense Ratio (major expenses + 2.8x cap), and Simplified Bookkeeping (actual expenses + optional 20% double-entry tax credit) against 2026 8-bracket progressive rates (6%~45% + 10% local income tax) and 3.3% withheld taxes. Exports UTF-8 BOM Excel CSV.
+2. **N-Job Salary + Side-Hustle Combined Tax**: Calculates earned income deduction (근로소득공제), incremental tax from side income, marginal bracket jump warnings, May settlement refund/payable, and NHIS extra-income health insurance surcharge over 20M KRW.
+3. **NHIS Dependent Disqualification & Local Subscriber Estimator**: Checks all 4 Korean NHIS dependent criteria (20M total income, registered business >= 1 KRW vs unregistered > 5M KRW, property tax base 540M/900M) and estimates monthly local NHIS + long-term care premium.
+4. **Tax-Saving Leverage Simulator**: Models 2026 Yellow Umbrella deduction limits (6M / 4M / 2M KRW), Pension Savings + IRP tax credit (up to 9M KRW at 16.5% / 13.2%), and Hometown Love Donation (100K KRW full credit + 30% gift).
+5. **3.3% Client Withholding Ledger & A4 Printable PDF Report**: LocalStorage-backed client ledger with 1-click sync to Tab 1, UTF-8 BOM CSV export, and A4 print-ready May tax filing checklist report.
