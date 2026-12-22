@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 업무용 승용차 절세 · 장기렌트 vs 리스 vs 할부 TCO &amp; 국세청 운행기록부 프로 — K-Car Lease &amp; Business Tax Pro</title>
+  <meta name="description" content="100% 브라우저 로컬 2026 법인·개인사업자 업무용 승용차 비용처리(연 800만/1,500만 한도·부가세 공제·연두색 번호판), 현금 vs 할부 vs 운용리스 vs 장기렌트 총비용(TCO) 비교, 내연기관 vs 하이브리드 vs 전기차 손익분기, 국세청 표준 운행기록부 CSV 생성기." />
+  <meta property="og:title" content="2026 업무용 승용차 절세 · 장기렌트 vs 리스 vs 할부 TCO &amp; 운행기록부 프로" />
+  <meta property="og:description" content="현금·할부·리스·장기렌트 세후 TCO 비교 · 법인/개인사업자 연 800만/1,500만 절세 · 전기차 손익분기 · 국세청 운행기록부 CSV 100% 로컬 계산기" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/k-car-lease-tax-pro/" />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-car-lease-tax-pro/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "K-Car Lease & Business Tax Pro",
+    "url": "https://ontechnologyco.github.io/k-car-lease-tax-pro/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "description": "2026 Korean business vehicle tax deduction (8M/15M KRW cap, VAT credit, green plate), Cash vs Installment vs Lease vs Long-Term Rent TCO comparator, ICE/HEV/EV break-even simulator, and NTS standard driving log CSV builder."
+  }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge accent">2026 한국 세법·자동차세 기준</span>
+          <span class="badge">100% 브라우저 로컬 · 서버 전송 없음</span>
+          <span class="badge">국세청 운행기록부 CSV · JSON · A4 PDF</span>
+        </div>
+        <h1>2026 업무용 승용차 절세 · 장기렌트 vs 리스 vs 할부 TCO 프로</h1>
+        <p class="subtitle">현금·할부·운용리스·장기렌트 세후 총비용(TCO) 비교 · 법인/개인사업자 800만/1,500만 한도 &amp; 부가세 공제 · ICE/HEV/EV 손익분기 · 국세청 표준 운행기록부 CSV 생성</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn ghost" href="../">← OnTech 허브</a>
+        <button id="btnExportCsv" class="btn ghost" type="button">운행기록부 CSV</button>
+        <button id="btnExportJson" class="btn ghost" type="button">JSON 리포트</button>
+        <button id="btnPrintPdf" class="btn" type="button">A4 PDF 인쇄</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <div class="preset-bar">
+      <span class="preset-label">빠른 프리셋:</span>
+      <button class="pill" data-preset="corpExecutive" type="button">법인 대표 제네시스 G80 (8,200만 · 연두색 번호판 점검)</button>
+      <button class="pill" data-preset="soleCarnival" type="button">개인사업자 카니발 9인승 하이브리드 (5,200만 · 부가세 공제)</button>
+      <button class="pill" data-preset="evCommuter" type="button">전기차 아이오닉6 출퇴근/영업 (5,400만 · 보조금 750만)</button>
+      <button class="pill" data-preset="compactBiz" type="button">경차 레이/캐스퍼 법인영업 (1,950만 · 취득세+부가세 공제)</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="tab-tco" type="button">1. 현금 vs 할부 vs 리스 vs 장기렌트 TCO</button>
+      <button class="tab" data-tab="tab-biztax" type="button">2. 사업자 업무용차 절세·부가세·연두색 번호판</button>
+      <button class="tab" data-tab="tab-powertrain" type="button">3. 내연기관 vs 하이브리드 vs 전기차 손익분기</button>
+      <button class="tab" data-tab="tab-log" type="button">4. 국세청 표준 운행기록부 빌더 (CSV)</button>
+    </div>
+
+    <!-- TAB 1: TCO Comparator -->
+    <section id="tab-tco" class="tab-panel active">
+      <div class="card">
+        <h2>구매 방식별 총비용(TCO) 비교 조건 입력</h2>
+        <div class="grid-4">
+          <label class="field">차량가액 (부가세 포함, 원)
+            <input id="tcoPrice" type="number" value="52000000" step="1000000" min="5000000" />
+          </label>
+          <label class="field">차종 구분 (취득세·부가세 기준)
+            <select id="tcoVehicleType">
+              <option value="passenger_ice">일반 승용 (가솔린·디젤 · 취득세 7%)</option>
+              <option value="passenger_hev" selected>하이브리드 승용 (취득세 7% · 최대 40만 감면)</option>
+              <option value="passenger_ev">전기·수소 승용 (취득세 7% · 최대 140만 감면)</option>
+              <option value="compact_car">경차 ≤1,000cc (취득세 4% · 최대 75만 감면 · 부가세 공제)</option>
+              <option value="van_9plus">9~10인승 승합 (취득세 7% · 부가세 공제)</option>
+              <option value="cargo_van">화물·11인승+ 승합 (취득세 5% · 부가세 공제)</option>
+            </select>
+          </label>
+          <label class="field">배기량 (cc, 전기차는 0)
+            <input id="tcoCc" type="number" value="1598" step="100" min="0" />
+          </label>
+          <label class="field">비교 기간 (개월)
+            <select id="tcoTermMonths">
+              <option value="36">36개월 (3년)</option>
+              <option value="48" selected>48개월 (4년)</option>
+              <option value="60">60개월 (5년)</option>
+            </select>
+          </label>
+          <label class="field">선수금 / 선납금 (원)
+            <input id="tcoDownPayment" type="number" value="10000000" step="1000000" min="0" />
+          </label>
+          <label class="field">만기 예상 잔존가치율 (%)
+            <input id="tcoResidualPct" type="number" value="48" step="1" min="15" max="75" />
+          </label>
+          <label class="field">할부 연 금리 (%)
+            <input id="tcoInstApr" type="number" value="5.2" step="0.1" min="0" max="20" />
+          </label>
+          <label class="field">리스 연 환산금리 (%)
+            <input id="tcoLeaseApr" type="number" value="5.9" step="0.1" min="0" max="20" />
+          </label>
+          <label class="field">장기렌트 연 환산마진 (%)
+            <input id="tcoRentMargin" type="number" value="6.8" step="0.1" min="0" max="20" />
+          </label>
+          <label class="field">현금 기회비용 수익률 (연 %)
+            <input id="tcoOppRate" type="number" value="3.5" step="0.1" min="0" max="15" />
+          </label>
+          <label class="field">연간 자동차보험료 (원)
+            <input id="tcoAnnualIns" type="number" value="1100000" step="100000" min="0" />
+          </label>
+          <label class="field">연간 정비·소모품비 (원)
+            <input id="tcoAnnualMaint" type="number" value="600000" step="100000" min="0" />
+          </label>
+          <label class="field">월 리스료 직접 입력 (0이면 자동 산출)
+            <input id="tcoCustomLease" type="number" value="0" step="10000" min="0" />
+          </label>
+          <label class="field">월 장기렌트료 직접 입력 (0이면 자동 산출)
+            <input id="tcoCustomRent" type="number" value="0" step="10000" min="0" />
+          </label>
+        </div>
+        <div class="check-row">
+          <label class="checkbox">
+            <input id="tcoIsBiz" type="checkbox" checked />
+            <span>사업자 절세 효과 반영 (법인/개인사업자 경비처리 세후 TCO 계산)</span>
+          </label>
+          <label class="checkbox">
+            <input id="tcoAnnualPrepay" type="checkbox" checked />
+            <span>자동차세 1월 연납 공제 반영 (약 4.58% 할인)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="tcoKpis" class="kpi-grid"></div>
+      <div class="card">
+        <h3>구매 방식별 세후 순 총비용(Net TCO) 비교 차트</h3>
+        <div id="tcoBars" class="bar-group"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>구매 방식</th>
+                <th>월 납입금</th>
+                <th>초기 부담금</th>
+                <th>기간 총지출</th>
+                <th>만기 잔가회수</th>
+                <th>사업자 절세액</th>
+                <th>세후 순 TCO</th>
+                <th>월 환산 실부담</th>
+              </tr>
+            </thead>
+            <tbody id="tcoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="tcoAlert" class="alert-box"></div>
+    </section>
+
+    <!-- TAB 2: Business Vehicle Tax Deduction -->
+    <section id="tab-biztax" class="tab-panel">
+      <div class="card">
+        <h2>2026 법인·개인사업자 업무용 승용차 비용처리 &amp; 절세 한도 계산기</h2>
+        <div class="grid-4">
+          <label class="field">사업자 유형
+            <select id="bizEntityType">
+              <option value="corp" selected>법인사업자 (법인세 + 지방소득세)</option>
+              <option value="sole">개인사업자 (종합소득세 + 지방소득세)</option>
+            </select>
+          </label>
+          <label class="field">차량 이용 형태
+            <select id="bizAcqMode">
+              <option value="purchase">자가 구매 (현금·할부 · 5년 정액 감가)</option>
+              <option value="lease" selected>운용리스 (리스료 93% 감가상각 상당액)</option>
+              <option value="rent">장기렌트 (렌트료 70% 감가상각 상당액)</option>
+            </select>
+          </label>
+          <label class="field">차종 구분
+            <select id="bizVehicleType">
+              <option value="passenger_ice" selected>일반 승용 (부가세 불공제)</option>
+              <option value="passenger_hev">하이브리드 승용 (부가세 불공제)</option>
+              <option value="passenger_ev">전기·수소 승용 (부가세 불공제)</option>
+              <option value="compact_car">경차 ≤1,000cc (부가세 10% 공제)</option>
+              <option value="van_9plus">9~10인승 승합 (부가세 10% 공제)</option>
+              <option value="cargo_van">화물·11인승+ 승합 (부가세 10% 공제)</option>
+            </select>
+          </label>
+          <label class="field">차량 취득가액 (원)
+            <input id="bizVehiclePrice" type="number" value="82000000" step="1000000" min="0" />
+          </label>
+          <label class="field">연간 리스/렌트료 합계 (리스·렌트 시, 원)
+            <input id="bizAnnualFee" type="number" value="14400000" step="600000" min="0" />
+          </label>
+          <label class="field">연간 유지비 (유류·보험·자동차세·수선·통행료, 원)
+            <input id="bizAnnualOp" type="number" value="5400000" step="300000" min="0" />
+          </label>
+          <label class="field">적용 한계세율 (지방세 포함 %)
+            <select id="bizTaxRate">
+              <option value="9.9">법인 2억 이하 (9.9%)</option>
+              <option value="20.9" selected>법인 2억~200억 (20.9%)</option>
+              <option value="23.1">법인 200억 초과 (23.1%)</option>
+              <option value="16.5">개인 종소세 1,400~5,000만 (16.5%)</option>
+              <option value="26.4">개인 종소세 5,000~8,800만 (26.4%)</option>
+              <option value="38.5">개인 종소세 8,800~1.5억 (38.5%)</option>
+              <option value="41.8">개인 종소세 1.5억~3억 (41.8%)</option>
+              <option value="46.2">개인 종소세 5억~10억 (46.2%)</option>
+            </select>
+          </label>
+          <label class="field">운행기록부 업무사용비율 (%)
+            <input id="bizUseRatio" type="number" value="85" step="1" min="0" max="100" />
+          </label>
+        </div>
+        <div class="check-row">
+          <label class="checkbox">
+            <input id="bizHasLog" type="checkbox" checked />
+            <span>국세청 운행기록부 작성 (미체크 시 연 1,500만 원 일괄 한도 적용)</span>
+          </label>
+          <label class="checkbox">
+            <input id="bizHasIns" type="checkbox" checked />
+            <span>업무전용 자동차보험 가입 (법인 필수 · 미가입 시 전액 부인)</span>
+          </label>
+          <label class="checkbox">
+            <input id="bizIsCommercial" type="checkbox" />
+            <span>운수·렌터카·운전학원 등 영업용 차량 (부가세 공제)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="bizKpis" class="kpi-grid"></div>
+      <div id="bizAlerts"></div>
+    </section>
+
+    <!-- TAB 3: ICE vs HEV vs EV -->
+    <section id="tab-powertrain" class="tab-panel">
+      <div class="card">
+        <h2>내연기관 vs 하이브리드 vs 전기차 N년 총유지비 &amp; 손익분기 시뮬레이터</h2>
+        <div class="grid-4">
+          <label class="field">연간 주행거리 (km)
+            <input id="ptAnnualKm" type="number" value="18000" step="1000" min="1000" />
+          </label>
+          <label class="field">보유 비교 기간 (년)
+            <input id="ptYears" type="number" value="5" step="1" min="1" max="15" />
+          </label>
+          <label class="field">휘발유 평균 단가 (원/L)
+            <input id="ptFuelPrice" type="number" value="1680" step="20" min="500" />
+          </label>
+          <label class="field">전기차 충전 단가 (원/kWh)
+            <input id="ptKwhPrice" type="number" value="330" step="10" min="100" />
+          </label>
+          <label class="field">내연기관 차량가 (원)
+            <input id="ptIcePrice" type="number" value="38000000" step="1000000" min="0" />
+          </label>
+          <label class="field">내연기관 배기량 (cc) / 연비 (km/L)
+            <div style="display:flex;gap:6px;">
+              <input id="ptIceCc" type="number" value="1998" step="100" min="0" aria-label="ICE cc" />
+              <input id="ptIceEff" type="number" value="11.5" step="0.5" min="1" aria-label="ICE km/L" />
+            </div>
+          </label>
+          <label class="field">하이브리드 차량가 (원)
+            <input id="ptHevPrice" type="number" value="43000000" step="1000000" min="0" />
+          </label>
+          <label class="field">하이브리드 배기량 (cc) / 연비 (km/L)
+            <div style="display:flex;gap:6px;">
+              <input id="ptHevCc" type="number" value="1598" step="100" min="0" aria-label="HEV cc" />
+              <input id="ptHevEff" type="number" value="17.5" step="0.5" min="1" aria-label="HEV km/L" />
+            </div>
+          </label>
+          <label class="field">전기차 차량가 (원)
+            <input id="ptEvPrice" type="number" value="54000000" step="1000000" min="0" />
+          </label>
+          <label class="field">전기차 국고+지자체 보조금 (원)
+            <input id="ptEvSubsidy" type="number" value="7500000" step="500000" min="0" />
+          </label>
+          <label class="field">전기차 복합 전비 (km/kWh)
+            <input id="ptEvEff" type="number" value="5.3" step="0.1" min="1" />
+          </label>
+        </div>
+      </div>
+
+      <div id="ptKpis" class="kpi-grid"></div>
+      <div class="card">
+        <h3>동력원별 N년 총비용 상세 비교</h3>
+        <div id="ptBars" class="bar-group"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th>실구매가 (보조금·등록세 반영)</th>
+                <th>연간 유류/충전비</th>
+                <th>1년차 자동차세</th>
+                <th>N년 유류/충전 합계</th>
+                <th>N년 자동차세 합계</th>
+                <th>N년 정비비 추정</th>
+                <th>N년 총비용</th>
+              </tr>
+            </thead>
+            <tbody id="ptTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: NTS Standard Driving Log Builder -->
+    <section id="tab-log" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>국세청 표준 업무용승용차 운행기록부 빌더</h2>
+          <div class="hero-actions no-print">
+            <button id="btnSyncLogRatio" class="btn ghost sm" type="button">업무비율 → 절세 탭 반영</button>
+            <button id="btnAddLogRow" class="btn sm" type="button">+ 운행 내역 추가</button>
+          </div>
+        </div>
+        <p class="muted">계기판 전/후 거리를 입력하면 출퇴근·일반업무·비업무 주행거리와 업무사용비율(%)을 자동 집계하고, 세무사 제출용 국세청 표준 CSV(Excel 한글 호환 UTF-8 BOM)로 즉시 다운로드할 수 있습니다.</p>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <label class="field">차종명
+            <input id="logCarModel" type="text" value="제네시스 G80 2.5T" />
+          </label>
+          <label class="field">차량등록번호
+            <input id="logPlateNumber" type="text" value="123허4567" />
+          </label>
+          <label class="field">기본 운전자 / 부서
+            <input id="logDefaultDriver" type="text" value="김대표 / 경영지원" />
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>사용일자</th>
+                <th>부서</th>
+                <th>성명</th>
+                <th>주행전 (km)</th>
+                <th>주행후 (km)</th>
+                <th>주행거리</th>
+                <th>운행구분</th>
+                <th>비고 (방문처/목적)</th>
+                <th class="no-print">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="logKpis" class="kpi-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>본 계산기는 2026년 한국 지방세법(취득세·자동차세), 법인세법 제27조의2, 소득세법 제33조의2 업무용승용차 관련비용 손금불산입 특례 기준을 반영한 참고용 시뮬레이터이며, 최종 세무신고는 담당 세무사와 확인하시기 바랍니다. 모든 입력 데이터는 브라우저 내에서만 처리됩니다.</p>
+      <p><a href="../">OnTechnologyCo 공식 허브로 돌아가기</a> · <a href="llms.txt">llms.txt</a></p>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
