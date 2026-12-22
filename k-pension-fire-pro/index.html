@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 국민연금·퇴직연금(IRP)·ISA·조기은퇴(FIRE) 절세 스튜디오 프로 — K-Pension, ISA &amp; FIRE Pro</title>
+  <meta name="description" content="100% 브라우저 로컬 2026 국민연금 조기·정상·연기 손익분기, 연금저축·IRP·ISA 세액공제, 퇴직금 일시금 vs IRP 30~40% 감면, 사적연금 1,500만 원 분리과세, 건강보험 피부양자 탈락 체크 및 FIRE 연도별 자산 고갈 시뮬레이터." />
+  <meta property="og:title" content="2026 국민연금·IRP·ISA·FIRE 통합 절세 스튜디오 프로" />
+  <meta property="og:description" content="국민연금 손익분기 · 연금저축/IRP/ISA 환급 · 퇴직금 IRP 감면 · 건보 피부양자 · FIRE 자산고갈 100% 로컬 계산기" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/k-pension-fire-pro/" />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-pension-fire-pro/" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge accent">2026 한국 세법·연금 기준</span>
+          <span class="badge">100% 브라우저 로컬 · 서버 전송 없음</span>
+          <span class="badge">CSV · JSON · A4 PDF 내보내기</span>
+        </div>
+        <h1>2026 국민연금·IRP·ISA·조기은퇴(FIRE) 통합 절세 스튜디오 프로</h1>
+        <p class="subtitle">국민연금 조기/연기 손익분기 · 연금저축/IRP/ISA 세액공제 · 퇴직금 IRP 30~40% 감면 · 사적연금 1,500만 한도 · 건보 피부양자 탈락 &amp; FIRE 시뮬레이션</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn ghost" href="../">← OnTech 허브</a>
+        <button id="btnExportCsv" class="btn ghost" type="button">FIRE CSV</button>
+        <button id="btnExportJson" class="btn ghost" type="button">JSON 리포트</button>
+        <button id="btnPrintPdf" class="btn" type="button">A4 PDF 인쇄</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <div class="preset-bar">
+      <span class="preset-label">빠른 프리셋:</span>
+      <button class="pill" data-preset="worker30" type="button">30대 직장인 (연봉 5,200만 · 서민형 ISA 풀세팅)</button>
+      <button class="pill" data-preset="fire40" type="button">40대 FIRE 준비 (연봉 8,500만 · 55세 조기은퇴)</button>
+      <button class="pill" data-preset="retire50" type="button">50대 후반 은퇴 임박 (퇴직금 2.5억 IRP vs 일시금)</button>
+      <button class="pill" data-preset="senior60" type="button">60대 은퇴자 (국민연금 + 건보 피부양자 점검)</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="tab-np" type="button">1. 국민연금 조기·연기 손익분기</button>
+      <button class="tab" data-tab="tab-isa" type="button">2. 연금저축·IRP·ISA 세액공제</button>
+      <button class="tab" data-tab="tab-sev" type="button">3. 퇴직금 IRP 감면 &amp; 사적연금 1,500만</button>
+      <button class="tab" data-tab="tab-fire" type="button">4. 건보 피부양자 &amp; FIRE 자산고갈</button>
+    </div>
+
+    <!-- TAB 1: National Pension -->
+    <section id="tab-np" class="tab-panel active">
+      <div class="card">
+        <h2>국민연금 조기수령(-6%/년) vs 정상수령 vs 연기수령(+7.2%/년)</h2>
+        <div class="grid-4">
+          <label class="field">출생연도 (정상 개시연령 자동 산출)
+            <input id="npBirthYear" type="number" value="1978" min="1950" max="2010" />
+          </label>
+          <label class="field">예상 정상 월 연금액 (원)
+            <input id="npBaseMonthly" type="number" value="1450000" step="50000" min="0" />
+          </label>
+          <label class="field">조기수령 연수 (1~5년, 연 6% 감액)
+            <input id="npEarlyYears" type="number" value="5" min="1" max="5" />
+          </label>
+          <label class="field">연기수령 연수 (1~5년, 연 7.2% 증액)
+            <input id="npDeferYears" type="number" value="5" min="1" max="5" />
+          </label>
+          <label class="field">물가상승률 연동 가정 (%)
+            <input id="npInflation" type="number" value="2.0" step="0.1" min="0" max="8" />
+          </label>
+          <label class="field">기대수명 (세)
+            <input id="npLifeExp" type="number" value="88" min="70" max="105" />
+          </label>
+        </div>
+      </div>
+
+      <div id="npKpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <h3>기대수명 시점 누적 수령액 비교</h3>
+        <div id="npBars" class="bar-group"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>기준 연령</th>
+                <th>조기수령 누적</th>
+                <th>정상수령 누적</th>
+                <th>연기수령 누적</th>
+                <th>유리한 선택</th>
+              </tr>
+            </thead>
+            <tbody id="npTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Tax Credit & ISA -->
+    <section id="tab-isa" class="tab-panel">
+      <div class="card">
+        <h2>연금저축(600만)·IRP(합산 900만)·중개형 ISA 절세 최적화</h2>
+        <div class="grid-4">
+          <label class="field">소득 유형
+            <select id="tcIncomeType">
+              <option value="salary">근로소득자 (총급여 5,500만 기준)</option>
+              <option value="business">사업·프리랜서 (종합소득 4,500만 기준)</option>
+            </select>
+          </label>
+          <label class="field">연간 총급여 / 종합소득금액 (원)
+            <input id="tcAnnualIncome" type="number" value="52000000" step="1000000" min="0" />
+          </label>
+          <label class="field">연금저축 연간 납입액 (원, 한도 600만)
+            <input id="tcPensionContrib" type="number" value="6000000" step="100000" min="0" />
+          </label>
+          <label class="field">IRP 연간 납입액 (원, 합산 900만)
+            <input id="tcIrpContrib" type="number" value="3000000" step="100000" min="0" />
+          </label>
+          <label class="field">ISA 만기 연금계좌 전환액 (원, 10%·최대 300만 추가)
+            <input id="tcIsaTransfer" type="number" value="0" step="1000000" min="0" />
+          </label>
+          <label class="field">중개형 ISA 유형
+            <select id="tcIsaType">
+              <option value="seomin">서민형·농어민형 (비과세 400만)</option>
+              <option value="general">일반형 (비과세 200만)</option>
+            </select>
+          </label>
+          <label class="field">ISA 3년 만기 예상 순이익 (원, 손익통산 후)
+            <input id="tcIsaProfit" type="number" value="6000000" step="500000" min="0" />
+          </label>
+        </div>
+      </div>
+
+      <div id="tcKpis" class="kpi-grid"></div>
+      <div class="card">
+        <h3>연금계좌 세액공제 &amp; ISA 절세 상세 내역</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>항목</th>
+                <th>적용 기준 / 공제대상</th>
+                <th>세액 / 절세액</th>
+              </tr>
+            </thead>
+            <tbody id="tcTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Severance & Private Pension -->
+    <section id="tab-sev" class="tab-panel">
+      <div class="card">
+        <h2>퇴직금 일시금(퇴직소득세) vs IRP 연금수령(30~40% 감면) &amp; 사적연금 1,500만 원 체크</h2>
+        <div class="grid-4">
+          <label class="field">퇴직급여 총액 (원)
+            <input id="sevPay" type="number" value="200000000" step="10000000" min="0" />
+          </label>
+          <label class="field">근속연수 (년, 1년 미만 절상)
+            <input id="sevYears" type="number" value="15" min="1" max="45" />
+          </label>
+          <label class="field">IRP 연금수령 기간 (년, 10년↑ 감면)
+            <input id="sevIrpYears" type="number" value="12" min="10" max="30" />
+          </label>
+          <label class="field">사적연금 연간 수령액 (세액공제원금+수익, 원)
+            <input id="privAnnual" type="number" value="14000000" step="1000000" min="0" />
+          </label>
+          <label class="field">사적연금 수령 연령 (55~69세 5.5% / 70대 4.4% / 80↑ 3.3%)
+            <input id="privAge" type="number" value="62" min="55" max="95" />
+          </label>
+          <label class="field">타 종합소득 과세표준 (국민연금 등, 원)
+            <input id="privOtherIncome" type="number" value="15000000" step="1000000" min="0" />
+          </label>
+        </div>
+      </div>
+
+      <div id="sevKpis" class="kpi-grid"></div>
+      <div class="card">
+        <h3>퇴직소득세 계산 &amp; 사적연금 과세방식 비교</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th>산출 기준</th>
+                <th>세액 / 실수령액</th>
+              </tr>
+            </thead>
+            <tbody id="sevTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: NHIS Dependent & FIRE Simulator -->
+    <section id="tab-fire" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>은퇴 후 건강보험 피부양자 탈락 체크 (2026 기준)</h2>
+          <div class="grid-2">
+            <label class="field">공적연금 연수령액 (국민·공무원, 원)
+              <input id="nhisPublicPension" type="number" value="15000000" step="1000000" min="0" />
+            </label>
+            <label class="field">연간 이자·배당 금융소득 (원)
+              <input id="nhisFinancial" type="number" value="6000000" step="1000000" min="0" />
+            </label>
+            <label class="field">연간 사업소득 (원)
+              <input id="nhisBusiness" type="number" value="0" step="1000000" min="0" />
+            </label>
+            <label class="field">재산세 과세표준 합계 (원, 공시가격×60%)
+              <input id="nhisPropertyBase" type="number" value="450000000" step="10000000" min="0" />
+            </label>
+          </div>
+          <div class="check-row">
+            <label class="checkbox">
+              <input id="nhisHasBizReg" type="checkbox" />
+              사업자등록 보유 여부 (보유 시 사업소득 1원 이상 탈락)
+            </label>
+          </div>
+          <div id="nhisResultBox" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>조기은퇴(FIRE) &amp; 노후 자산 고갈 시뮬레이터</h2>
+          <div class="grid-2">
+            <label class="field">현재 나이 (세)
+              <input id="fireCurAge" type="number" value="40" min="20" max="75" />
+            </label>
+            <label class="field">은퇴 목표 나이 (세)
+              <input id="fireRetAge" type="number" value="55" min="25" max="80" />
+            </label>
+            <label class="field">기대수명 (세)
+              <input id="fireLifeAge" type="number" value="90" min="65" max="105" />
+            </label>
+            <label class="field">현재 순금융자산 (원)
+              <input id="fireAssets" type="number" value="200000000" step="10000000" min="0" />
+            </label>
+            <label class="field">은퇴 전 월 저축·투자액 (원)
+              <input id="fireMonthlySave" type="number" value="3000000" step="100000" min="0" />
+            </label>
+            <label class="field">은퇴 후 월 목표 생활비 (현재가치, 원)
+              <input id="fireMonthlyExp" type="number" value="3500000" step="100000" min="500000" />
+            </label>
+            <label class="field">은퇴 전 / 후 연수익률 (%)
+              <div style="display:flex;gap:6px;">
+                <input id="firePreRet" type="number" value="6.0" step="0.5" min="-5" max="20" style="width:50%" />
+                <input id="firePostRet" type="number" value="4.5" step="0.5" min="-5" max="15" style="width:50%" />
+              </div>
+            </label>
+            <label class="field">국민연금 개시연령 / 월액 (현재가치)
+              <div style="display:flex;gap:6px;">
+                <input id="fireNpAge" type="number" value="65" min="55" max="75" style="width:38%" />
+                <input id="fireNpMonthly" type="number" value="1450000" step="50000" min="0" style="width:62%" />
+              </div>
+            </label>
+            <label class="field">사적연금 개시연령 / 월액 / 기간(년)
+              <div style="display:flex;gap:6px;">
+                <input id="firePrivAge" type="number" value="55" min="55" max="75" style="width:28%" />
+                <input id="firePrivMonthly" type="number" value="900000" step="100000" min="0" style="width:44%" />
+                <input id="firePrivYears" type="number" value="15" min="0" max="40" style="width:28%" />
+              </div>
+            </label>
+            <label class="field">물가상승률 (%)
+              <input id="fireInfl" type="number" value="2.0" step="0.1" min="0" max="8" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="fireKpis" class="kpi-grid"></div>
+
+      <div class="card">
+        <h3>연도별 FIRE 자산 추이 &amp; 현금흐름표</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>나이</th>
+                <th>단계</th>
+                <th>기초자산</th>
+                <th>연간저축</th>
+                <th>연금수령</th>
+                <th>연간생활비</th>
+                <th>운용수익</th>
+                <th>기말자산</th>
+              </tr>
+            </thead>
+            <tbody id="fireTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>면책 안내:</strong> 본 도구는 2026년 대한민국 세법·국민연금법·국민건강보험법 공개 기준을 바탕으로 한 시뮬레이션 도구이며, 실제 신고·수령액은 국세청 홈택스·국민연금공단·국민건강보험공단 공식 조회를 기준으로 확인하시기 바랍니다. 모든 입력 데이터는 브라우저 내부에서만 계산됩니다. · <a href="llms.txt">llms.txt</a> · <a href="../">OnTech 허브</a>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
