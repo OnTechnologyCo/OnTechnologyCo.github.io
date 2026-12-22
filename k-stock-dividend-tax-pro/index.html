@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 해외주식 양도세·배당소득세·금융소득종합과세 절세 스튜디오 프로 — K-Stock &amp; Dividend Tax Pro</title>
+  <meta name="description" content="100% 브라우저 로컬 2026 해외주식 양도소득세(250만 공제·22%) &amp; 연말 손절매(Tax-Loss Harvesting), 배우자·자녀 증여 절세(이월과세 1년 규정), 배당·금융소득종합과세(2,000만) &amp; 건보료 피부양자 판정, 미국직투 vs 국내ETF vs ISA vs 연금저축 세후 수익률 비교기." />
+  <meta property="og:title" content="2026 해외주식 양도세·배당소득세·금융소득종합과세 절세 스튜디오 프로" />
+  <meta property="og:description" content="해외주식 양도세 손익통산 · 배우자 증여 이월과세 · 금융소득종합과세 &amp; 건보료 피부양자 · ISA/연금저축 세후 비교 100% 로컬 계산기" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/k-stock-dividend-tax-pro/" />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-stock-dividend-tax-pro/" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge accent">2026 한국 세법·건보 기준</span>
+          <span class="badge">100% 브라우저 로컬 · 서버 전송 없음</span>
+          <span class="badge">CSV · JSON · A4 PDF 내보내기</span>
+        </div>
+        <h1>2026 해외주식 양도세·배당소득세·금융소득종합과세 절세 스튜디오 프로</h1>
+        <p class="subtitle">해외주식 250만 공제·연말 손절매(Tax-Loss Harvesting) · 배우자/자녀 증여(이월과세 1년) · 금융소득 2,000만 &amp; 건보 피부양자 · 계좌별 세후 수익률 비교</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn ghost" href="../">← OnTech 허브</a>
+        <button id="btnExportCsv" class="btn ghost" type="button">거래내역 CSV</button>
+        <button id="btnExportJson" class="btn ghost" type="button">JSON 리포트</button>
+        <button id="btnPrintPdf" class="btn" type="button">A4 PDF 인쇄</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <div class="preset-bar">
+      <span class="preset-label">빠른 프리셋:</span>
+      <button class="pill" data-preset="harvest" type="button">미국주식 연말 손절매 (NVDA +2,400만 / INTC -800만)</button>
+      <button class="pill" data-preset="spouseGift" type="button">배우자 증여 절세 (테슬라 1.8억 · 1년 보유 후 매도)</button>
+      <button class="pill" data-preset="dividendRetiree" type="button">배당주 은퇴자 (금융소득 2,800만 · 피부양자 점검)</button>
+      <button class="pill" data-preset="longTermEtf" type="button">장기 ETF 투자자 (1억 15년 · 계좌별 세후 비교)</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="tab-capgain" type="button">1. 해외주식 양도세 &amp; 연말 손익통산</button>
+      <button class="tab" data-tab="tab-gift" type="button">2. 배우자·자녀 증여 절세 (이월과세 1년)</button>
+      <button class="tab" data-tab="tab-div" type="button">3. 배당·금융소득종합과세 &amp; 건보료</button>
+      <button class="tab" data-tab="tab-acct" type="button">4. 미국직투 vs 국내ETF vs ISA vs 연금</button>
+    </div>
+
+    <!-- TAB 1: Overseas Capital Gains & Tax-Loss Harvesting -->
+    <section id="tab-capgain" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>해외주식 매매 내역 &amp; 연말 손절매(Tax-Loss Harvesting) 시뮬레이터</h2>
+          <div class="hero-actions no-print">
+            <label class="btn ghost sm" style="cursor:pointer;">
+              CSV 불러오기
+              <input id="csvImportInput" type="file" accept=".csv,text/csv" style="display:none;" />
+            </label>
+            <button id="btnAddTrade" class="btn sm" type="button">+ 종목 추가</button>
+          </div>
+        </div>
+        <p class="muted">실현(매도 완료) 종목의 순이익 합계에서 연 250만 원 공제 후 22%(국세 20%+지방세 2%)가 과세됩니다. 미실현 손실 종목을 연말(미국 결제일 T+1 기준) 내 매도 시 손익통산 절세액을 자동 산출합니다.</p>
+        <div class="check-row">
+          <label class="checkbox">
+            <input id="chkApplyHarvest" type="checkbox" checked />
+            <span>미실현 손실 종목을 연말 손익통산(손절매)에 자동 반영하여 절세 후 세액 계산</span>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>종목명/티커</th>
+                <th>상태</th>
+                <th>매수총액 (원)</th>
+                <th>매도/평가총액 (원)</th>
+                <th>수수료·제비용 (원)</th>
+                <th>순손익 (원)</th>
+                <th class="no-print">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="tradeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="capGainKpis" class="kpi-grid"></div>
+      <div id="capGainAlert" class="alert-box"></div>
+    </section>
+
+    <!-- TAB 2: Gift Tax Strategy -->
+    <section id="tab-gift" class="tab-panel">
+      <div class="card">
+        <h2>배우자·자녀 해외주식 증여 절세 시뮬레이터 (2025+ 이월과세 1년 규정 반영)</h2>
+        <div class="grid-4">
+          <label class="field">증여 대상 (10년 공제한도)
+            <select id="giftRelation">
+              <option value="spouse" selected>배우자 (10년 6억 원)</option>
+              <option value="adultChild">성인 자녀 (10년 5,000만 원)</option>
+              <option value="minorChild">미성년 자녀 (10년 2,000만 원)</option>
+              <option value="otherRelative">기타 친족 (10년 1,000만 원)</option>
+            </select>
+          </label>
+          <label class="field">본인 취득가액 (원)
+            <input id="giftBuyAmount" type="number" value="80000000" step="5000000" min="0" />
+          </label>
+          <label class="field">현재 평가액 / 증여가액 (원)
+            <input id="giftCurrentValue" type="number" value="180000000" step="5000000" min="0" />
+          </label>
+          <label class="field">최근 10년 기증여액 (원)
+            <input id="giftPrior10Y" type="number" value="0" step="1000000" min="0" />
+          </label>
+          <label class="field">증여 후 매도까지 보유 개월 수
+            <input id="giftHoldMonths" type="number" value="13" min="0" max="120" />
+          </label>
+        </div>
+        <div class="check-row">
+          <label class="checkbox">
+            <input id="giftBasicUsed" type="checkbox" />
+            <span>올해 해외주식 기본공제 250만 원을 이미 다른 종목 매도로 소진함</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="giftKpis" class="kpi-grid"></div>
+      <div id="giftAlert" class="alert-box"></div>
+    </section>
+
+    <!-- TAB 3: Dividend & Comprehensive Income Tax + NHI -->
+    <section id="tab-div" class="tab-panel">
+      <div class="card">
+        <h2>배당소득세 · 금융소득종합과세(2,000만) &amp; 건강보험료 피부양자 판정기</h2>
+        <div class="grid-4">
+          <label class="field">연간 국내 배당소득 (세전, 원)
+            <input id="divDomestic" type="number" value="12000000" step="1000000" min="0" />
+          </label>
+          <label class="field">연간 해외 배당소득 (세전, 원)
+            <input id="divForeign" type="number" value="10000000" step="1000000" min="0" />
+          </label>
+          <label class="field">해외 배당 원천징수율 (%)
+            <input id="divForeignRate" type="number" value="15" step="0.5" min="0" max="30" />
+          </label>
+          <label class="field">연간 예적금·채권 이자소득 (원)
+            <input id="divInterest" type="number" value="6000000" step="500000" min="0" />
+          </label>
+          <label class="field">타 종합소득 과세표준 (근로·사업·연금, 원)
+            <input id="divOtherIncome" type="number" value="45000000" step="5000000" min="0" />
+          </label>
+          <label class="field">건강보험 가입 유형
+            <select id="divNhiType">
+              <option value="employee" selected>직장가입자 (보수외 소득월액보험료 점검)</option>
+              <option value="dependent">피부양자 (연 2,000만 탈락 여부 점검)</option>
+              <option value="regional">지역가입자 (금융소득 1,000만 초과 점검)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="divKpis" class="kpi-grid"></div>
+      <div id="divAlert" class="alert-box"></div>
+    </section>
+
+    <!-- TAB 4: Account Comparison -->
+    <section id="tab-acct" class="tab-panel">
+      <div class="card">
+        <h2>투자 계좌별 장기 세후 수익률 비교 (미국직투 vs 국내ETF vs 중개형 ISA vs 연금저축)</h2>
+        <div class="grid-4">
+          <label class="field">초기 투자 원금 (원)
+            <input id="acctPrincipal" type="number" value="100000000" step="10000000" min="1000000" />
+          </label>
+          <label class="field">투자 기간 (년)
+            <input id="acctYears" type="number" value="15" min="1" max="30" />
+          </label>
+          <label class="field">연평균 주가 상승률 (%)
+            <input id="acctPriceReturn" type="number" value="7.5" step="0.5" min="0" max="25" />
+          </label>
+          <label class="field">연평균 배당수익률 (%)
+            <input id="acctDivYield" type="number" value="2.5" step="0.2" min="0" max="15" />
+          </label>
+          <label class="field">ISA 유형
+            <select id="acctIsaType">
+              <option value="seomin" selected>서민형 (400만 비과세 + 9.9%)</option>
+              <option value="general">일반형 (200만 비과세 + 9.9%)</option>
+            </select>
+          </label>
+          <label class="field">연금저축 수령 시 연금소득세율 (%)
+            <select id="acctPensionRate">
+              <option value="5.5" selected>5.5% (만 55~69세)</option>
+              <option value="4.4">4.4% (만 70~79세)</option>
+              <option value="3.3">3.3% (만 80세 이상)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="acctKpis" class="kpi-grid"></div>
+      <div class="card">
+        <h3>계좌별 최종 세후 평가액 비교</h3>
+        <div id="acctBars" class="bar-group"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>계좌 유형</th>
+                <th>과세 구조</th>
+                <th>세전 평가액</th>
+                <th>총 세부담</th>
+                <th>최종 세후 수령액</th>
+                <th>실효세율</th>
+              </tr>
+            </thead>
+            <tbody id="acctTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>본 시뮬레이터는 2026년 대한민국 소득세법·상속세 및 증여세법·국민건강보험법 일반 기준에 따른 참고용 계산 도구이며, 모든 입력 데이터는 브라우저 내부에서만 처리됩니다(서버 전송 0%). 실제 신고 시 홈택스 및 세무 전문가 확인을 권장합니다. · <a href="../">OnTechnologyCo 전체 도구 보기</a> · <a href="llms.txt">llms.txt</a></p>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

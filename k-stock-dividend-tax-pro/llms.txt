@@ -1,0 +1,19 @@
+# 2026 해외주식 양도세·배당소득세·금융소득종합과세 절세 스튜디오 프로 (K-Stock & Dividend Tax Pro)
+
+- URL: https://ontechnologyco.github.io/k-stock-dividend-tax-pro/
+- Privacy: 100% browser-local execution (zero server transmission, zero telemetry)
+- Target Audience: Korean retail investors (US/overseas stocks, dividend stocks, ETFs, ISA, pension accounts)
+
+## Core Modules
+1. **Overseas Stock Capital Gains & Year-End Tax-Loss Harvesting Calculator**
+   - 2,500,000 KRW annual basic deduction + 22% flat rate (20% national + 2% local)
+   - Multi-ticker trade table with realized vs unrealized loss offsetting (Tax-Loss Harvesting)
+   - CSV import/export and JSON/A4 PDF report export
+2. **Spouse & Child Stock Gift Tax Strategy Simulator (2025+ 1-Year Carryover Rule)**
+   - Compares direct sale (22% cap gain tax) vs gifting (Spouse 600M, Adult Child 50M, Minor Child 20M 10-year exemptions)
+   - Enforces the 2025+ 1-year holding period rule (이월과세 1년) and computes progressive gift tax with 3% filing credit
+3. **Dividend Tax, Comprehensive Financial Income Tax (20M KRW) & NHI Dependent Auditor**
+   - Exact comparative taxation formula (비교과세 ① vs ②) with 2026 8-bracket progressive income tax + foreign tax credit
+   - National Health Insurance (건보료) dependent disqualification (20M KRW) and employee/regional extra NHI estimator (~8.01%)
+4. **Investment Account After-Tax Return Comparator**
+   - US Direct Account vs Domestic-Listed Overseas ETF vs ISA (General 2M / Seomin 4M exempt + 9.9%) vs Pension Savings/IRP (3.3%~5.5%)
