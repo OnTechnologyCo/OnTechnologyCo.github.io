@@ -1,0 +1,17 @@
+# K-Unemployment & Parental Pro v1.0 (2026 실업급여·육아휴직·퇴사 건보료·사업주 장려금 계산기)
+
+URL: https://ontechnologyco.github.io/k-unemployment-parental-pro/
+Category: Practical Korean B2B HR & Employee Benefits Web Application (100% Browser-Local, 0 KRW)
+
+## Core Capabilities
+1. **2026 Unemployment Benefit (실업급여 / 구직급여) & Early Re-employment Allowance (조기재취업수당)**
+   - Supports 2026 (min wage 10,320 KRW/h, daily cap 68,100 KRW, 8h floor 66,048 KRW) and 2025 parameters.
+   - Computes statutory benefit days (120–270 days by age/disability & employment insurance tenure), payment schedule (1st round 8 days, subsequent rounds 28 days), and 50% remaining-days early re-employment lump-sum eligibility.
+2. **2026 Parental Leave (육아휴직급여), 6+6 Couple Leave, Maternity/Paternity, Reduced Hours & B2B Employer Subsidies**
+   - Reflects abolition of 25% post-return withholding (100% monthly payout): Months 1–3 up to 2.5M KRW (3.0M single parent), Months 4–6 up to 2.0M KRW, Months 7–18 up to 1.6M KRW.
+   - 6+6 Parents' Leave progressive caps (2.0M -> 2.5M -> 3.0M -> 3.5M -> 4.0M -> 4.5M KRW per parent, up to 39M KRW combined).
+   - Maternity leave (90/120 days), expanded 20-day paternity leave, childcare reduced working hours benefit, and SME B2B employer grants (parental grant + up to 1.2M KRW/mo replacement grant + up to 0.2M KRW/mo work-sharing grant).
+3. **Post-Resignation NHIS Comparator (임의계속가입 vs 지역가입자 vs 피부양자) & National Pension Unemployment Credit (실업크레딧)**
+   - Compares 36-month voluntary continuation vs regional subscriber (100M KRW property deduction) vs family dependent eligibility (20M KRW income / 540M-900M property rules), plus 75% government-subsidized unemployment pension credit.
+4. **Actionable Worker & B2B HR Checklists, UTF-8 BOM CSV Export & Printable A4 PDF Summary**
+   - 100% client-side execution with zero server upload.
