@@ -1,0 +1,11 @@
+# K-Delivery & Cafe Margin Pro v1.0
+> 2026 Korean F&B Delivery App Settlement (배민1플러스·쿠팡이츠 상생요금제·요기요·땡겨요·홀/포장), Recipe BOM & Yield Loss Costing, Deemed Input VAT Credit (의제매입세액공제 9/109), and Monthly Store BEP & Delivery Ad ROAS Studio.
+
+- URL: https://ontechnologyco.github.io/k-delivery-cafe-margin-pro/
+- Privacy: 100% client-side browser computation, zero backend transmission, free to use.
+
+## Core Modules
+1. **Delivery App 5-Channel + Hall/Pickup Settlement Comparator**: Compares Baemin1 Plus (Win-Win Tier 1-4: 2.0%~7.8% + delivery fee), Coupang Eats (Win-Win Tier 1-4), Yogiyo (9.7%), Ddangyo (2.0%), Baemin Store Delivery (6.8% + agency fee), and Hall/Pickup (2026 reduced merchant card fee 0.40%~1.45%), including platform fee 10% VAT handling and reverse target-margin dual-pricing recommendations.
+2. **Menu Recipe (BOM) & Yield/Loss Cost Calculator**: Ingredient-level g/ml/ea costing with prep/trimming loss rate adjustment, tax-free agricultural/livestock/fishery tagging, 4 F&B presets (chicken, cafe, Korean soup, bakery), one-click sync to delivery calculator, and UTF-8 BOM CSV export.
+3. **Restaurant VAT & Deemed Input Tax Credit (의제매입세액공제) Simulator**: 2026 individual restaurant preferential 9/109 (up to 400M KRW annual base) & 8/108 vs corporate 6/106, credit limit caps (70%/65%/60%/50%), 1.3% card sales tax credit, and Simplified Taxpayer (간이과세자 15% value-added rate / 48M exemption) comparison.
+4. **Monthly Store BEP, Weekly Holiday Pay & Delivery Ad ROAS Simulator**: Calculates monthly fixed costs (with optional +20% 주휴수당), break-even monthly sales & daily order count, target profit daily orders, and break-even delivery ad ROAS (%).
