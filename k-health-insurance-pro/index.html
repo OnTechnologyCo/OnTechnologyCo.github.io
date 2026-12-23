@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 건강보험료·피부양자 탈락·지역가입자·보수외소득·임의계속가입 프로 | K-Health Insurance &amp; NHIS Pro</title>
+  <meta name="description" content="2026 건강보험료율 7.09%·장기요양 12.95%·재산 기본공제 1억·자동차 폐지 완전 반영. 피부양자 탈락 진단기, 지역가입자 건보료 계산기, 퇴사 임의계속가입(36개월) vs 지역가입자 비교, 직장인 보수외소득월액보험료·ISA·1인 법인 절세 시뮬레이터." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-health-insurance-pro/" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "K-Health Insurance & NHIS Pro (2026 건강보험료·피부양자 탈락·지역가입자·보수외소득 절세 프로)",
+    "url": "https://ontechnologyco.github.io/k-health-insurance-pro/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ko",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-primary">2026 건보료율 7.09% · 장기요양 12.95%</span>
+          <span class="badge badge-accent">100% 브라우저 로컬 · 개인정보 무전송</span>
+          <span class="badge badge-b2b">은퇴자 · 프리랜서 · 직장인 N잡 · 사업자 필수</span>
+        </div>
+        <h1>2026 건강보험료 · 피부양자 탈락 · 지역가입자 · 임의계속가입 프로</h1>
+        <p class="subtitle">피부양자 탈락 세이프존 진단, 재산 1억 공제·자동차 폐지 반영 지역가입자 정밀 계산, 퇴사 후 임의계속가입(36개월) 3-Way 비교, 직장인 보수외소득월액보험료·ISA·1인 법인 절세액까지 한 번에 시뮬레이션합니다.</p>
+      </div>
+      <a class="hub-link" href="../">← OnTechnologyCo 허브</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs-bar" aria-label="기능 탭">
+      <button type="button" class="tab-btn active" data-tab="dependent">1. 피부양자 탈락 진단기</button>
+      <button type="button" class="tab-btn" data-tab="regional">2. 지역가입자 건보료 계산기</button>
+      <button type="button" class="tab-btn" data-tab="postjob">3. 퇴사 임의계속 vs 지역 비교</button>
+      <button type="button" class="tab-btn" data-tab="extra">4. 보수외소득 · ISA · 1인 법인</button>
+    </nav>
+
+    <!-- TAB 1: DEPENDENT ELIGIBILITY -->
+    <section id="panel-dependent" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>피부양자 소득·재산 조건 입력</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dep-financial">연 금융소득 (이자·배당, 원)</label>
+              <input id="dep-financial" type="number" value="9500000" min="0" step="500000" />
+            </div>
+            <div class="form-group">
+              <label for="dep-pension">연 공적연금 (국민·공무원, 원)</label>
+              <input id="dep-pension" type="number" value="14000000" min="0" step="500000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dep-business">연 사업소득금액 (원)</label>
+              <input id="dep-business" type="number" value="0" min="0" step="500000" />
+            </div>
+            <div class="form-group">
+              <label for="dep-other">연 근로·기타소득 (원)</label>
+              <input id="dep-other" type="number" value="0" min="0" step="500000" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="dep-property">재산세 과세표준 합계 (주택·토지·건물, 원)</label>
+            <input id="dep-property" type="number" value="420000000" min="0" step="10000000" />
+          </div>
+          <div class="check-group">
+            <label class="check-label"><input id="dep-hasBizReg" type="checkbox" /> 사업자등록 보유 중 (1원 이상 소득 시 탈락)</label>
+            <label class="check-label"><input id="dep-hasRental" type="checkbox" /> 과세 대상 주택임대소득 있음</label>
+            <label class="check-label"><input id="dep-hasSpouse" type="checkbox" checked /> 배우자도 동일 직장가입자의 피부양자</label>
+            <label class="check-label"><input id="dep-disabled" type="checkbox" /> 장애인·국가유공자·보훈보상대상자 특례</label>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="dep-print" class="btn btn-outline">진단 리포트 인쇄/PDF</button>
+          </div>
+        </div>
+
+        <div>
+          <div id="dep-banner" class="status-banner status-ok">피부양자 자격 유지 가능 (세이프존)</div>
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <div class="kpi-label">공단 합산 연소득</div>
+              <div class="kpi-val" id="dep-counted-income">0원</div>
+              <div class="kpi-sub" id="dep-income-limit-sub">적용 한도: 2,000만 원</div>
+            </div>
+            <div class="kpi" id="dep-margin-kpi">
+              <div class="kpi-label">소득 여유 한도 (세이프 마진)</div>
+              <div class="kpi-val" id="dep-income-margin">0원</div>
+              <div class="kpi-sub">금융소득 1,000만 원 초과 시 전액 합산</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">재산과표 5.4억 여유액</div>
+              <div class="kpi-val" id="dep-prop-margin">0원</div>
+              <div class="kpi-sub">5.4억~9억 구간은 소득 1,000만 원 한도</div>
+            </div>
+            <div class="kpi kpi-warn">
+              <div class="kpi-label">탈락 시 예상 지역 건보료</div>
+              <div class="kpi-val" id="dep-shock-monthly">0원/월</div>
+              <div class="kpi-sub" id="dep-shock-annual">연간 0원 (장기요양 포함)</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>판정 상세 및 주의사항</h3>
+            <ul id="dep-reasons" class="info-list"></ul>
+          </div>
+          <div class="card">
+            <h3>맞춤형 절세 액션 플랜</h3>
+            <ul id="dep-actions" class="info-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REGIONAL NHIS CALCULATOR -->
+    <section id="panel-regional" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>지역가입자 소득·재산 입력 (2026 개편)</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-biz">연 사업·프리랜서 소득금액 (원)</label>
+              <input id="reg-biz" type="number" value="48000000" min="0" step="1000000" />
+            </div>
+            <div class="form-group">
+              <label for="reg-fin">연 금융소득 (1천만 초과 합산, 원)</label>
+              <input id="reg-fin" type="number" value="0" min="0" step="1000000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-pension">연 공적연금 (50% 반영, 원)</label>
+              <input id="reg-pension" type="number" value="0" min="0" step="1000000" />
+            </div>
+            <div class="form-group">
+              <label for="reg-other">연 근로·기타소득 (50% 반영, 원)</label>
+              <input id="reg-other" type="number" value="0" min="0" step="1000000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-prop">재산세 과세표준 합계 (원)</label>
+              <input id="reg-prop" type="number" value="350000000" min="0" step="10000000" />
+            </div>
+            <div class="form-group">
+              <label for="reg-rent">전월세 보증금 (30% 평가, 원)</label>
+              <input id="reg-rent" type="number" value="0" min="0" step="10000000" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-debt">실거주 주택금융부채 공제액 (최대 5천만 원, 원)</label>
+            <input id="reg-debt" type="number" value="0" min="0" max="50000000" step="5000000" />
+          </div>
+          <div class="btn-row">
+            <button type="button" id="reg-export-csv" class="btn btn-accent">지역 건보료 산출표 CSV 다운로드</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi kpi-primary">
+              <div class="kpi-label">월 총 납부액 (건보 + 장기요양)</div>
+              <div class="kpi-val" id="reg-total-monthly">0원</div>
+              <div class="kpi-sub" id="reg-total-annual">연간 0원</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">소득 대비 실효 부담률</div>
+              <div class="kpi-val" id="reg-eff-rate">0%</div>
+              <div class="kpi-sub">자동차 보험료 0원 (완전 폐지 반영)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">소득보험료 (월)</div>
+              <div class="kpi-val" id="reg-inc-health">0원</div>
+              <div class="kpi-sub" id="reg-assessed-inc">공단 반영 연소득: 0원</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">재산보험료 (월)</div>
+              <div class="kpi-val" id="reg-prop-health">0원</div>
+              <div class="kpi-sub" id="reg-prop-grade">1억 공제 후 과표 0원 (0등급 · 0점)</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>항목별 산출 내역</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>구분</th><th class="num">산출 기준</th><th class="num">월 보험료</th></tr>
+              </thead>
+              <tbody id="reg-breakdown-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: POST-JOB 3-WAY COMPARATOR -->
+    <section id="panel-postjob" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>퇴사·은퇴 후 3-Way 건보료 비교 조건</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pj-prevSalary">퇴사 전 12개월 평균 월급여 (원)</label>
+              <input id="pj-prevSalary" type="number" value="4500000" min="0" step="100000" />
+            </div>
+            <div class="form-group">
+              <label for="pj-months">비교 기간 (개월, 최대 36)</label>
+              <input id="pj-months" type="number" value="36" min="1" max="36" step="1" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pj-pension">퇴사 후 연 공적연금 (원)</label>
+              <input id="pj-pension" type="number" value="18000000" min="0" step="1000000" />
+            </div>
+            <div class="form-group">
+              <label for="pj-biz">퇴사 후 연 사업·프리랜서 소득 (원)</label>
+              <input id="pj-biz" type="number" value="6000000" min="0" step="1000000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pj-fin">퇴사 후 연 금융소득 (원)</label>
+              <input id="pj-fin" type="number" value="12000000" min="0" step="1000000" />
+            </div>
+            <div class="form-group">
+              <label for="pj-prop">재산세 과세표준 합계 (원)</label>
+              <input id="pj-prop" type="number" value="500000000" min="0" step="10000000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pj-rent">전월세 보증금 (원)</label>
+              <input id="pj-rent" type="number" value="0" min="0" step="10000000" />
+            </div>
+            <div class="form-group">
+              <label for="pj-debt">주택금융부채 공제액 (원)</label>
+              <input id="pj-debt" type="number" value="0" min="0" max="50000000" step="5000000" />
+            </div>
+          </div>
+          <div class="check-group">
+            <label class="check-label"><input id="pj-canDep" type="checkbox" /> 가족(배우자·자녀) 직장가입자 피부양자 등재 가능</label>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="pj-export-csv" class="btn btn-accent">3-Way 비교표 CSV 다운로드</button>
+          </div>
+        </div>
+
+        <div>
+          <div id="pj-banner" class="status-banner status-ok">최적 선택 계산 중...</div>
+          <div class="kpi-grid">
+            <div class="kpi kpi-ok">
+              <div class="kpi-label">추천 최적 경로</div>
+              <div class="kpi-val" id="pj-best-name">-</div>
+              <div class="kpi-sub" id="pj-max-savings">최대 절감액: 0원</div>
+            </div>
+            <div class="kpi kpi-primary">
+              <div class="kpi-label">임의계속 vs 지역가입자 차이</div>
+              <div class="kpi-val" id="pj-vol-diff">0원</div>
+              <div class="kpi-sub">신청 기한: 최초 지역고지서 납부기한 + 2개월 이내</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>퇴사 후 3-Way 월별·누적 비교표</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>가입 유형</th><th class="num">월 건보료</th><th class="num">월 장기요양</th><th class="num">월 합계</th><th class="num">기간 누적</th></tr>
+              </thead>
+              <tbody id="pj-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXTRA INCOME & 1-PERSON CORP / ISA OPTIMIZER -->
+    <section id="panel-extra" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>보수외소득 · ISA · 1인 법인 절세 조건</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ex-salary">직장 연봉 (보수총액, 원)</label>
+              <input id="ex-salary" type="number" value="72000000" min="0" step="2000000" />
+            </div>
+            <div class="form-group">
+              <label for="ex-fin">보수외 금융소득 (이자·배당, 원)</label>
+              <input id="ex-fin" type="number" value="25000000" min="0" step="1000000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ex-biz">보수외 사업·임대소득 (원)</label>
+              <input id="ex-biz" type="number" value="30000000" min="0" step="1000000" />
+            </div>
+            <div class="form-group">
+              <label for="ex-pension">보수외 연금·기타소득 (원)</label>
+              <input id="ex-pension" type="number" value="0" min="0" step="1000000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ex-isa">ISA·연금저축 이전 가능 금융소득 (원)</label>
+              <input id="ex-isa" type="number" value="15000000" min="0" step="1000000" />
+            </div>
+            <div class="form-group">
+              <label for="ex-corpSalary">1인 법인 전환 시 대표 월급여 (원)</label>
+              <input id="ex-corpSalary" type="number" value="2000000" min="1000000" step="500000" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ex-prop">보유 재산세 과세표준 (지역 vs 법인 비교용, 원)</label>
+            <input id="ex-prop" type="number" value="500000000" min="0" step="10000000" />
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi kpi-warn">
+              <div class="kpi-label">보수외소득 추가 월 보험료</div>
+              <div class="kpi-val" id="ex-extra-monthly">0원</div>
+              <div class="kpi-sub" id="ex-extra-annual">연간 추가 0원 (2천만 공제 후)</div>
+            </div>
+            <div class="kpi kpi-primary">
+              <div class="kpi-label">직장 + 보수외 총 월 보험료</div>
+              <div class="kpi-val" id="ex-combined-monthly">0원</div>
+              <div class="kpi-sub" id="ex-base-sub">급여 본인부담: 0원/월</div>
+            </div>
+            <div class="kpi kpi-ok">
+              <div class="kpi-label">ISA·연금저축 이전 시 연 절감액</div>
+              <div class="kpi-val" id="ex-isa-savings">0원/년</div>
+              <div class="kpi-sub">비과세·과세이연 금융소득 분리 효과</div>
+            </div>
+            <div class="kpi kpi-ok">
+              <div class="kpi-label">지역가입자 vs 1인 법인 전환 절감액</div>
+              <div class="kpi-val" id="ex-corp-savings">0원/년</div>
+              <div class="kpi-sub" id="ex-corp-sub">지역 0원 vs 1인 법인 0원 (연간)</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>보수외소득월액보험료 산출 요약</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>항목</th><th class="num">금액</th></tr>
+              </thead>
+              <tbody id="ex-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cross-links">
+      <h3>함께 쓰면 좋은 2026 실전 절세·비즈니스 도구</h3>
+      <div class="link-pills">
+        <a class="link-pill" href="../k-pension-fire-pro/">연금·IRP·ISA·FIRE 절세 스튜디오</a>
+        <a class="link-pill" href="../k-income-tax-33-pro/">종합소득세·3.3% 환급 프로</a>
+        <a class="link-pill" href="../k-corp-vs-sole-pro/">법인전환·사업자 절세 프로</a>
+        <a class="link-pill" href="../k-unemployment-parental-pro/">실업급여·육아휴직·건보 비교 프로</a>
+        <a class="link-pill" href="../k-stock-dividend-tax-pro/">해외주식·배당세·금융소득종합과세 프로</a>
+        <a class="link-pill" href="../k-delivery-cafe-margin-pro/">배달앱·외식/카페 마진 프로</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>안내:</strong> 본 계산기는 2026년 국민건강보험법 시행령 기준(건보료율 7.09%, 장기요양 12.95%, 지역가입자 재산 기본공제 1억 원, 자동차 보험료 폐지, 보수외소득 연 2,000만 원 공제)을 반영한 시뮬레이션 도구입니다. 실제 고지 금액은 세대 합산, 경감률, 최신 공시가격 변동에 따라 달라질 수 있으므로 국민건강보험공단(1577-1000) 최종 고지서를 확인하세요.</p>
+      <p>© 2026 OnTechnologyCo · 100% Browser-Local Privacy-First Practical Software</p>
+    </div>
+  </footer>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
