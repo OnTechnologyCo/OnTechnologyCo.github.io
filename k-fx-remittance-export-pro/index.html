@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 해외송금·외화정산·유튜브/앱/수출 영세율 부가세 프로 | K-FX & Export Settlement Pro</title>
+  <meta name="description" content="2026 해외송금·외화수취 수수료(SWIFT vs Wise vs Payoneer vs 토스/카카오 외화통장), 유튜브·애드센스·앱스토어·스팀 W-8BEN 원천징수 및 환차손익, 수출 영세율 부가세 조기환급·일반 vs 간이과세자 비교, 외화획득명세서 CSV 생성기. 100% 브라우저 로컬 무료 실행." />
+  <meta property="og:title" content="2026 해외송금·외화정산·수출 영세율 부가세 프로 (K-FX & Export Settlement Pro)" />
+  <meta property="og:description" content="SWIFT vs Wise vs Payoneer 실수령 비교, W-8BEN 절세 계산, 영세율 부가세 환급 및 외화획득명세서 CSV 즉시 발급." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/k-fx-remittance-export-pro/" />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-fx-remittance-export-pro/" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "2026 해외송금·외화정산·수출 영세율 부가세 프로 (K-FX & Export Settlement Pro)",
+    "url": "https://ontechnologyco.github.io/k-fx-remittance-export-pro/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "inLanguage": "ko"
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div><a href="../">← OnTechnologyCo 실용 B2B·셀러 도구 허브</a></div>
+      <div class="badges">
+        <span class="badge">2026 최신 기준</span>
+        <span class="badge green">100% 로컬 처리 · 서버 전송 없음</span>
+        <span class="badge">UTF-8 BOM CSV · A4 인쇄</span>
+      </div>
+    </div>
+
+    <header class="hero">
+      <h1>2026 해외송금 · 외화정산 · 수출 영세율 부가세 프로</h1>
+      <p>유튜버·앱 개발자·글로벌 셀러·해외 프리랜서·수출 사업자를 위한 SWIFT vs Wise vs Payoneer vs 외화통장 수수료 비교, W-8BEN 절세 계산, 영세율 부가세 조기환급 시뮬레이터 및 외화획득명세서 CSV 생성기</p>
+    </header>
+
+    <nav class="tabs no-print" role="tablist">
+      <button class="tab-btn active" data-tab="remittance" role="tab">1. 해외송금·수취 수수료 비교</button>
+      <button class="tab-btn" data-tab="platform" role="tab">2. 유튜브·앱·플랫폼 정산 &amp; W-8BEN</button>
+      <button class="tab-btn" data-tab="vat" role="tab">3. 수출 영세율 부가세 환급</button>
+      <button class="tab-btn" data-tab="ledger" role="tab">4. 외화획득명세서 CSV &amp; 체크리스트</button>
+    </nav>
+
+    <!-- TAB 1: Remittance & FX Receiving Comparator -->
+    <section id="tab-remittance" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>송금 · 수취 조건 입력</h2>
+          <div class="toggle-group">
+            <button id="dir-receive" class="toggle-btn active" type="button">외화 수취 (해외 → 한국)</button>
+            <button id="dir-send" class="toggle-btn" type="button">해외 송금 (한국 → 해외)</button>
+          </div>
+
+          <div class="presets">
+            <button class="preset-btn" data-preset="adsense">애드센스 $1,500 수취</button>
+            <button class="preset-btn" data-preset="freelance">미국 B2B $5,000 수취</button>
+            <button class="preset-btn" data-preset="tuition">유학/생활비 $3,000 송금</button>
+            <button class="preset-btn" data-preset="jpy">일본 ¥500,000 송금</button>
+            <button class="preset-btn" data-preset="eur">유럽 €2,500 수취</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="rem-currency">통화</label>
+              <select id="rem-currency">
+                <option value="USD" selected>USD (미국 달러)</option>
+                <option value="EUR">EUR (유로)</option>
+                <option value="JPY">JPY (일본 엔)</option>
+                <option value="GBP">GBP (영국 파운드)</option>
+                <option value="CNY">CNY (중국 위안)</option>
+                <option value="AUD">AUD (호주 달러)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rem-amount">외화 금액</label>
+              <input id="rem-amount" type="number" value="1500" min="1" step="any" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="rem-rate">매매기준율 (1단위당 KRW)</label>
+              <input id="rem-rate" type="number" value="1450" min="0.01" step="0.01" />
+            </div>
+            <div class="field">
+              <label for="rem-annual">연간 거래 횟수 (회)</label>
+              <input id="rem-annual" type="number" value="12" min="1" max="365" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rem-spread">은행 기본 환전 스프레드 (%)</label>
+            <input id="rem-spread" type="number" value="1.75" min="0" max="15" step="0.05" />
+          </div>
+
+          <div class="callout">
+            <strong>실무 팁:</strong> 국내 은행 타발송금(외화 수취)은 건당 $100 미만일 때 수취수수료(₩10,000)가 면제되지만, 중개은행 수수료($10~$20)가 별도 차감될 수 있습니다.
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi good">
+              <div class="label" id="kpi-best-label">최적 채널 실수령액 (1위)</div>
+              <div class="val" id="kpi-best-val">-</div>
+              <div class="sub" id="kpi-best-sub">-</div>
+            </div>
+            <div class="kpi info">
+              <div class="label">1회 최대 절감액 (1위 vs 최하위)</div>
+              <div class="val" id="kpi-diff-val">-</div>
+              <div class="sub" id="kpi-diff-sub">-</div>
+            </div>
+            <div class="kpi warn">
+              <div class="label">연간 예상 절감액</div>
+              <div class="val" id="kpi-annual-val">-</div>
+              <div class="sub" id="kpi-annual-sub">-</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>채널별 실수령·총비용 상세 비교</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>채널명 / 특징</th>
+                    <th>환전 스프레드</th>
+                    <th>고정·중개·%수수료</th>
+                    <th>총 수수료(실효%)</th>
+                    <th id="th-net-krw">최종 실수령(KRW)</th>
+                  </tr>
+                </thead>
+                <tbody id="rem-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Global Platform Settlement & W-8BEN -->
+    <section id="tab-platform" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>플랫폼 정산 · W-8BEN · 환차손익</h2>
+          <div class="field">
+            <label for="plat-id">글로벌 플랫폼 선택</label>
+            <select id="plat-id">
+              <option value="youtube_adsense">YouTube / Google AdSense (0%, W-8BEN 10% vs 24%)</option>
+              <option value="apple_small_biz">Apple App Store 중소개발자 (15%)</option>
+              <option value="apple_standard">Apple App Store 일반 (30%)</option>
+              <option value="google_play_small">Google Play 연 $1M 미만 (15%)</option>
+              <option value="steam">Steam 게임 판매 (30%, W-8BEN 10%)</option>
+              <option value="gumroad">Gumroad 디지털 상품 (12.9% + $0.50)</option>
+              <option value="amazon_etsy">Amazon / Etsy 글로벌 셀러 (15%)</option>
+              <option value="upwork">Upwork / Fiverr 해외 프리랜서 (10%)</option>
+              <option value="direct_b2b">해외 B2B 직계약 / SaaS 인보이스 (0%)</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="plat-gross">총 매출 (USD)</label>
+              <input id="plat-gross" type="number" value="3000" min="0" step="any" />
+            </div>
+            <div class="field">
+              <label for="plat-us-share">미국 매출/시청 비중 (%)</label>
+              <input id="plat-us-share" type="number" value="35" min="0" max="100" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="plat-w8ben">미국 세무서식 (W-8BEN)</label>
+              <select id="plat-w8ben">
+                <option value="yes" selected>제출 완료 (한미 조세조약 적용)</option>
+                <option value="no">미제출 (최대 24~30% 원천징수)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="plat-fee-pct">외화 수취·환전 수수료 (%)</label>
+              <input id="plat-fee-pct" type="number" value="0.65" min="0" max="15" step="0.05" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="plat-dep-rate">입금일 기준환율 (종소세 기준)</label>
+              <input id="plat-dep-rate" type="number" value="1450" min="1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="plat-conv-rate">실제 환전일 적용환율</label>
+              <input id="plat-conv-rate" type="number" value="1475" min="1" step="0.1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="plat-wire">중개·송금 고정수수료 (USD)</label>
+            <input id="plat-wire" type="number" value="10" min="0" step="1" />
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi good">
+              <div class="label">최종 원화 실수령액 (환전일 기준)</div>
+              <div class="val" id="plat-net-krw">-</div>
+              <div class="sub" id="plat-net-usd">-</div>
+            </div>
+            <div class="kpi info">
+              <div class="label">W-8BEN 제출 시 절세 효과</div>
+              <div class="val" id="plat-w8ben-save">-</div>
+              <div class="sub" id="plat-w8ben-sub">-</div>
+            </div>
+            <div class="kpi warn">
+              <div class="label">환차익 / 환차손 (외화보유 효과)</div>
+              <div class="val" id="plat-fx-gain">-</div>
+              <div class="sub" id="plat-tax-basis">-</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>단계별 공제 내역 워터폴</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>정산 단계</th>
+                    <th>외화 (USD)</th>
+                    <th>원화 환산 (KRW)</th>
+                    <th>비고</th>
+                  </tr>
+                </thead>
+                <tbody id="plat-tbody"></tbody>
+              </table>
+            </div>
+            <div class="callout green" id="plat-note-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Export Zero-Rated VAT Refund -->
+    <section id="tab-vat" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>수출 영세율 부가가치세 입력 (연/반기 기준)</h2>
+          <div class="presets">
+            <button class="preset-btn" data-vat-preset="youtuber">유튜버·애드센스 연 6,000만</button>
+            <button class="preset-btn" data-vat-preset="saas">해외 SaaS/앱 연 1.2억</button>
+            <button class="preset-btn" data-vat-preset="hybrid">국내+해외 혼합 프리랜서</button>
+          </div>
+
+          <div class="field">
+            <label for="vat-export">해외 영세율 매출 (애드센스·앱·수출 용역, KRW)</label>
+            <input id="vat-export" type="number" value="60000000" min="0" step="100000" />
+          </div>
+          <div class="field">
+            <label for="vat-domestic">국내 과세 매출 (부가세 별도 공급가액, KRW)</label>
+            <input id="vat-domestic" type="number" value="10000000" min="0" step="100000" />
+          </div>
+          <div class="field">
+            <label for="vat-purchase">국내 공제 가능 매입액 (장비·임대료·외주·SW, 공급가액 KRW)</label>
+            <input id="vat-purchase" type="number" value="18000000" min="0" step="100000" />
+          </div>
+          <div class="field">
+            <label for="vat-industry">간이과세 업종별 부가가치율 (%)</label>
+            <select id="vat-industry">
+              <option value="15">소매업·음식점업 등 (15%)</option>
+              <option value="20">제조·운수·통신업 (20%)</option>
+              <option value="30" selected>IT·정보서비스·전문서비스업 (30%)</option>
+              <option value="40">부동산임대업 (40%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="kpi good">
+              <div class="label">일반과세자 부가세 환급(또는 납부)</div>
+              <div class="val" id="vat-gen-val">-</div>
+              <div class="sub" id="vat-gen-sub">-</div>
+            </div>
+            <div class="kpi info">
+              <div class="label">추천 과세유형</div>
+              <div class="val" id="vat-rec-val" style="font-size:1.05rem;">-</div>
+              <div class="sub" id="vat-rec-sub">-</div>
+            </div>
+            <div class="kpi warn">
+              <div class="label">간이과세자 예상 납부세액</div>
+              <div class="val" id="vat-simp-val">-</div>
+              <div class="sub">간이과세자는 영세율 매입세액 환급 불가</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>일반과세자 vs 간이과세자 정밀 비교표</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>구분 항목</th>
+                    <th>일반과세자</th>
+                    <th>간이과세자</th>
+                  </tr>
+                </thead>
+                <tbody id="vat-tbody"></tbody>
+              </table>
+            </div>
+            <div class="callout amber" id="vat-tip-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FX Deposit Ledger, CSV Export & Checklist -->
+    <section id="tab-ledger" class="panel">
+      <div class="card">
+        <h2>외화획득명세서 · 종합소득세 원화환산 장부</h2>
+        <div class="actions-bar no-print">
+          <button class="btn" id="btn-add-row" type="button">+ 입금 내역 추가</button>
+          <button class="btn secondary" id="btn-load-sample" type="button">샘플 4건 불러오기</button>
+          <button class="btn" id="btn-export-csv" type="button">엑셀용 CSV 다운로드 (UTF-8 BOM)</button>
+          <button class="btn secondary" id="btn-export-json" type="button">전체 시뮬레이션 JSON 백업</button>
+          <button class="btn secondary" id="btn-print" type="button">A4 리포트 인쇄 / PDF 저장</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi info">
+            <div class="label">원화환산 총 매출 (영세율 신고액)</div>
+            <div class="val" id="led-gross-krw">-</div>
+            <div class="sub" id="led-count-sub">-</div>
+          </div>
+          <div class="kpi warn">
+            <div class="label">누적 송금·중개 수수료 (필요경비)</div>
+            <div class="val" id="led-fee-krw">-</div>
+            <div class="sub">종합소득세 필요경비 반영 가능</div>
+          </div>
+          <div class="kpi good">
+            <div class="label">순 입금 원화 합계</div>
+            <div class="val" id="led-net-krw">-</div>
+            <div class="sub">입금일 매매기준율 적용</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>입금일</th>
+                <th>거래처 / 플랫폼</th>
+                <th>통화</th>
+                <th>입금 외화</th>
+                <th>수수료(외화)</th>
+                <th>입금일 기준환율</th>
+                <th>원화환산총액</th>
+                <th>영세율</th>
+                <th class="no-print">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>해외수입 영세율 신고 · W-8BEN 실무 체크리스트</h2>
+        <ul class="checklist">
+          <li><input type="checkbox" id="chk1" /><label for="chk1"><strong>W-8BEN / W-8BEN-E 제출:</strong> Google AdSense, Apple, Steam, Upwork, 미국 거래처에 제출하여 24~30% 원천징수를 0~10%로 절감</label></li>
+          <li><input type="checkbox" id="chk2" /><label for="chk2"><strong>외화입금증명서 발급:</strong> 국내 은행(또는 외화통장)에서 <strong>외화입금증명서(외국환매입증명서)</strong>를 PDF 발급하여 영세율 첨부서류로 보관</label></li>
+          <li><input type="checkbox" id="chk3" /><label for="chk3"><strong>영세율 매출명세서 &amp; 외화획득명세서:</strong> 홈택스 부가가치세 신고 시 영세율(기타)란에 입금일 기준환율 환산 금액 기재</label></li>
+          <li><input type="checkbox" id="chk4" /><label for="chk4"><strong>부가세 조기환급 활용:</strong> 영세율 매출 비중이 높고 장비·SW 매입이 큰 달에는 매월 25일까지 조기환급 신고 시 15일 내 환급 수령</label></li>
+          <li><input type="checkbox" id="chk5" /><label for="chk5"><strong>해외 원천징수세액 외국납부세액공제:</strong> 미국 등에서 원천징수된 10% 세액(1042-S 서류 보관)은 5월 종합소득세 신고 시 외국납부세액공제 적용</label></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="related-tools no-print">
+      <a href="../k-vat-filing-pro/">부가가치세 신고·환급 계산기 →</a>
+      <a href="../k-income-tax-33-pro/">프리랜서 3.3% 종합소득세 환급기 →</a>
+      <a href="../k-import-cost-pro/">수입원가·관부가세 계산기 →</a>
+      <a href="../k-corp-vs-sole-pro/">개인사업자 vs 법인전환 절세 비교 →</a>
+      <a href="../">전체 도구 60+ 보기 →</a>
+    </div>
+
+    <footer>
+      ※ 본 계산기는 2026년 기준 공개된 은행·핀테크 수수료 구조 및 대한민국 부가가치세법·한미 조세조약 일반 원칙을 바탕으로 한 시뮬레이션 도구입니다. 실제 환율·수수료 및 세무 신고는 거래 은행 고시환율과 담당 세무사 확인을 권장합니다. 모든 입력 데이터는 브라우저 내에서만 처리되며 외부 서버로 전송되지 않습니다.
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
