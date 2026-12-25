@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 상가 임대차·권리금·환산보증금·5% 증액·간주임대료 프로 | K-Commercial Lease Pro</title>
+  <meta name="description" content="100% 브라우저 로컬 2026 상가건물 임대차보호법 실무 스튜디오: 지역별 환산보증금(9억/6.9억/5.4억/3.7억), 5% 증액 상한·법정 전환율, 10년 갱신권, 권리금 기타소득세(8.8%)·포괄양수도, 인테리어 5년 감가상각, 중개보수(0.9%), 보증금 간주임대료 부가세, 특약·내용증명 자동 생성." />
+  <link rel="canonical" href="https://ontechnologyco.github.io/k-commercial-lease-pro/" />
+  <meta property="og:title" content="2026 상가 임대차·권리금·환산보증금·5% 증액 프로" />
+  <meta property="og:description" content="자영업자·소상공인·임대인·공인중개사를 위한 100% 로컬 2026 상가임대차 계산기 & 특약·내용증명 생성기." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/k-commercial-lease-pro/" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "2026 상가 임대차·권리금·환산보증금·5% 증액 프로 (K-Commercial Lease Pro v1.0)",
+    "url": "https://ontechnologyco.github.io/k-commercial-lease-pro/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-primary">2026 상가건물 임대차보호법</span>
+          <span class="badge badge-safe">100% 브라우저 로컬 · 서버 전송 0건</span>
+          <a class="badge badge-link" href="../">← OnTechnology Hub</a>
+        </div>
+        <h1>상가 임대차 · 권리금 · 환산보증금 · 간주임대료 프로</h1>
+        <p class="subtitle">환산보증금(9억/6.9억/5.4억/3.7억) · 5% 증액 상한 &amp; 법정 전환율 · 10년 갱신권 · 권리금 기타소득세(8.8%) · 인테리어 5년 감가 · 중개보수(0.9%) · 특약/내용증명 원스톱</p>
+      </div>
+      <div class="header-actions no-print">
+        <button id="btnExportCsv" class="btn btn-outline" type="button">CSV 내보내기</button>
+        <button id="btnExportJson" class="btn btn-outline" type="button">JSON 저장</button>
+        <button id="btnPrint" class="btn btn-primary" type="button">A4 리포트 인쇄/PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="preset-bar no-print" aria-label="실무 프리셋">
+      <span class="preset-label">실무 프리셋:</span>
+      <div id="presetButtons" class="preset-buttons"></div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid" aria-label="핵심 요약 지표"></section>
+
+    <nav class="tabs no-print" role="tablist" aria-label="분석 탭">
+      <button class="tab-btn active" data-tab="tab-protection" role="tab" aria-selected="true" type="button">1. 환산보증금 · 5% 증액 · 갱신권</button>
+      <button class="tab-btn" data-tab="tab-keymoney" role="tab" aria-selected="false" type="button">2. 권리금 세금 · 인테리어 감가</button>
+      <button class="tab-btn" data-tab="tab-costs" role="tab" aria-selected="false" type="button">3. 중개보수 · 간주임대료 · 고정비</button>
+      <button class="tab-btn" data-tab="tab-docs" role="tab" aria-selected="false" type="button">4. 특약사항 · 내용증명 생성기</button>
+    </nav>
+
+    <!-- TAB 1: 환산보증금 · 5% 증액 · 갱신권 -->
+    <section id="tab-protection" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>현재 임대차 조건 및 갱신 제안 입력</h2>
+          <div class="form-grid">
+            <label class="field full">
+              <span>소재지 (지역별 환산보증금 기준)</span>
+              <select id="region">
+                <option value="seoul">서울특별시 (9억 원 이하)</option>
+                <option value="metro_overcrowded">수도권 과밀억제권역(서울 제외) · 부산 (6억 9,000만 원 이하)</option>
+                <option value="metro_major">광역시(부산 제외) · 세종 · 파주 · 화성 · 안산 · 용인 · 김포 · 경기 광주 (5억 4,000만 원 이하)</option>
+                <option value="other">그 밖의 지역 (3억 7,000만 원 이하)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>현재 보증금 (원)</span>
+              <input id="deposit" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field">
+              <span>현재 월세 (공급가액, 원)</span>
+              <input id="monthlyRent" type="number" min="0" step="50000" />
+            </label>
+            <label class="field">
+              <span>임대인 제안 보증금 (원)</span>
+              <input id="proposedDeposit" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field">
+              <span>임대인 제안 월세 (원)</span>
+              <input id="proposedMonthlyRent" type="number" min="0" step="50000" />
+            </label>
+            <label class="field">
+              <span>한국은행 기준금리 (연 %)</span>
+              <input id="bokBaseRatePct" type="number" min="0" max="15" step="0.25" />
+            </label>
+            <label class="field">
+              <span>현재까지 누적 임차기간 (년)</span>
+              <input id="usedYears" type="number" min="0" max="30" step="0.5" />
+            </label>
+            <label class="field full">
+              <span>현재 계약 만료일 (갱신 통지 기한 자동 산출)</span>
+              <input id="contractEndDate" type="date" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>상가임대차보호법 적용 여부 &amp; 5% 상한 판정</h2>
+          <div id="protectionSummary" class="result-list"></div>
+          <h3 class="sub-heading">법정 권리 보호 매트릭스</h3>
+          <div id="protectionMatrix" class="pill-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 권리금 세금 · 인테리어 감가 -->
+    <section id="tab-keymoney" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>권리금 구성 · 인테리어 투자비 입력</h2>
+          <div class="form-grid">
+            <label class="field">
+              <span>바닥 권리금 (원)</span>
+              <input id="floorKeyMoney" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field">
+              <span>시설 권리금 (원)</span>
+              <input id="facilityKeyMoney" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field">
+              <span>영업 권리금 (원)</span>
+              <input id="businessKeyMoney" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field">
+              <span>감정평가 예상 권리금 (방해 배상 비교용, 원)</span>
+              <input id="appraisalKeyMoney" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field full checkbox-field">
+              <input id="isComprehensiveTransfer" type="checkbox" />
+              <span>사업 포괄양수도 계약 해당 (부가가치세 10% 면제 적용)</span>
+            </label>
+            <label class="field">
+              <span>초기 인테리어·시설 투자비 (원)</span>
+              <input id="interiorCost" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field">
+              <span>인테리어 사용 경과월수 (개월)</span>
+              <input id="interiorUsedMonths" type="number" min="0" max="120" step="1" />
+            </label>
+            <label class="field full">
+              <span>점포 전용면적 (평 — 희망리턴패키지 철거비 지원 시뮬레이션)</span>
+              <input id="areaPyeong" type="number" min="0" max="500" step="1" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>권리금 기타소득세(8.8%) · 감가상각 · 철거비 분석</h2>
+          <div id="keyMoneySummary" class="result-list"></div>
+          <div class="callout" id="keyMoneyNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 중개보수 · 간주임대료 · 고정비 -->
+    <section id="tab-costs" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>중개보수 · 간주임대료 · 월 매출 입력</h2>
+          <div class="form-grid">
+            <label class="field">
+              <span>월 관리비 (공급가액, 원)</span>
+              <input id="maintenanceFee" type="number" min="0" step="10000" />
+            </label>
+            <label class="field">
+              <span>예상 월 매출 (임대료 부담률 진단용, 원)</span>
+              <input id="monthlyRevenue" type="number" min="0" step="1000000" />
+            </label>
+            <label class="field">
+              <span>협의 중개보수 요율 (상한 0.9%, %)</span>
+              <input id="brokerageRatePct" type="number" min="0" max="0.9" step="0.05" />
+            </label>
+            <label class="field">
+              <span>간주임대료 정기예금이자율 (2026 기본 3.1%, %)</span>
+              <input id="deemedInterestRatePct" type="number" min="0" max="15" step="0.1" />
+            </label>
+            <label class="field full checkbox-field">
+              <input id="brokerVatApplicable" type="checkbox" checked />
+              <span>중개사무소 일반과세자 (중개보수 부가세 10% 별도)</span>
+            </label>
+            <label class="field full checkbox-field">
+              <input id="tenantPaysDeemedVat" type="checkbox" />
+              <span>보증금 간주임대료 부가세 임차인 부담 특약 적용 (월 고정비 합산)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>중개보수 · 간주임대료 · 1/2/5년 누적 점포 고정비</h2>
+          <div id="costsSummary" class="result-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 특약사항 · 내용증명 생성기 -->
+    <section id="tab-docs" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>당사자 정보 및 문서 유형 선택</h2>
+          <div class="form-grid">
+            <label class="field">
+              <span>임대인 성명</span>
+              <input id="landlordName" type="text" />
+            </label>
+            <label class="field">
+              <span>임차인 성명</span>
+              <input id="tenantName" type="text" />
+            </label>
+            <label class="field full">
+              <span>상가 소재지 (주소 · 호수)</span>
+              <input id="propertyAddress" type="text" />
+            </label>
+            <label class="field full">
+              <span>문서 템플릿 선택</span>
+              <select id="docType">
+                <option value="special_clauses">1. 상가 임대차계약 필수 특약사항 패키지</option>
+                <option value="renewal_notice">2. [내용증명] 10년 계약갱신요구권 행사 통지서</option>
+                <option value="rent_cap_objection">3. [내용증명] 5% 초과 차임 증액 거절·조정 요청서</option>
+                <option value="key_money_request">4. [내용증명] 신규 임차인 주선·권리금 회수 협조 요청서</option>
+              </select>
+            </label>
+          </div>
+          <div class="doc-actions no-print">
+            <button id="btnCopyDoc" class="btn btn-primary" type="button">문서 본문 복사</button>
+            <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>자동 생성 문서 미리보기</h2>
+          <pre id="docPreview" class="doc-preview"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>면책 고지: 본 계산기와 문서 템플릿은 2026년 상가건물 임대차보호법·소득세법·부가가치세법 기준의 실무 시뮬레이션 참고용이며, 최종 법적 분쟁·세무 신고는 변호사·세무사 및 관할 세무서·상가임대차분쟁조정위원회 확인을 권장합니다. 모든 입력 데이터는 브라우저 내부에서만 처리됩니다.</p>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
