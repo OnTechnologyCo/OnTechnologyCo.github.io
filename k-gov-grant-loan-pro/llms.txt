@@ -1,0 +1,24 @@
+# 2026 정책자금 · 정부지원사업 · 신보/기보 보증 · R&D 사업비 예산 프로 (K-Gov Grant & Policy Loan Pro v1.0)
+
+> URL: https://ontechnologyco.github.io/k-gov-grant-loan-pro/
+> Category: Practical Korean B2B / SME / Startup / Small Business Financial & Grant Workbench
+> Execution: 100% client-side in-browser JavaScript (zero server upload, free)
+
+## Core Modules
+1. **정책자금 · 이차보전 실효금리 & 거치/상환 스케줄러**
+   - Presets: 소진공 일반경영안정자금, 중진공 청년전용창업자금(2.5% 고정), 중진공 혁신창업사업화자금, 지자체 이차보전, 소상공인 대환대출.
+   - Computes grace-period interest, equal-principal / equal-installment / bullet amortization, interest subsidy (이차보전) duration & savings, effective annual rate, commercial bank comparison, and exports UTF-8 BOM Excel CSV.
+2. **신보(KODIT) · 기보(KIBO) · 지역신보 보증료 & 실질 조달금리(All-in APR)**
+   - Calculates guaranteed principal (80–100%), base fee rate minus statutory discounts (startup <7yr, youth/woman/disabled, venture/innobiz, job/export, electronic) with 0.2% floor, lump-sum 3% discount, All-in APR, and savings vs unsecured bank loans.
+3. **정부지원사업 자부담(현금/현물) & 사업비 예산표(BOM) 빌더**
+   - Supports 예비창업패키지(100%), 초기/도약패키지(70/10/20), 디딤돌 R&D(80/10/10), 스마트상점(70/30).
+   - Reverse-calculates total budget from government grant or splits total budget, validates cash/in-kind balance, flags outsourcing >50%, and calculates upfront VAT (10%) cash required separately by the founder. Exports UTF-8 BOM CSV & JSON.
+4. **자격 매칭 · 가점 진단 & 필수 서류 체크리스트**
+   - Matches business stage, age, revenue, headcount, industry, credit score, and bonus points against 9 major Korean government grants, policy loans, R&D, export vouchers, and guarantee programs.
+
+## Related Tools on OnTechnologyCo Hub
+- https://ontechnologyco.github.io/k-corp-vs-sole-pro/
+- https://ontechnologyco.github.io/k-loan-dsr-pro/
+- https://ontechnologyco.github.io/k-vat-filing-pro/
+- https://ontechnologyco.github.io/k-fx-remittance-export-pro/
+- https://ontechnologyco.github.io/k-store-bep-pro/
