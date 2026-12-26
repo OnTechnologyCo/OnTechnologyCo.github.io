@@ -1,945 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OnTechnologyCo — AI Desktop Products, B2B Apify APIs &amp; Open-Source Engineering Tools</title>
-  <meta name="description" content="Official OnTechnologyCo portfolio: AgentCLIHub, AutoCadAgent, PhonePilot, BillionArcade, EduVibeMaker, 14 production Apify B2B Data Actors, and engineering tools." />
+  <title>OnTechnologyCo — 실용 소프트웨어 · 크롬 확장 · AI 데스크톱 제품 허브</title>
+  <meta name="description" content="OnTechnologyCo 공식 제품 허브: 공매헌터 프로, AgentCLIHub, AutoCadAgent, PhonePilot, BillionArcade, EduVibeMaker 및 오픈소스 유틸리티." />
   <link rel="canonical" href="https://ontechnologyco.github.io/" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "OnTechnologyCo Products & APIs Hub",
-    "url": "https://ontechnologyco.github.io/",
-    "description": "AI desktop workspaces, CAD & mobile automation releases, production Apify B2B Data Actors, and engineering publications."
-  }
-  </script>
   <style>
-    :root {
-      --bg: #070d19;
-      --surface: #0f172a;
-      --surface2: #16213a;
-      --border: #243456;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --indigo: #6366f1;
-      --ok: #10b981;
-      --warn: #f59e0b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 72px; }
-    .hero {
-      background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(99,102,241,0.16));
-      border: 1px solid var(--border); border-radius: 20px; padding: 28px 30px; margin-bottom: 22px;
-    }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .badge { font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #7dd3fc; }
-    .badge.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
-    h1 { margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -0.02em; }
-    .sub { margin: 0; color: #cbd5e1; font-size: 15px; max-width: 780px; line-height: 1.55; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
-    .stat { background: rgba(7,13,25,0.6); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
-    .stat-n { font-size: 22px; font-weight: 800; color: #fff; }
-    .stat-l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
-    input[type="search"] {
-      flex: 1; min-width: 220px; background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); border-radius: 11px; padding: 10px 14px; font-size: 13.5px;
-    }
-    .pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
-    button {
-      font-family: inherit; cursor: pointer; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface2); color: var(--text);
-      padding: 7px 14px; font-size: 12.5px; font-weight: 600; transition: all 0.15s;
-    }
-    button:hover { border-color: var(--accent); }
-    button.active { background: var(--accent); border-color: var(--accent); color: #082f49; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .cat-tag { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
-    .price-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(16,185,129,0.18); color: #6ee7b7; }
-    .price-tag.api { background: rgba(245,158,11,0.18); color: #fcd34d; }
-    .card h2 { margin: 0 0 7px; font-size: 17px; line-height: 1.35; }
-    .card p { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
-    .card-foot { display: flex; gap: 8px; align-items: center; }
-    .launch-btn {
-      display: inline-block; text-decoration: none; font-size: 13px; font-weight: 700;
-      padding: 8px 14px; border-radius: 10px; background: var(--indigo); color: #fff;
-    }
-    .launch-btn:hover { background: #4f46e5; }
-    .repo-link { font-size: 12px; color: var(--muted); text-decoration: none; margin-left: auto; }
-    .repo-link:hover { color: #fff; }
-    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-    footer a { color: var(--accent); text-decoration: none; }
+    :root { --bg:#070d19; --card:#0f172a; --border:#243456; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --ok:#10b981; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif; background:radial-gradient(circle at top right,#172554 0%,var(--bg) 55%); color:var(--text); min-height:100vh; }
+    .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 64px; }
+    header { background:rgba(15,23,42,0.85); border:1px solid var(--border); border-radius:18px; padding:26px 28px; margin-bottom:24px; }
+    h1 { margin:0 0 8px; font-size:28px; }
+    .sub { margin:0; color:#cbd5e1; font-size:14.5px; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .card:hover { border-color:var(--accent); }
+    .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; background:rgba(56,189,248,0.16); color:#7dd3fc; margin-bottom:6px; }
+    .tag.live { background:rgba(16,185,129,0.18); color:#6ee7b7; }
+    h2 { margin:0 0 6px; font-size:17px; }
+    p { margin:0; font-size:13.5px; color:var(--muted); line-height:1.5; }
+    .links { display:flex; gap:8px; flex-wrap:wrap; }
+    a.btn { font-size:12.5px; font-weight:600; color:#f8fafc; background:#1e293b; border:1px solid #334155; padding:6px 11px; border-radius:8px; text-decoration:none; }
+    a.btn.primary { background:#2563eb; border-color:#3b82f6; }
+    a.btn:hover { border-color:var(--accent); }
+    footer { margin-top:36px; text-align:center; font-size:12.5px; color:var(--muted); }
+    footer a { color:#60a5fa; text-decoration:none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="hero">
-      <div class="badges">
-        <span class="badge">OnTechnologyCo Official Hub</span>
-        <span class="badge ok">Core Software · Production APIs · Open Source</span>
-      </div>
-      <h1>AI Desktop Products, B2B Data APIs &amp; Engineering Tools</h1>
-      <p class="sub">Focused portfolio of actively maintained desktop applications, CAD &amp; mobile automation releases, production Apify Store B2B data Actors, and technical publications.</p>
-      <div class="stats">
-        <div class="stat"><div class="stat-n" id="st-total">61</div><div class="stat-l">Active Products &amp; Channels</div></div>
-        <div class="stat"><div class="stat-n">6</div><div class="stat-l">Core Software Suites</div></div>
-        <div class="stat"><div class="stat-n">14</div><div class="stat-l">Apify Store Actor Repos</div></div>
-        <div class="stat"><div class="stat-n">100%</div><div class="stat-l">Maintained &amp; Verified</div></div>
-      </div>
+    <header>
+      <h1>OnTechnologyCo Official Hub</h1>
+      <p class="sub">실제 문제를 해결하는 크롬 확장 프로그램, AI 데스크톱 자동화 도구 및 Windows/Android 실용 소프트웨어.</p>
     </header>
-
-    <div class="controls">
-      <input id="hub-search" type="search" placeholder="Search products, Apify APIs, CAD, Android, Security (e.g. AgentCLIHub, AutoCadAgent, Apify)..." />
+    <div class="grid">
+      <article class="card">
+        <div>
+          <span class="tag live">Chrome Web Store · LIVE</span>
+          <h2>공매헌터 프로 (Onbid Hunter Pro)</h2>
+          <p>온비드 동산 공매 + 관세청 유니패스 체화공매 실시간 통합 스캐너, 안전 입찰가 역산 계산기, 관심물건 마감 알림.</p>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="https://chromewebstore.google.com/detail/falhidocaiopikeilnpabbljbmhpfpgd" target="_blank" rel="noopener">스토어 설치</a>
+          <a class="btn" href="onbid-hunter-pro/guide.html">사용 가이드</a>
+          <a class="btn" href="https://najhna.gumroad.com/l/onbid-hunter-pro" target="_blank" rel="noopener">Pro 평생권</a>
+          <a class="btn" href="onbid-hunter-pro/privacy.html">개인정보처리방침</a>
+        </div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="tag">AI Desktop Workspace</span>
+          <h2>AgentCLIHub</h2>
+          <p>Claude Code, Codex, Antigravity 멀티 CLI 에이전트 탭, 내장 브라우저, 예약 자동화를 하나로 통합한 Windows 데스크톱 워크스페이스.</p>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/OnTechnologyCo/AgentCLIHub" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="tag">CAD Automation</span>
+          <h2>AutoCadAgent</h2>
+          <p>자연어 명령으로 AutoCAD 도면 작성·수정·자동화를 수행하는 AI CAD 에이전트 (AutoCAD 2027 지원).</p>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/OnTechnologyCo/autocadagent-releases" target="_blank" rel="noopener">Releases</a>
+        </div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="tag">Android Automation</span>
+          <h2>PhonePilot</h2>
+          <p>Android 기기 원격 제어 및 스케줄 자동화 솔루션.</p>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="https://github.com/OnTechnologyCo/phonepilot-releases" target="_blank" rel="noopener">APK Releases</a>
+        </div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="tag">Open Source · Education &amp; Web</span>
+          <h2>BillionArcade &amp; EduVibeMaker</h2>
+          <p>셀프호스팅 웹 게임 포털(BillionArcade) 및 K-12 AI 바이브코딩 교실 플랫폼(EduVibeMaker).</p>
+        </div>
+        <div class="links">
+          <a class="btn" href="https://github.com/OnTechnologyCo/BillionArcade" target="_blank" rel="noopener">BillionArcade</a>
+          <a class="btn" href="https://github.com/OnTechnologyCo/EduVibeMaker" target="_blank" rel="noopener">EduVibeMaker</a>
+        </div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="tag">Desktop Utilities &amp; Blog</span>
+          <h2>Windows 유틸리티 &amp; 기술 블로그</h2>
+          <p>WorkBridge, RemoteControl, FileSharer, SSHTunnel, OnTechChat 및 개발 기술 블로그.</p>
+        </div>
+        <div class="links">
+          <a class="btn primary" href="https://www.ontechdev.com/" target="_blank" rel="noopener">ontechdev.com</a>
+          <a class="btn" href="https://github.com/OnTechnologyCo" target="_blank" rel="noopener">GitHub 전체</a>
+        </div>
+      </article>
     </div>
-    <div class="pills" id="hub-pills"></div>
-    <main class="grid" id="hub-grid"></main>
-
     <footer>
-      <span>&copy; 2026 OnTechnologyCo · Built for privacy-first productivity and engineering workflows.</span>
-      <span>
-        <a href="https://www.ontechdev.com/" target="_blank" rel="noopener">Tech Insight Dev Blog</a> ·
-        <a href="https://github.com/OnTechnologyCo" target="_blank" rel="noopener">GitHub</a> ·
-        <a href="sitemap.xml">Sitemap</a>
-      </span>
+      © OnTechnologyCo · Contact: <a href="mailto:skwjdgh7@gmail.com">skwjdgh7@gmail.com</a>
     </footer>
   </div>
-
-  <script>
-    const ITEMS = [
-      {
-        title: 'AgentCLIHub',
-        cat: 'Core Products',
-        badge: 'Windows Desktop',
-        desc: 'Tabbed Windows desktop workspace uniting Claude Code, OpenAI Codex, and Google Antigravity CLI with built-in browser tabs, remote Telegram control, and cron automation.',
-        url: 'https://github.com/OnTechnologyCo/AgentCLIHub',
-        repo: 'https://github.com/OnTechnologyCo/AgentCLIHub',
-        tags: 'agentclihub claude codex antigravity terminal windows desktop'
-      },
-      {
-        title: 'AutoCadAgent Releases',
-        cat: 'Core Products',
-        badge: 'Windows x64 CAD',
-        desc: 'Official Windows x64 binary releases for AutoCadAgent — 122 AI CAD automation tools for AutoCAD with GPT, Claude, and Gemini CLI integration.',
-        url: 'https://github.com/OnTechnologyCo/autocadagent-releases',
-        repo: 'https://github.com/OnTechnologyCo/autocadagent-releases',
-        tags: 'autocad cad dxf ai agent windows release'
-      },
-      {
-        title: 'PhonePilot Direct Releases',
-        cat: 'Core Products',
-        badge: 'Android APK · MCP',
-        desc: 'Official signed Android APK releases for PhonePilot Direct with on-device MCP server, remote control, and scheduled automation.',
-        url: 'https://github.com/OnTechnologyCo/phonepilot-releases',
-        repo: 'https://github.com/OnTechnologyCo/phonepilot-releases',
-        tags: 'phonepilot android apk mcp mobile automation'
-      },
-      {
-        title: 'BillionArcade',
-        cat: 'Core Products',
-        badge: 'Self-Hosted Portal',
-        desc: 'Free self-hosted Windows web game portal for creating, hosting, and customizing browser games with Korean/English UI.',
-        url: 'https://github.com/OnTechnologyCo/BillionArcade',
-        repo: 'https://github.com/OnTechnologyCo/BillionArcade',
-        tags: 'billionarcade games portal windows web'
-      },
-      {
-        title: 'EduVibeMaker',
-        cat: 'Core Products',
-        badge: 'EdTech Platform',
-        desc: 'Free open-source K-12 AI vibe-coding classroom platform where teachers create and assign interactive browser coding projects.',
-        url: 'https://github.com/OnTechnologyCo/EduVibeMaker',
-        repo: 'https://github.com/OnTechnologyCo/EduVibeMaker',
-        tags: 'eduvibemaker education k12 coding classroom ai'
-      },
-      {
-        title: 'SellerMargin Pro v2.0 (셀러마진 프로)',
-        cat: 'Core Products',
-        badge: 'Web App v2.0 · Free',
-        desc: '2026 5-channel Korean e-commerce margin, VAT, ROAS scenario simulator, recommended selling price reverse calculator, and bulk SKU CSV auditor (SmartStore, Coupang Wing, RocketGrowth 6-tier + storage fee, 11st, Gmarket/Auction).',
-        url: 'https://ontechnologyco.github.io/seller-margin-pro/',
-        repo: '',
-        tags: 'sellermargin smartstore coupang rocketgrowth 11st gmarket margin vat roas csv bulk calculator korean ecommerce'
-      },
-      {
-        title: '월급뚝딱 2026·2027 (PaySlip Pro v2.0)',
-        cat: 'Business & Seller Tools',
-        badge: 'Free · 2026/2027',
-        desc: '2026 & 2027 Korean SMB statutory payslip generator (Art. 48), 4-major insurance & weekly holiday pay calculator, 2026→2027 labor cost comparator, bulk CSV payroll ledger export, severance/annual leave calculator, and employment contract draft.',
-        url: 'https://ontechnologyco.github.io/payslip-2026-pro/',
-        repo: '',
-        tags: 'payslip payroll 2026 2027 minimum wage korean smb hr severance csv contract calculator'
-      },
-      {
-        title: 'K-Biz n8n AI 자동화 키트 v1.0 (5 Workflows + ROI)',
-        cat: 'Core Products',
-        badge: 'B2B · Seller Automation',
-        desc: '5 import-ready n8n v1.x JSON workflows for Korean SmartStore/Coupang sellers & SMBs (daily margin alert, VAT tax invoice AI tracker, CS draft responder, B2B 72h quote follow-up, 8AM news briefing) + custom JSON builder & n8n vs Make vs Zapier ROI calculator.',
-        url: 'https://ontechnologyco.github.io/n8n-kbiz-automation-kit/',
-        repo: '',
-        tags: 'n8n kbiz automation workflow json smartstore coupang vat cs b2b quote roi make zapier'
-      },
-      {
-        title: '세무·거래서류 뚝딱 2026·2027 (K-Biz Invoice & Tax Pro)',
-        cat: 'Core Products',
-        badge: 'Free · 2026/2027 Tax',
-        desc: 'Korean SMB & freelancer B2B quotation/transaction statement/receipt A4 PDF generator (auto SVG seal + NTS 10-digit business reg checksum), 2026–2027 General vs Simplified VAT comparator (104M/48M thresholds, 1.3% card credit), 3.3% freelancer income tax 8-bracket refund simulator, and bulk CSV VAT ledger validator.',
-        url: 'https://ontechnologyco.github.io/kbiz-invoice-tax-pro/',
-        repo: '',
-        tags: 'invoice quote tax vat simplified 2026 2027 freelancer 3.3 income tax bizno csv korean smb'
-      },
-      {
-        title: '근로계약·연차 뚝딱 2026·2027 (K-HR Contract & Leave Pro)',
-        cat: 'B2B & Seller SaaS',
-        badge: '2026·2027 HR Legal',
-        desc: 'MOEL standard labor contract A4 PDF generator (regular/fixed/part-time/freelancer + SVG seal), 2026(10,320 KRW) & 2027(10,700 KRW) minimum wage & probation 10% legality auditor, hire-date vs fiscal-year annual leave allowance calculator, and bulk CSV HR analyzer.',
-        url: 'https://ontechnologyco.github.io/hr-contract-leave-pro/',
-        repo: '',
-        tags: 'hr labor contract annual leave 2026 2027 minimum wage 10700 probation pdf csv korean smb'
-      },
-      {
-        title: '급여명세서·4대보험·퇴직금 뚝딱 2026·2027 (K-Payroll & Severance Pro)',
-        cat: 'Core Products',
-        badge: '2026·2027 Payroll · A4 PDF',
-        desc: '100% client-side Korean Labor Standards Act Art. 48 A4 PDF payslip generator (+ SVG seal & overtime formula check), 2026 vs 2027 4-insurance net salary & employer labor cost comparator (pension 9.5%->10%, LTC 13.90%), severance & NTS retirement income tax calculator, and bulk CSV payroll ledger.',
-        url: 'https://ontechnologyco.github.io/k-payroll-severance-pro/',
-        repo: '',
-        tags: 'payroll payslip 4-insurance 2026 2027 national pension 10% severance retirement tax pdf csv korean smb'
-      },
-      {
-        title: '연말정산 뚝딱 2026·2027 (K-YearEnd Tax Refund Pro v1.0)',
-        cat: 'Practical B2B & SMB',
-        badge: '2026 Tax Live',
-        desc: '100% client-side Korean 2026 Year-End Tax Settlement (2027.01 filing) suite: child-expanded credit card cap (up to 4M KRW), pre-Dec 31 IRP/hometown/card action plan, 16-combination dual-income couple optimizer, A4 PDF report, and SMB HR bulk CSV batch calculator.',
-        url: 'https://ontechnologyco.github.io/k-yearend-tax-pro/',
-        repo: '',
-        tags: 'yearend tax refund 2026 2027 irp pension dual income credit card deduction csv korean smb hr'
-      },
-      {
-        title: '부가세 뚝딱 2026·2027 (K-VAT Filing Pro)',
-        cat: 'Core Products',
-        badge: 'Live Web App · 2026.2기 확정',
-        desc: '100% client-side 2026 2nd-half Korean VAT filing suite (Due 2027.01.25): general/simplified (104M threshold, 48M exemption)/corporate calculator with Hometax box mapper, SmartStore/Coupang/Baemin multi-channel aggregator, general vs simplified break-even simulator, bulk CSV non-deductible VAT detector, and late penalty calculator.',
-        url: 'https://ontechnologyco.github.io/k-vat-filing-pro/',
-        repo: '',
-        tags: 'vat filing 2026 2027 korean hometax seller smartstore coupang baemin simplified general csv tax smb'
-      },
-      {
-        title: '문서·PDF 뚝딱 프로 (K-Doc & PDF Privacy Studio)',
-        cat: 'Core Products',
-        badge: 'Live Web App · 0% Upload',
-        desc: '100% client-side zero-upload Korean document & PDF privacy studio: PDF merge/split/rotate/Korean watermark, ID card & bankbook redaction canvas with EXIF strip and offline A4 PDF export, Korean PII (RRN/BRN/Luhn card/phone/email/account) text & UTF-8 BOM CSV bulk masker, and transparent PNG corporate seal generator.',
-        url: 'https://ontechnologyco.github.io/k-doc-pdf-studio/',
-        repo: '',
-        tags: 'pdf merge split watermark korean pii masking redaction csv rrn brn seal stamp privacy smb office'
-      },
-      {
-        title: '엑셀·CSV 뚝딱 프로 (K-Excel & CSV Privacy Studio)',
-        cat: 'Core Products',
-        badge: 'Live Web App · 0% Upload',
-        desc: '100% client-side zero-upload Korean Excel/CSV studio: auto EUC-KR/CP949 mojibake repair to UTF-8 BOM CSV/XLSX, multi-file order/statement merger, multi-column deduplicator & Korean phone/currency/date normalizer, 4-courier invoice uploader (CJ CNPlus, Hanjin, Logen, ePost) with error validation, and instant pivot aggregator.',
-        url: 'https://ontechnologyco.github.io/k-excel-csv-studio/',
-        repo: '',
-        tags: 'excel csv euc-kr cp949 utf-8 bom korean courier cj hanjin logen epost smartstore coupang merge dedup pivot seller smb'
-      },
-      {
-        title: '이미지·상세페이지 뚝딱 프로 (K-Seller Image & Detail Studio v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · Zero Upload',
-        desc: '100% client-side Korean e-commerce image studio: batch SmartStore (1000x1000/860px) & Coupang (1000x1000/780px) thumbnail resizer + EXIF scrubber, smart whitespace-snapping long detail page vertical slicer with ZIP download, Korean anti-theft watermark & drag mosaic redaction, and binary EXIF/GPS marketplace spec auditor.',
-        url: 'https://ontechnologyco.github.io/k-image-seller-studio/',
-        repo: '',
-        tags: 'image resize slice smartstore coupang thumbnail 860px 780px 1000x1000 watermark mosaic exif gps seller detail page zip'
-      },
-      {
-        title: '수입원가·관부가세 뚝딱 프로 (K-Import & Customs Cost Pro v1.0)',
-        cat: 'Core Products',
-        badge: 'B2B / Seller',
-        desc: '100% browser-local 2026 Korea Customs landed-cost & duty studio for 1688/Alibaba importers and direct shoppers: CIF/tariff/VAT 10%, Korea-China FTA C/O break-even, SmartStore/Coupang recommended price reverse-calc, multi-SKU CBM/value cost allocator with UTF-8 BOM CSV, $150/$200 personal list-clearance checker, and sea CBM vs air volumetric weight comparison.',
-        url: 'https://ontechnologyco.github.io/k-import-cost-pro/',
-        repo: '',
-        tags: '1688 import customs tariff vat fta cbm air freight volumetric weight landed cost smartstore coupang margin csv seller korea'
-      },
-      {
-        title: '견적서·거래명세서·3.3% 원천징수 뚝딱 프로 (K-Quote, Invoice & 3.3% Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · A4 PDF',
-        desc: '100% browser-local Korean B2B & freelancer business workbench: printable A4 Quotation/Transaction Statement/Receipt with Hangul currency spelling, SVG red seal & NTS 10-digit bizno checksum, 10% VAT reverse & 3.3%/8.8% bidirectional withholding (with small-amount exemption), 5-tier B2B volume pricing margin simulator, and next-month 10th tax-invoice penalty & AR tracker.',
-        url: 'https://ontechnologyco.github.io/k-quote-invoice-pro/',
-        repo: '',
-        tags: 'quotation invoice transaction statement receipt pdf hangul currency stamp vat reverse 3.3 freelancer 8.8 withholding volume pricing b2b tax invoice deadline ar korea smb'
-      },
-      {
-        title: '임대차·전월세·중개보수·월세세액공제 뚝딱 프로 (K-Lease, Rent & Brokerage Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · A4 PDF',
-        desc: '100% browser-local 2026 Korean real-estate lease & rent workbench for tenants, landlords, commercial lessees & realtors: Jeonse-Wolse conversion + loan break-even, 5% statutory rent-increase cap verifier, 2026 brokerage fee (복비) calculator with <50M×70 rule & VAT, monthly rent tax credit (17%/15%, up to 1.87M KRW) vs cash receipt comparator, implicit renewal D-Day, HUG 126% Jeonse fraud risk check, and printable A4 receipt/certified-mail/renewal notice drafts.',
-        url: 'https://ontechnologyco.github.io/k-lease-rent-pro/',
-        repo: '',
-        tags: 'jeonse wolse lease rent brokerage fee bokbi 5% cap tax credit cash receipt implicit renewal hug 126% fraud check receipt certified mail korea real estate b2b'
-      },
-      {
-        title: '대출·스트레스 DSR 3단계·갈아타기·상환표 뚝딱 프로 (K-Loan & Stress DSR Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · CSV & PDF',
-        desc: '100% browser-local 2026 Korean loan & mortgage workbench for homebuyers, tenants & SMB owners: 2026 Stress DSR Stage 3 (1.5%p metro / 0.75%p non-metro, variable/mixed/periodic/fixed weights) + LTV bottleneck limit simulator, 4-method amortization (equal P&I, equal principal, graduated, bullet + grace period) with UTF-8 BOM Excel CSV export, refinance break-even with pro-rated prepayment penalty & 50/50 stamp duty, partial prepayment term-shortening comparator, and multi-loan DSR portfolio with printable A4 PDF report.',
-        url: 'https://ontechnologyco.github.io/k-loan-dsr-pro/',
-        repo: '',
-        tags: 'loan mortgage stress dsr stage 3 ltv amortization equal principal graduated bullet csv refinance break even prepayment penalty stamp duty multi loan portfolio korea finance'
-      },
-      {
-        title: '종합소득세·프리랜서 3.3% 환급·N잡 합산·건보료 뚝딱 프로 (K-Income Tax & 3.3% Refund Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · CSV & PDF',
-        desc: '100% browser-local 2026 Korean comprehensive income tax & 3.3% freelancer refund workbench: compares Simple Expense Ratio (with 40M tiered drop across 8 NTS industry presets), Standard Expense Ratio (2.8x cap), and Simplified Bookkeeping with UTF-8 BOM CSV export; simulates N-job salary + side-hustle aggregation & extra NHIS surcharge, NHIS dependent loss diagnostics, 2026 Yellow Umbrella (6M/4M/2M) + Pension/IRP tax-saving leverage, and a local 3.3% client ledger with A4 printable PDF report.',
-        url: 'https://ontechnologyco.github.io/k-income-tax-33-pro/',
-        repo: '',
-        tags: 'comprehensive income tax freelancer 3.3 refund simple expense ratio standard expense bookkeeping n-job side hustle nhis dependent loss yellow umbrella irp pension csv pdf korea tax'
-      },
-      {
-        title: '2026 국민연금·퇴직연금(IRP)·ISA·조기은퇴(FIRE) 절세 스튜디오 프로 (K-Pension, ISA & FIRE Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 Pension/FIRE',
-        desc: '100% browser-local Korean 2026 retirement & tax workbench: National Pension early (-6%/yr) vs normal vs deferred (+7.2%/yr) break-even analyzer, pension savings (6M) + IRP (9M) + ISA rollover (3M) 16.5%/13.2% tax credit & ISA 2M/4M tax-free optimizer, severance lump-sum vs IRP 30%-40% annuity reduction & private pension 15M limit check, NHIS dependent eligibility checker, year-by-year FIRE cashflow/depletion simulator, UTF-8 BOM CSV, JSON & A4 PDF.',
-        url: 'https://ontechnologyco.github.io/k-pension-fire-pro/',
-        repo: '',
-        tags: 'korea national pension irp isa fire retirement calculator tax credit 15m nhis dependent severance 2026 csv pdf'
-      },
-      {
-        title: '2026 건강보험료·피부양자 탈락·지역가입자·보수외소득·임의계속가입 프로 (K-Health Insurance & NHIS Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 NHIS & Tax',
-        desc: '100% browser-local Korean 2026 NHIS workbench (7.09% health rate, 12.95% LTC, 100M property deduction, zero auto fee): dependent eligibility & safe-zone simulator (20M income / 540M-900M property / business reg / spouse co-disqualification), regional subscriber calculator (60-grade property score, 50% public pension, housing debt deduction), post-resignation 3-way comparator (36m voluntary continuation vs regional vs dependent), and employee extra-income (>20M) + ISA / 1-person corp savings simulator with UTF-8 BOM CSV & print report.',
-        url: 'https://ontechnologyco.github.io/k-health-insurance-pro/',
-        repo: '',
-        tags: 'korea 2026 nhis health insurance dependent disqualification regional subscriber property score voluntary continuation extra income 20m isa one person corp csv'
-      },
-      {
-        title: '2026 인테리어·상가 공사 견적 검증·양도세 필요경비·하자보수 프로 (K-Interior & Remodeling Quote Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 Interior & Tax',
-        desc: '100% browser-local 2026 Korean interior & commercial remodeling quote studio: verifies 12 trade BOM benchmarks per pyeong, compares 10% cash discount vs tax invoice/capital-gains deduction (Art. 163) & VAT refund, audits milestone payment risk, warranty deposit & delay penalty, models 5-year commercial depreciation/restoration ROI, and generates 4 legal clauses/notices with UTF-8 BOM CSV, JSON & A4 print.',
-        url: 'https://ontechnologyco.github.io/k-interior-quote-pro/',
-        repo: '',
-        tags: 'korea 2026 interior remodeling quote bom pyeong cash discount vat capital gains tax deduction milestone warranty delay penalty depreciation restoration legal notice csv json'
-      },
-      {
-        title: '2026 상가 임대차·권리금·환산보증금·5% 증액·간주임대료 프로 (K-Commercial Lease & Key-Money Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 Commercial Lease',
-        desc: '100% browser-local 2026 Korean Commercial Building Lease Protection Act studio: regional conversion deposit caps (900M/690M/540M/370M), 5% rent-cap & statutory conversion rate min(12%, BOK*4.5) excess checker, 10-year renewal window & small-tenant top-priority repayment, key-money 8.8% withholding tax (60% deemed expense) vs comprehensive transfer VAT exemption, 5-year interior depreciation & demolition grant, 0.9% brokerage fee, deemed-rent VAT, rent-to-sales diagnosis, and 4 auto-generated legal notice/clause templates with UTF-8 BOM CSV, JSON & A4 print.',
-        url: 'https://ontechnologyco.github.io/k-commercial-lease-pro/',
-        repo: '',
-        tags: 'korea 2026 commercial lease conversion deposit 5 percent rent cap 10 year renewal key money 8.8 withholding tax comprehensive transfer interior depreciation brokerage 0.9 deemed rent vat legal notice csv json'
-      },
-      {
-        title: '2026 정책자금·정부지원사업·신보/기보 보증료·R&D 사업비 프로 (K-Gov Grant & Policy Loan Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 SME Grants',
-        desc: '100% browser-local 2026 Korean SME, startup & small-business policy loan and grant studio: simulates SEMAS/KOSME policy loans & local interest subsidies (이차보전) with grace/amortization schedules & commercial bank savings, computes KODIT/KIBO/Regional credit guarantee fees (discounts + 0.2% floor) & All-in APR, builds Pre/Early/Scaleup Startup & Didimdol R&D matching-fund (cash/in-kind) & VAT upfront budget BOMs, and diagnoses eligibility & bonus points with UTF-8 BOM CSV, JSON & A4 print.',
-        url: 'https://ontechnologyco.github.io/k-gov-grant-loan-pro/',
-        repo: '',
-        tags: 'korea 2026 policy loan semas kosme interest subsidy kodit kibo credit guarantee fee all-in apr startup grant matching fund cash in-kind vat bom eligibility csv json'
-      },
-      {
-        title: '2026 해외송금·외화정산·유튜브/앱/수출 영세율 부가세 프로 (K-FX & Export Settlement Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 FX & Export',
-        desc: '100% browser-local 2026 Korean FX remittance, global platform settlement & zero-rated export VAT studio: compares SWIFT vs Wise vs Payoneer vs MOIN/SentBe vs Toss/Kakao/SC FX accounts across 6 currencies (with $100 bank receive-fee waiver & annual savings), simulates YouTube/AdSense/App Store/Steam/Gumroad/Upwork payouts with W-8BEN tax savings & FX gain/loss, compares General (15-day early VAT refund) vs Simplified taxpayer break-even, and builds a batch FX deposit ledger with UTF-8 BOM Excel CSV, JSON & A4 print report.',
-        url: 'https://ontechnologyco.github.io/k-fx-remittance-export-pro/',
-        repo: '',
-        tags: 'korea 2026 fx remittance swift wise payoneer moin sentbe youtube adsense app store steam w-8ben withholding tax zero rated vat export refund csv ledger'
-      },
-      {
-        title: '2026 배달앱 수수료·식자재 레시피 원가(BOM)·의제매입세액·외식/카페 마진 프로 (K-Delivery & Cafe Margin Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 F&B Margin',
-        desc: '100% browser-local Korean 2026 F&B, cafe & delivery store workbench: Baemin1 Plus & Coupang Eats Win-Win Tier 1-4 (2.0-7.8% + delivery fee), Yogiyo, Ddangyo & Hall/Pickup settlement comparator with reverse target-margin dual-pricing, dynamic recipe BOM & prep-loss yield calculator with 4 F&B presets, 2026 restaurant VAT & 9/109 deemed input tax credit (의제매입세액공제) vs simplified taxpayer comparator, and monthly store BEP (+20% weekly holiday pay) & delivery ad ROAS calculator with UTF-8 BOM CSV export.',
-        url: 'https://ontechnologyco.github.io/k-delivery-cafe-margin-pro/',
-        repo: '',
-        tags: 'korea 2026 delivery app fee baemin coupang eats yogiyo ddangyo margin calculator recipe bom food cost yield loss deemed input vat credit 9/109 restaurant cafe bep roas csv'
-      },
-      {
-        title: '2026 실업급여·육아휴직(6+6)·퇴사 건보료·사업주 장려금 프로 (K-Unemployment & Parental Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 HR & Benefits',
-        desc: '100% browser-local Korean 2026 employee & B2B HR benefits workbench: Unemployment benefit (68,100 KRW cap / 66,048 KRW floor, 120-270d schedule) & early re-employment allowance, 2026 parental leave (no 25% withholding, 6+6 couple leave up to 39M KRW, single-parent 3M cap, 20d paternity, reduced hours) + SME B2B employer grants (up to 1.2M/mo replacement + 0.2M/mo work-share), post-resignation NHIS 3-way comparator (voluntary continuation vs regional vs dependent) & unemployment pension credit, checklists, UTF-8 BOM CSV & A4 PDF.',
-        url: 'https://ontechnologyco.github.io/k-unemployment-parental-pro/',
-        repo: '',
-        tags: 'korea 2026 unemployment benefit early reemployment parental leave 6+6 maternity paternity 20d reduced hours sme employer grant nhis voluntary continuation regional dependent unemployment credit csv pdf'
-      },
-      {
-        title: '2026 업무용 승용차 절세 · 장기렌트 vs 리스 vs 할부 TCO & 운행기록부 프로 (K-Car Lease & Business Tax Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 Car Tax',
-        desc: '100% browser-local Korean 2026 business vehicle & car acquisition workbench: Cash vs Installment vs Operating Lease vs Long-Term Rent after-tax TCO comparator, corporate/sole 8M/15M KRW expense cap & VAT credit + green plate checker, ICE vs HEV vs EV break-even simulator, and NTS standard driving log UTF-8 BOM CSV builder.',
-        url: 'https://ontechnologyco.github.io/k-car-lease-tax-pro/',
-        repo: '',
-        tags: 'korea business car tax lease long term rent installment tco 8m 15m cap green plate vat credit ev hev ice break even nts driving log csv 2026'
-      },
-      {
-        title: '2026 해외주식 양도세·배당소득세·금융소득종합과세 절세 스튜디오 프로 (K-Stock & Dividend Tax Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 Stock Tax',
-        desc: '100% browser-local Korean 2026 overseas stock & dividend tax workbench: 2.5M basic deduction + 22% capital gains & year-end tax-loss harvesting optimizer, spouse/child gift tax simulator (2025+ 1-year carryover rule + 3% filing credit), dividend & 20M comprehensive financial income tax + NHIS dependent/extra-premium checker, US Direct vs KR ETF vs ISA vs Pension after-tax comparator, CSV import/export, JSON & A4 PDF.',
-        url: 'https://ontechnologyco.github.io/k-stock-dividend-tax-pro/',
-        repo: '',
-        tags: 'korea overseas stock capital gains tax 22% tax loss harvesting spouse gift carryover dividend 20m comprehensive tax nhis isa pension 2026 csv pdf'
-      },
-      {
-        title: '2026 법인전환·사업자 절세 & 대표이사 급여·배당 최적화 프로 (K-Corp vs Sole Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 B2B Tax',
-        desc: '100% browser-local Korean 2026 sole proprietor vs corporation tax & CEO compensation workbench: compares 8-bracket progressive income tax + regional NHIS/NPS + faithful filing threshold vs 9%/19% corporate tax + employee 4-major insurance + 15.4% dividend separate/comprehensive tax, Top-5 CEO salary/dividend grid optimizer, incorporation cost (3x overpopulated zone surcharge) & payback months, 50M-500M profit sweep, UTF-8 BOM CSV, JSON & A4 PDF.',
-        url: 'https://ontechnologyco.github.io/k-corp-vs-sole-pro/',
-        repo: '',
-        tags: 'korea corporation conversion sole proprietor tax calculator ceo salary dividend optimizer 2026 nhis corporate tax faithful filing csv pdf'
-      },
-      {
-        title: '2026 부동산 취득세·양도세·증여세·상속세 통합 절세 스튜디오 (K-Property & Gift Tax Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 Tax',
-        desc: '100% browser-local Korean 2026 real-estate & wealth transfer tax workbench: acquisition tax (600M-900M linear rate, first-time 2M / newborn 5M reductions, multi-house 8%/12% & closing costs), capital gains tax (1-house 1.2B exemption, up to 80% LTH deduction, multi-house deferral vs heavy surcharge), gift tax (100M marriage/birth extra deduction, generation-skipping, burdened vs simple gift comparison), inheritance tax optimizer, UTF-8 BOM CSV, JSON & A4 PDF.',
-        url: 'https://ontechnologyco.github.io/k-property-gift-tax-pro/',
-        repo: '',
-        tags: 'korea property tax acquisition tax capital gains tax gift tax marriage birth deduction burdened gift inheritance tax real estate calculator 2026 csv pdf'
-      },
-      {
-        title: '외식·배달·매장 원가·배달앱 수수료·BEP 뚝딱 프로 (K-Store Cost & BEP Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · 2026 F&B',
-        desc: '100% browser-local Korean restaurant, cafe & delivery store profit workbench: compares 8 channels (Baemin1Plus/CoupangEats tiered fees 2.0%~7.8% + delivery fee, Yogiyo, Pickup, Hall) with reverse target-margin pricing, Recipe BOM Food Cost % with loss-rate & inflation shock, 2026 minimum wage (10,320 KRW) + weekly holiday pay labor & monthly BEP/P&L, and CSV menu loss auditor + price-hike simulator.',
-        url: 'https://ontechnologyco.github.io/k-store-bep-pro/',
-        repo: '',
-        tags: 'baemin coupangeats yogiyo delivery fee restaurant cafe store food cost recipe bom bep break-even minimum wage 2026 weekly holiday pay menu csv margin korea smb'
-      },
-      {
-        title: '정산대사·재고발주·현금흐름 뚝딱 프로 (K-Seller Settlement, Inventory & Cashflow Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · Zero Upload',
-        desc: '100% browser-local Korean e-commerce settlement reconciliation, SKU inventory reorder & cashflow studio for SmartStore, Coupang (Wing/Rocket Growth), and 11st sellers: detects negative/0-KRW/high-fee/duplicate/unsettled orders with UTF-8 BOM CSV export, computes Z-score safety stock, ROP, stockout D-Day & MOQ supplier purchase orders, simulates Coupang Rocket Growth size tiers & long-term storage surcharges, and models monthly P&L, VAT reserve, CCC & factoring APR.',
-        url: 'https://ontechnologyco.github.io/k-seller-settlement-inventory-pro/',
-        repo: '',
-        tags: 'settlement reconciliation smartstore coupang rocket growth storage fee inventory rop safety stock moq purchase order pnl cashflow working capital vat seller korea csv'
-      },
-      {
-        title: '주문서·택배송장·CS 뚝딱 프로 (K-Seller Order, Waybill & CS Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · Zero Upload',
-        desc: '100% browser-local Korean e-commerce daily fulfillment & CS studio for SmartStore, Coupang Wing, 11st, and Gmarket sellers: multi-channel order aggregator with auto-bundling, Jeju/remote-island zip surcharge detector, 6 courier/PO UTF-8 BOM CSV exporters (CJ/ePost/Hanjin/Logen/Lotte), tracking-number reverse matcher for bulk dispatch, return/exchange net-loss calculator, and 12-scenario CS macro generator.',
-        url: 'https://ontechnologyco.github.io/k-seller-order-waybill-pro/',
-        repo: '',
-        tags: 'order waybill courier cj epost hanjin logen lotte smartstore coupang wing bundle jeju island tracking reverse match dispatch return refund cs macro seller korea csv'
-      },
-      {
-        title: '광고·ROAS·상품명 SEO 뚝딱 프로 (K-Seller Ad ROAS & SEO Pro v1.0)',
-        cat: 'Business & Seller Tools',
-        badge: '100% Local · Zero Upload',
-        desc: '100% browser-local Korean e-commerce advertising & SEO studio for SmartStore, Coupang Wing/Rocket Growth, and own-mall sellers: break-even ROAS & Max CPC calculator with General/Simplified VAT & CVR×CPC matrix, bulk CSV/TSV wasted-spend & negative-keyword extractor, product title SEO/prohibited-word auditor with 1-click cleaner & combinator, and 9-scenario coupon/1+1/2+1 bundle margin defense simulator.',
-        url: 'https://ontechnologyco.github.io/k-seller-ad-seo-pro/',
-        repo: '',
-        tags: 'roas cpc cvr acos smartstore coupang wing rocket naver searchad csv negative keyword seo product title prohibited words bundle 1+1 margin seller korea'
-      },
-      {
-        title: 'RemoteControl · WorkBridge · SSHTunnel · FileSharer',
-        cat: 'Core Products',
-        badge: 'Windows Utilities',
-        desc: 'Suite of Windows connectivity, LAN file sharing, SSH TCP tunneling, and Web MCP bridge applications.',
-        url: 'https://github.com/OnTechnologyCo/WorkBridge',
-        repo: 'https://github.com/OnTechnologyCo',
-        tags: 'remotecontrol workbridge sshtunnel filesharer ontechchat windows'
-      },
-      {
-        title: 'Apify B2B Data & MCP Actors (14 Repos)',
-        cat: 'Paid B2B APIs',
-        badge: 'Apify Store',
-        isApi: true,
-        desc: 'Production zero-browser Apify Actors covering DXF CAD inspection, AI Search (GEO) readiness, SEC EDGAR XBRL, ClinicalTrials, CISA KEV/OSV, LLM Pricing, DeFi TVL, GitHub Velocity, and SaaS Tech Stack Intel.',
-        url: 'https://apify.com/billionman',
-        repo: 'https://github.com/OnTechnologyCo?q=actor&type=all',
-        tags: 'apify api b2b data mcp sec edgar dxf cad llm pricing cisa kev'
-      },
-      {
-        title: 'Agentic Trust Web',
-        cat: 'Open Source & Research',
-        badge: 'Open Agentic Web',
-        desc: 'Browser-native 3-agent trust and verification network built for the Open Agentic Web Challenge.',
-        url: 'https://ontechnologyco.github.io/agentic-trust-web/',
-        repo: 'https://github.com/OnTechnologyCo/agentic-trust-web',
-        tags: 'agentic web trust verification ai hackathon'
-      },
-      {
-        title: 'Interchain Mailbox, ISM & Warp Route Security Audit',
-        cat: 'Open Source & Research',
-        badge: 'Live Scanner · Cross-Chain Solidity',
-        desc: '100% browser-side Solidity static security scanner for cross-chain Mailbox handlers, ISM verifiers, remote router enrollment, interchain accounts, and warp routes (ICM-001~ICM-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/interchain-mailbox-ism-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/interchain-mailbox-ism-audit',
-        tags: 'solidity interchain mailbox ism warp route cross-chain bridge security auditor sarif'
-      },
-      {
-        title: 'K-Shield AI Guardrail',
-        cat: 'Open Source & Research',
-        badge: 'Live Playground · AI Security',
-        desc: 'Zero-retention sub-5ms Korean/APAC PII checksum redaction, reversible LLM tokenization, bilingual prompt injection firewall & MCP auditor (listed in awesome-ai-security-tools).',
-        url: 'https://ontechnologyco.github.io/kshield-ai-guardrail/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/kshield-ai-guardrail',
-        tags: 'security pii guardrail llm korean apac'
-      },
-      {
-        title: 'SolGuard Audit',
-        cat: 'Open Source & Research',
-        badge: 'Live Scanner · Solana Security',
-        desc: '100% browser-side Solana Anchor & Token-2022 Rust static security scanner with 10 production rules (SOL-001~SOL-010) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/solguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/solguard-audit',
-        tags: 'solana anchor rust token-2022 security auditor sarif static analysis'
-      },
-      {
-        title: 'VaultGuard Audit',
-        cat: 'Open Source & Research',
-        badge: 'Live Scanner · Solidity Vaults',
-        desc: '100% browser-side ERC-7540 & ERC-4626 tokenized vault Solidity static security scanner with 8 invariant rules (VLT-001~VLT-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/vaultguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/vaultguard-audit',
-        tags: 'solidity erc7540 erc4626 vault defi security auditor sarif ccip oracle'
-      },
-      {
-        title: 'StakeGuard Audit',
-        cat: 'Open Source & Research',
-        badge: 'Live Scanner · Solana Liquid Staking',
-        desc: '100% browser-side Solana liquid staking & Anchor Rust static security scanner with 8 stake-pool & LST accounting rules (STK-001~STK-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/stakeguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/stakeguard-audit',
-        tags: 'solana liquid staking anchor rust lst stake pool security auditor sarif'
-      },
-      {
-        title: 'IBCGuard Audit',
-        cat: 'Open Source & Research',
-        badge: 'Live Scanner · IBC v2 Cross-Chain',
-        desc: '100% browser-side IBC v2 cross-chain Solidity static security scanner with 8 bridge, packet-callback & light-client rules (IBC-001~IBC-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/ibcguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/ibcguard-audit',
-        tags: 'ibc v2 cosmos ethereum cross-chain bridge solidity security auditor sarif'
-      },
-      {
-        title: 'ENSGuard Audit',
-        cat: 'Open Source & Research',
-        badge: 'Live Scanner · Web3 Naming & AA',
-        desc: '100% browser-side Web3 naming registry, ERC-1155/ERC-721 migration & session-key Solidity static security scanner with 8 invariant rules (ENS-001~ENS-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/ensguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/ensguard-audit',
-        tags: 'ens web3 naming registry erc1155 erc721 uups aa solidity security auditor sarif'
-      },
-      {
-        title: 'DVTGuard Audit',
-        cat: 'Open Source & Research',
-        badge: 'Live Scanner · DVT & Validator Clusters',
-        desc: '100% browser-side Distributed Validator Technology (DVT), cluster/operator fee accounting & staking Solidity static security scanner with 8 invariant rules (DVT-001~DVT-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/dvtguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/dvtguard-audit',
-        tags: 'dvt validator cluster operator fee staking uups solidity security auditor sarif'
-      },
-      {
-        title: 'IndexGuard Audit',
-        cat: 'Web3 & Smart Contract Security',
-        badge: 'Indexing & Bridge Scanner',
-        desc: '100% client-side, zero-retention Indexing, L1-L2 Bridge, Curation & Staking Solidity static security scanner with 8 invariant rules (IDX-001~IDX-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/indexguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/indexguard-audit',
-        tags: 'indexing bridge l1 l2 curation staking slashing solidity security auditor sarif'
-      },
-      {
-        title: 'USDeGuard Audit',
-        cat: 'web',
-        badge: 'Synthetic Dollar & ERC4626 Scanner',
-        desc: '100% client-side, zero-retention Synthetic Dollar, Mint/Redeem, ERC4626 Staking & Cooldown Solidity static security scanner with 8 invariant rules (USD-001~USD-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/usdeguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/usdeguard-audit',
-        tags: 'synthetic dollar stablecoin mint redeem erc4626 cooldown staking solidity security auditor sarif'
-      },
-      {
-        title: 'RestakeGuard Audit',
-        cat: 'web',
-        badge: 'Liquid Restaking & Withdrawal-NFT Scanner',
-        desc: '100% client-side, zero-retention Liquid Restaking, Rebase-Share, Withdrawal-NFT & Merkle-Rewards Solidity static security scanner with 8 invariant rules (RSK-001~RSK-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/restakeguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/restakeguard-audit',
-        tags: 'liquid restaking rebase share withdrawal nft merkle rewards uups solidity security auditor sarif'
-      },
-      {
-        title: 'DiamondGuard Audit',
-        cat: 'web',
-        badge: 'Diamond PAU & ERC-7201 Scanner',
-        desc: '100% client-side, zero-retention EIP-2535 Diamond Proxy, PAU Facet Controller, Rate-Limit & ERC-7201 Namespaced Storage Solidity static security scanner with 8 invariant rules (DMD-001~DMD-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/diamondguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/diamondguard-audit',
-        tags: 'diamond proxy eip2535 pau facet controller rate limit erc7201 solidity security auditor sarif'
-      },
-      {
-        title: 'GovGuard Audit',
-        cat: 'web',
-        badge: 'DAO Governance & Proxy Registry Scanner',
-        desc: '100% client-side, zero-retention DAO Governance Pool, Proxy Registry, Snapshot Voting & NFT Voting-Power Solidity static security scanner with 8 invariant rules (GOV-001~GOV-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/govguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/govguard-audit',
-        tags: 'dao governance proxy registry snapshot voting nft power delegation solidity security auditor sarif'
-      },
-      {
-        title: 'BridgeGuard Audit',
-        cat: 'web',
-        badge: 'Cross-Chain Bridge & Drawbridge Scanner',
-        desc: '100% client-side, zero-retention Cross-Chain Bridge, GMP Payload, Notary Consortium Proof & Drawbridge Rate-Limit Solidity static security scanner with 8 invariant rules (BRG-001~BRG-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/bridgeguard-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/bridgeguard-audit',
-        tags: 'cross-chain bridge gmp payload consortium proof drawbridge rate limit oracle solidity security auditor sarif'
-      },
-      {
-        title: 'VaultARM Audit',
-        cat: 'web',
-        badge: 'ARM, Rebase Vault & Beacon Proof Scanner',
-        desc: '100% client-side, zero-retention Automated Redemption Manager (ARM), Rebase Vault, Async Withdrawal Queue & Beacon/Merkle Proof Solidity static security scanner with 8 invariant rules (VAM-001~VAM-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/vaultarm-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/vaultarm-audit',
-        tags: 'arm rebase vault withdrawal queue beacon merkle proof oracle solidity security auditor sarif'
-      },
-      {
-        title: 'PerpDEX Audit',
-        cat: 'web',
-        badge: 'Perpetual DEX & Synthetics Scanner',
-        desc: '100% client-side, zero-retention Perpetual DEX, synthetic order router, signed oracle feed, callback & funding/PnL math Solidity static security scanner with 8 invariant rules (PDX-001~PDX-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/perpdex-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/perpdex-audit',
-        tags: 'perpetual dex synthetics order router keeper oracle callback liquidation funding pnl solidity security auditor sarif'
-      },
-      {
-        title: 'ALM Vault Audit',
-        cat: 'web',
-        badge: 'ALM Proxy & ERC-4626 Vault Scanner',
-        desc: '100% client-side, zero-retention Solidity static security scanner for ALM proxy executors, rate-limited relayer controllers, and ERC-4626 vaults with 8 invariant rules (AVA-001~AVA-008) and SARIF 2.1.0 export.',
-        url: 'https://ontechnologyco.github.io/alm-vault-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/alm-vault-audit',
-        tags: 'alm proxy rate limit controller erc4626 vault freeze forceApprove slippage solidity security auditor sarif'
-      },
-      {
-        title: 'Intent Settlement Audit',
-        cat: 'Open Source & Research',
-        badge: 'Intent DEX Auditor',
-        desc: '100% client-side Solidity static security scanner for intent-based batch auction DEXs, solver settlement engines, EIP-712/EIP-1271 signing, and vault relayers (8 rules, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/intent-settlement-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/intent-settlement-audit',
-        tags: 'intent settlement batch auction dex solver eip1271 ecdsa relayer solidity security auditor sarif'
-      },
-      {
-        title: 'Treasury Policy Audit',
-        cat: 'Open Source & Research',
-        badge: 'Treasury & Policy Auditor',
-        desc: '100% client-side Solidity static security scanner for modular treasury kernels, policy modules, minters, bond auctions, oracles, and cross-chain token pools (TPA-001~TPA-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/treasury-policy-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/treasury-policy-audit',
-        tags: 'treasury kernel policy minter auction oracle bridge ccip solidity security auditor sarif'
-      },
-      {
-        title: 'Lending, Staking & Vote-Escrow Audit',
-        cat: 'Open Source & Research',
-        badge: 'Lending, LST & Gauge',
-        desc: '100% client-side Solidity static security scanner for lending markets, liquid staking pools, vote-escrow lockups, and reward gauge controllers (LSV-001~LSV-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/lending-staking-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/lending-staking-audit',
-        tags: 'lending staking liquid staking vote-escrow gauge oracle compound reentrancy solidity security auditor sarif'
-      },
-      {
-        title: 'Liquid Staking & Beacon Proof Security Audit',
-        cat: 'Open Source & Research',
-        badge: 'Liquid Staking Audit',
-        desc: '100% client-side, zero-retention Solidity static security scanner for liquid staking pools, consensus beacon proofs, merkle reward distributors, and ETH withdrawal vaults (LSB-001~LSB-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/liquid-staking-beacon-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/liquid-staking-beacon-audit',
-        tags: 'liquid staking beacon proof validator withdrawal merkle rewards solidity security auditor sarif'
-      },
-      {
-        title: 'Composable Leverage & Oracle Security Audit',
-        cat: 'Open Source & Research',
-        badge: 'Leverage & Oracle',
-        desc: '100% client-side Solidity static security scanner for composable credit accounts, leverage facades, adapter dispatchers, quota accounting, and on-demand price oracles (CLV-001~CLV-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/composable-leverage-security-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/composable-leverage-security-audit',
-        tags: 'composable leverage credit account multicall adapter oracle quota solidity security auditor sarif'
-      },
-      {
-        title: 'Concentrated Liquidity AMM Security Audit',
-        cat: 'Open Source & Research',
-        badge: 'CLAMM V3 Static Audit',
-        desc: '100% client-side, zero-retention Solidity static security scanner for concentrated-liquidity AMM pools, swap routers, position managers, tick math, and flash callbacks (CLM-001~CLM-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/clamm-v3-security-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/clamm-v3-security-audit',
-        tags: 'clamm amm v3 concentrated liquidity pool router swap callback multicall solidity security auditor sarif'
-      },
-      {
-        title: 'DeFi Asset Management & Extension Audit',
-        cat: 'Open Source & Research',
-        badge: 'Asset Mgmt & Ext',
-        desc: '100% client-side Solidity static security scanner for on-chain asset management vaults, extension managers, fee/policy hooks, external positions, and price-feed aggregators (AMA-001~AMA-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/defi-asset-mgr-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/defi-asset-mgr-audit',
-        tags: 'defi asset management vault extension fee policy hook external position oracle solidity security auditor sarif'
-      },
-      {
-        title: 'ERC-4626 Vault Periphery & Strategy Audit',
-        cat: 'Open Source & Research',
-        badge: 'Vault Periphery & Strategy',
-        desc: '100% client-side Solidity static security scanner for ERC-4626 tokenized strategies, fee accountants, debt allocators, role managers, and vault registries (VPA-001~VPA-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/vault-periphery-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/vault-periphery-audit',
-        tags: 'erc4626 vault strategy periphery accountant debt allocator role manager registry solidity security auditor sarif'
-      },
-      {
-        title: 'Cross-Chain Bridge Audit',
-        cat: 'Open Source & Research',
-        badge: 'Bridge & Mediator',
-        desc: '100% client-side Solidity static security scanner for cross-chain token bridges, arbitrary message mediators, validator signature verifiers, lock-and-mint vaults, and upgradeable bridge proxies (BRG-001~BRG-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/crosschain-bridge-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/crosschain-bridge-audit',
-        tags: 'cross-chain bridge mediator validator signature ecrecover replay nonce lock mint solidity security auditor sarif'
-      },
-      {
-        title: 'Liquid Staking Audit',
-        cat: 'Open Source & Research',
-        badge: 'Liquid Staking & Vaults',
-        desc: '100% client-side Solidity static security scanner for liquid staking pools, validator withdrawal vaults, node operator registries, exchange-rate oracles, and collateral slashing modules (LST-001~LST-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/liquid-staking-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/liquid-staking-audit',
-        tags: 'liquid staking validator vault node registry oracle slashing withdraw solidity security auditor sarif'
-      },
-      {
-        title: 'Modular Lending Audit',
-        cat: 'Open Source & Research',
-        badge: 'Lending & Liquidator',
-        desc: '100% client-side Solidity static security scanner for modular lending markets, liquidation callbacks, DEX-swap liquidators, oracle feeds, and native collateral providers (MLD-001~MLD-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/modular-lending-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/modular-lending-audit',
-        tags: 'modular lending liquidator collateral oracle callback flashloan solidity security auditor sarif'
-      },
-      {
-        title: 'Bridge Deposit VM Audit',
-        cat: 'Open Source & Research',
-        badge: 'Bridge & VM Auditor',
-        desc: '100% client-side Solidity static security scanner for cross-chain bridge deposit escrows, sandboxed call-execution VMs, ERC-20 permit entrypoints, and upgradeable custody vaults (BDV-001~BDV-008, SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/bridge-deposit-vm-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/bridge-deposit-vm-audit',
-        tags: 'bridge deposit escrow sandbox vm permit upgradeable solidity security auditor sarif'
-      },
-      {
-        title: 'Yield Aggregator & Vault Security Audit',
-        cat: 'Developer & Security Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for auto-compounding yield vaults, strategy controllers, harvest routers, and ERC-4626 wrappers (YVA-001~YVA-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/yield-vault-security-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/yield-vault-security-audit',
-        tags: 'yield vault aggregator strategy erc4626 harvest slippage reentrancy solidity security auditor sarif'
-      },
-      {
-        title: 'Cross-Chain Bridge & Omnichain Messaging Security Audit',
-        cat: 'Developer & Security Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for cross-chain bridge pools, omnichain token messengers, bus/taxi routers, and credit settlement contracts (CCB-001~CCB-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/crosschain-bridge-security-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/crosschain-bridge-security-audit',
-        tags: 'crosschain bridge omnichain messaging token router credit settlement reentrancy slippage solidity security auditor sarif'
-      },
-      {
-        title: 'Lending Pool & Flashloan Security Audit',
-        cat: 'Developer & Security Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for lending pools, flashloan receivers, liquidation modules, oracle adapters, and upgradeable reserve proxies (LPA-001~LPA-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/lending-pool-security-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/lending-pool-security-audit',
-        tags: 'lending pool flashloan liquidation oracle proxy initializer narrowing cast reentrancy solidity security auditor sarif'
-      },
-      {
-        title: 'Omnichain Messaging & Verifier Network Security Audit',
-        cat: 'Developer & Security Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for omnichain messaging endpoints, verifier attestation networks, packet codecs, delivery executors, and peer configs (OMA-001~OMA-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/omnichain-messaging-security-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/omnichain-messaging-security-audit',
-        tags: 'omnichain messaging verifier network endpoint packet codec executor replay nonce quorum solidity security auditor sarif'
-      },
-      {
-        title: 'Rollup Bridge & Fault-Proof Dispute Security Audit',
-        cat: 'Developer & Security Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for L2 rollup portals, withdrawal finalization checks, cross-domain relays, fault-proof dispute games, and bond vaults (RBF-001~RBF-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/rollup-bridge-faultproof-security-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/rollup-bridge-faultproof-security-audit',
-        tags: 'rollup bridge fault proof dispute game withdrawal finalization cross-domain relay bond lockbox solidity security auditor sarif'
-      },
-      {
-        title: 'L2 Bridge, Staking & Auction Security Audit',
-        cat: 'Developer & Security Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for L2 rollup bridges, delay buffers, validator staking pools, and express-lane auctions (L2B-001~L2B-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/l2-bridge-staking-auction-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/l2-bridge-staking-auction-audit',
-        tags: 'l2 bridge delay buffer validator staking auction rollup solidity security auditor sarif'
-      },
-      {
-        title: 'Oracle, VRF & Data Streams Security Audit',
-        cat: 'Web Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for price-feed oracles, VRF coordinators, and signed data streams (OVD-001~OVD-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/oracle-vrf-datastreams-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/oracle-vrf-datastreams-audit',
-        tags: 'oracle vrf data streams price feed solidity security auditor sarif verifier'
-      },
-      {
-        title: 'Unified Bridge & Global Exit Root Security Audit',
-        cat: 'Web Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for unified cross-chain bridges, global exit root managers, Merkle claim bitmaps, and committee verifiers (UBE-001~UBE-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/unified-bridge-exitroot-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/unified-bridge-exitroot-audit',
-        tags: 'bridge global exit root merkle bitmap ecdsa committee solidity security auditor sarif'
-      },
-      {
-        title: 'Modular Diamond Stablecoin & Tokenomics Security Audit',
-        cat: 'Web Tools',
-        badge: 'Solidity · SARIF',
-        desc: '100% client-side, zero-retention Solidity static security scanner for EIP-2535 Diamond proxies, collateralized stablecoin vaults, oracle feeds, Merkle claims, and tokenomics contracts (MDS-001~MDS-008, JSON & SARIF 2.1.0).',
-        url: 'https://ontechnologyco.github.io/modular-diamond-stablecoin-audit/',
-        repo: 'https://github.com/OnTechnologyCo/OnTechnologyCo.github.io/tree/main/modular-diamond-stablecoin-audit',
-        tags: 'diamond eip2535 stablecoin vault oracle merkle slippage solidity security auditor sarif'
-      },
-      {
-        title: 'ComfyUI Workflow Guard',
-        cat: 'Open Source & Research',
-        badge: 'ComfyUI Linter',
-        desc: 'Zero-dependency ComfyUI custom nodes and workflow JSON auditor with VRAM OOM preflight estimation.',
-        url: 'https://ontechnologyco.github.io/comfyui-workflow-guard/',
-        repo: 'https://github.com/OnTechnologyCo/comfyui-workflow-guard',
-        tags: 'comfyui workflow vram ai image auditor'
-      },
-      {
-        title: 'Tech Insight — Dev, AI & Infra Blog',
-        cat: 'Publications & Media',
-        badge: 'ontechdev.com',
-        desc: 'In-depth Korean engineering guides covering Kubernetes, Docker, GitHub Actions, LLM API ROI, Cron KST/UTC, and CAD automation.',
-        url: 'https://www.ontechdev.com/',
-        repo: '',
-        tags: 'blog devops kubernetes docker ai automation ontechdev'
-      },
-      {
-        title: 'Focus Study & Cyberpunk Coding Mixes (YouTube)',
-        cat: 'Publications & Media',
-        badge: 'YouTube @BillionManDev',
-        desc: 'Chaptered -14 LUFS original instrumental Cyberpunk Synthwave, Cozy RPG & Lo-Fi deep-coding study mixes on YouTube.',
-        url: 'https://www.youtube.com/@BillionManDev',
-        repo: 'https://youtu.be/tZiew4P7Aow',
-        tags: 'youtube lofi synthwave cyberpunk cozy rpg music study focus coding billionmandev'
-      },
-      {
-        title: 'Cozy Pixel RPG Harbor & Autumn Farm Ambience (YouTube)',
-        cat: 'Publications & Media',
-        badge: 'YouTube 14m + Shorts',
-        desc: '5-track chaptered -14 LUFS Cozy Pixel RPG Harbor, Meadow & Autumn Farm BGM for study & coding, paired with a 9:16 vertical Shorts teaser.',
-        url: 'https://www.youtube.com/watch?v=Gik9gRIBZvQ',
-        repo: 'https://www.youtube.com/shorts/VsVgJ1EwcPI',
-        tags: 'youtube cozy rpg pixel rpg harbor autumn farm meadow ambience study work shorts billionmandev'
-      },
-      {
-        title: 'Enchanted Forest & Starlight Camp RPG Ambience (YouTube)',
-        cat: 'Publications & Media',
-        badge: 'YouTube 14m + Shorts',
-        desc: '5-track chaptered -14 LUFS Fantasy RPG Ambience for sleep, reading & study, paired with a 9:16 vertical Shorts teaser.',
-        url: 'https://www.youtube.com/watch?v=Fx58gxHZIvY',
-        repo: 'https://www.youtube.com/shorts/mH9NgtCv47g',
-        tags: 'youtube fantasy rpg ambience sleep study dnd forest starlight camp shorts billionmandev'
-      },
-      {
-        title: 'Royalty-Free Indie Game BGM Packs — Winter Sale 2026',
-        cat: 'Publications & Media',
-        badge: 'itch.io 50-58% OFF',
-        desc: '40 broadcast-mastered (-14 LUFS) WAV/OGG/MP3 loops across Neon Cyber Synthwave Vol. 1 & Cozy Lo-Fi Pixel RPG Vol. 2 ($6 each / $9.99 2-Pack Bundle).',
-        url: 'https://itch.io/s/242577/winter-sale-2026',
-        repo: 'https://ontechnologyco.itch.io/neon-cyber-synthwave-vol-1-bgm',
-        tags: 'itch.io bgm game music synthwave cozy rpg wav ogg commercial license winter sale'
-      }
-    ];
-
-    let activeCat = 'All';
-    let query = '';
-    const el = (id) => document.getElementById(id);
-
-    function renderPills() {
-      const cats = ['All'];
-      ITEMS.forEach((x) => { if (cats.indexOf(x.cat) === -1) cats.push(x.cat); });
-      const wrap = el('hub-pills');
-      wrap.innerHTML = '';
-      cats.forEach((c) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = c === activeCat ? 'active' : '';
-        const cnt = c === 'All' ? ITEMS.length : ITEMS.filter((x) => x.cat === c).length;
-        b.textContent = c + ' (' + cnt + ')';
-        b.onclick = () => { activeCat = c; render(); };
-        wrap.appendChild(b);
-      });
-    }
-
-    function render() {
-      renderPills();
-      const q = query.trim().toLowerCase();
-      const list = ITEMS.filter((x) => {
-        if (activeCat !== 'All' && x.cat !== activeCat) return false;
-        if (!q) return true;
-        return (
-          x.title.toLowerCase().indexOf(q) !== -1 ||
-          x.desc.toLowerCase().indexOf(q) !== -1 ||
-          x.tags.toLowerCase().indexOf(q) !== -1 ||
-          x.cat.toLowerCase().indexOf(q) !== -1
-        );
-      });
-      const grid = el('hub-grid');
-      grid.innerHTML = '';
-      list.forEach((item) => {
-        const card = document.createElement('article');
-        card.className = 'card';
-        const repoHtml = item.repo ? '<a class="repo-link" href="' + item.repo + '" target="_blank" rel="noopener">GitHub &rarr;</a>' : '';
-        card.innerHTML =
-          '<div>' +
-            '<div class="card-top"><span class="cat-tag"></span><span class="price-tag' + (item.isApi ? ' api' : '') + '"></span></div>' +
-            '<h2></h2>' +
-            '<p></p>' +
-          '</div>' +
-          '<div class="card-foot"><a class="launch-btn" target="_blank" rel="noopener">Launch Live &rarr;</a>' + repoHtml + '</div>';
-        card.querySelector('.cat-tag').textContent = item.cat;
-        card.querySelector('.price-tag').textContent = item.badge;
-        card.querySelector('h2').textContent = item.title;
-        card.querySelector('p').textContent = item.desc;
-        card.querySelector('.launch-btn').href = item.url;
-        grid.appendChild(card);
-      });
-      el('st-total').textContent = String(list.length);
-    }
-
-    el('hub-search').oninput = (e) => { query = e.target.value; render(); };
-    render();
-  </script>
 </body>
 </html>
