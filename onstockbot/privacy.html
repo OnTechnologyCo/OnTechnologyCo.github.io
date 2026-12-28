@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnStockBot 개인정보처리방침</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; max-width: 780px; margin: 40px auto; padding: 0 20px; line-height: 1.75; color: #1e293b; background: #f8fafc; }
+    .card { background: #fff; border-radius: 14px; padding: 32px; box-shadow: 0 4px 20px rgba(15,23,42,.06); }
+    h1 { font-size: 1.65rem; margin-top: 0; color: #0f172a; border-bottom: 2px solid #00a87e; padding-bottom: 12px; }
+    h2 { font-size: 1.15rem; margin-top: 28px; color: #0f172a; }
+    p, li { color: #334155; }
+    .meta { font-size: 0.9rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>OnStockBot 개인정보처리방침</h1>
+    <p class="meta">시행일: 2026년 12월 28일 · 개발/운영: OnTechnology (문의: jhbtmx@gmail.com)</p>
+
+    <h2>1. 수집 및 처리하는 정보</h2>
+    <p><strong>OnStockBot</strong>은 사용자가 직접 입력한 한국투자증권(KIS) OpenAPI 계좌번호·AppKey·AppSecret, 매매 파라미터, 텔레그램 Chat ID 및 앱 푸시 수신을 위한 Firebase Cloud Messaging(FCM) 기기 토큰만을 처리합니다.</p>
+    <ul>
+      <li>한국투자증권 API 키 및 매매 설정은 사용자 기기 내부(Android SharedPreferences) 또는 사용자 본인의 Google Apps Script 계정에만 저장되며, 개발자 외부 서버로 수집·저장·판매하지 않습니다.</li>
+      <li>앱 알림(FCM)을 사용하는 경우 기기 알림 전송을 위해 Firebase 메시징 토큰이 처리될 수 있습니다.</li>
+    </ul>
+
+    <h2>2. 정보의 이용 목적</h2>
+    <ul>
+      <li>사용자가 설정한 조건에 따른 한국투자증권 OpenAPI 시세·잔고 조회 및 자동 주문 실행</li>
+      <li>체결·오류 상태에 대한 텔레그램 또는 Android 푸시 알림(FCM) 전송</li>
+    </ul>
+
+    <h2>3. 제3자 제공 및 외부 통신</h2>
+    <p>OnStockBot은 광고 네트워크나 제3자 마케팅 업체에 사용자 정보를 제공하지 않습니다. 앱 기능 수행을 위해 사용자가 설정한 범위 내에서 아래 서비스와 직접 통신합니다.</p>
+    <ul>
+      <li>한국투자증권 OpenAPI (<code>openapi.koreainvestment.com</code>)</li>
+      <li>Firebase Cloud Messaging (<code>fcm.googleapis.com</code>)</li>
+      <li>Telegram Bot API (<code>api.telegram.org</code>, 사용자가 알림 활성화 시)</li>
+    </ul>
+
+    <h2>4. 보관 기간 및 삭제 방법</h2>
+    <p>모든 로컬 설정 정보는 사용자가 앱 내 설정을 초기화하거나 앱을 삭제(데이터 삭제 포함)하는 즉시 기기에서 영구 삭제됩니다. 추가 삭제 요청이나 문의는 <a href="mailto:jhbtmx@gmail.com">jhbtmx@gmail.com</a>으로 연락해 주시기 바랍니다.</p>
+
+    <h2>5. 투자 유의사항</h2>
+    <p>OnStockBot은 사용자가 설정한 매매 규칙을 자동 실행하는 도구이며, 투자 판단 및 매매 결과에 대한 최종 책임은 사용자 본인에게 있습니다.</p>
+  </div>
+</body>
+</html>
