@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnStock Bot · 사용자 매뉴얼</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── 테마 변수 (기존 봇과 동일) ─── */
+:root, [data-theme="dark"] {
+  --bg-base:#080c12; --bg-card:#0d1420; --bg-card2:#111927;
+  --bg-modal:#0a1018; --border:rgba(255,255,255,0.08); --border-hl:rgba(0,240,180,0.35);
+  --text-1:#e8eef6; --text-2:#7a8fa6; --text-3:#3d4f62;
+  --accent:#00f0b4; --accent2:#3b82f6; --red:#ff4560; --green:#00e676; --yellow:#fbbf24;
+  --glow:0 0 24px rgba(0,240,180,0.18); --topbar-bg:rgba(8,12,18,0.9);
+  --shadow-card:0 10px 36px rgba(0,0,0,0.28);
+  --bg-gradient-1:rgba(0,240,180,0.045); --bg-gradient-2:rgba(59,130,246,0.04);
+  --code-bg:#0a1218;
+}
+[data-theme="light"] {
+  --bg-base:#f0f4f8; --bg-card:#ffffff; --bg-card2:#f7f9fc;
+  --bg-modal:#eef2f7; --border:rgba(0,0,0,0.09); --border-hl:rgba(0,180,130,0.4);
+  --text-1:#0f1923; --text-2:#4a607a; --text-3:#9ab0c4;
+  --accent:#00a87e; --accent2:#2563eb; --red:#e0284a; --green:#059850; --yellow:#d97706;
+  --glow:0 0 24px rgba(0,168,126,0.2); --topbar-bg:rgba(240,244,248,0.92);
+  --shadow-card:0 4px 20px rgba(0,0,0,0.08);
+  --bg-gradient-1:rgba(0,168,126,0.04); --bg-gradient-2:rgba(37,99,235,0.03);
+  --code-bg:#f1f5f9;
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html { font-size:16px; scroll-behavior:smooth; }
+body {
+  background:var(--bg-base); color:var(--text-1);
+  font-family:'Space Grotesk', sans-serif; font-size:1.05rem;
+  line-height:1.65; min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, var(--bg-gradient-1) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, var(--bg-gradient-2) 0%, transparent 60%);
+  transition: background .3s, color .3s;
+}
+::-webkit-scrollbar { width:8px; height:8px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+::-webkit-scrollbar-thumb:hover { background:var(--border-hl); }
+
+/* ─── 상단바 ─── */
+.topbar {
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 28px; min-height:70px;
+  background:var(--topbar-bg); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo-link { display:flex; align-items:center; gap:14px; text-decoration:none; color:inherit; }
+.logo-mark {
+  width:40px; height:40px; border-radius:11px;
+  background:linear-gradient(135deg, rgba(0,240,180,0.18), rgba(59,130,246,0.14));
+  border:1px solid rgba(0,240,180,0.28);
+  display:flex; align-items:center; justify-content:center;
+}
+.logo-mark::after {
+  content:''; width:11px; height:11px; border-radius:50%;
+  background:var(--accent); box-shadow:0 0 14px var(--accent);
+}
+.logo-text { font-size:1.4rem; font-weight:700; letter-spacing:-0.03em; }
+.logo-text span { color:var(--accent); }
+.logo-sub { font-size:0.85rem; color:var(--text-2); }
+
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.theme-btn {
+  position:relative; width:56px; height:28px; border-radius:14px;
+  border:1px solid var(--border); background:var(--bg-card2);
+  cursor:pointer; padding:0; overflow:hidden;
+}
+.theme-track {
+  position:absolute; inset:0; display:flex; align-items:center;
+  padding:0 5px; justify-content:space-between; pointer-events:none;
+}
+.theme-icon-sun, .theme-icon-moon { font-size:13px; }
+.theme-thumb {
+  position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:11px;
+  background:var(--accent); box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme="light"] .theme-thumb { transform:translateX(28px); }
+
+.btn-sm {
+  padding:7px 13px; font-size:0.85rem; border-radius:10px;
+  background:transparent; border:1px solid var(--border); color:var(--text-2);
+  cursor:pointer; font-family:inherit; transition:all .2s;
+  text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-sm:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ─── 레이아웃 ─── */
+.layout {
+  display:grid; grid-template-columns:260px 1fr;
+  max-width:1500px; margin:0 auto; gap:32px; padding:32px 28px;
+}
+@media (max-width:980px) {
+  .layout { grid-template-columns:1fr; padding:20px 16px; gap:20px; }
+  .sidebar { position:static !important; max-height:none !important; }
+}
+
+/* ─── 사이드바 ─── */
+.sidebar {
+  position:sticky; top:90px; align-self:start;
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:20px; box-shadow:var(--shadow-card);
+  max-height:calc(100vh - 110px); overflow-y:auto;
+}
+.sidebar-title {
+  font-size:0.78rem; font-weight:700; text-transform:uppercase;
+  color:var(--text-2); margin-bottom:14px; letter-spacing:0.1em;
+}
+.toc { list-style:none; display:flex; flex-direction:column; gap:2px; }
+.toc a {
+  display:block; padding:9px 12px; border-radius:8px;
+  color:var(--text-2); text-decoration:none; font-size:0.95rem;
+  transition:all .15s; border-left:2px solid transparent;
+}
+.toc a:hover { background:var(--bg-card2); color:var(--text-1); }
+.toc a.active {
+  background:rgba(0,240,180,0.08); color:var(--accent);
+  border-left-color:var(--accent);
+}
+[data-theme="light"] .toc a.active { background:rgba(0,168,126,0.08); }
+.toc-num {
+  display:inline-block; width:20px; font-family:'JetBrains Mono',monospace;
+  font-size:0.8rem; color:var(--text-3); margin-right:4px;
+}
+
+/* ─── 메인 콘텐츠 ─── */
+main { display:flex; flex-direction:column; gap:48px; min-width:0; }
+
+/* ─── 히어로 ─── */
+.hero {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:20px; padding:48px 40px; position:relative; overflow:hidden;
+  box-shadow:var(--shadow-card);
+}
+.hero::before {
+  content:''; position:absolute; top:-50%; right:-20%;
+  width:60%; height:200%;
+  background:radial-gradient(circle, rgba(0,240,180,0.08), transparent 60%);
+  pointer-events:none;
+}
+[data-theme="light"] .hero::before { background:radial-gradient(circle, rgba(0,168,126,0.06), transparent 60%); }
+.hero-badge {
+  display:inline-block; padding:5px 12px; border-radius:20px;
+  background:rgba(0,240,180,0.1); border:1px solid rgba(0,240,180,0.3);
+  color:var(--accent); font-size:0.85rem; font-weight:600;
+  margin-bottom:18px;
+}
+.hero h1 {
+  font-size:2.8rem; line-height:1.15; letter-spacing:-0.03em;
+  margin-bottom:16px; font-weight:700;
+}
+.hero h1 .hi { color:var(--accent); }
+.hero-desc { font-size:1.15rem; color:var(--text-2); max-width:640px; }
+@media (max-width:600px) {
+  .hero { padding:30px 22px; }
+  .hero h1 { font-size:1.9rem; }
+  .hero-desc { font-size:1rem; }
+}
+
+/* ─── 섹션 공통 ─── */
+section.chapter { display:flex; flex-direction:column; gap:24px; scroll-margin-top:90px; }
+.chap-head { display:flex; align-items:flex-start; gap:20px; }
+.chap-num {
+  flex-shrink:0; width:64px; height:64px; border-radius:18px;
+  background:linear-gradient(135deg, rgba(0,240,180,0.15), rgba(59,130,246,0.1));
+  border:1px solid rgba(0,240,180,0.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.6rem; font-weight:700; color:var(--accent);
+  font-family:'JetBrains Mono',monospace;
+}
+.chap-title { font-size:1.95rem; font-weight:700; letter-spacing:-0.02em; line-height:1.2; }
+.chap-subtitle { color:var(--text-2); font-size:1.05rem; margin-top:6px; }
+@media (max-width:600px) {
+  .chap-num { width:48px; height:48px; font-size:1.2rem; border-radius:14px; }
+  .chap-title { font-size:1.4rem; }
+}
+
+/* ─── 카드 ─── */
+.card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:24px; box-shadow:var(--shadow-card);
+}
+.card h3 {
+  font-size:1.25rem; font-weight:600; margin-bottom:12px;
+  display:flex; align-items:center; gap:10px;
+}
+.card p { color:var(--text-2); margin-bottom:12px; }
+.card p:last-child { margin-bottom:0; }
+.card strong { color:var(--text-1); font-weight:600; }
+@media (max-width:600px) { .card { padding:18px; } .card h3 { font-size:1.1rem; } }
+
+/* ─── 스텝 ─── */
+.steps { display:flex; flex-direction:column; gap:18px; }
+.step {
+  display:grid; grid-template-columns:auto 1fr;
+  gap:20px; align-items:flex-start;
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:22px 26px; box-shadow:var(--shadow-card);
+  position:relative;
+}
+.step-num {
+  flex-shrink:0; width:44px; height:44px; border-radius:50%;
+  background:var(--accent); color:#040a08;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace; font-size:1.1rem; font-weight:700;
+}
+[data-theme="light"] .step-num { color:#fff; }
+.step-body h4 {
+  font-size:1.15rem; font-weight:600; margin-bottom:8px;
+}
+.step-body p { color:var(--text-2); margin-bottom:10px; }
+.step-body ul, .step-body ol {
+  padding-left:22px; color:var(--text-2);
+  display:flex; flex-direction:column; gap:6px; margin-bottom:10px;
+}
+.step-body li::marker { color:var(--accent); }
+@media (max-width:600px) {
+  .step { grid-template-columns:1fr; padding:18px; gap:12px; }
+}
+
+/* ─── 알림 박스 ─── */
+.alert {
+  border-radius:14px; padding:18px 22px;
+  display:flex; gap:14px; align-items:flex-start;
+  border:1px solid; margin:8px 0;
+}
+.alert-icon { font-size:1.4rem; flex-shrink:0; line-height:1.2; }
+.alert-title { font-weight:700; margin-bottom:4px; font-size:1.02rem; }
+.alert-body { color:var(--text-2); font-size:0.96rem; line-height:1.6; }
+.alert-info { background:rgba(59,130,246,0.07); border-color:rgba(59,130,246,0.28); }
+.alert-info .alert-title { color:var(--accent2); }
+.alert-warn { background:rgba(251,191,36,0.07); border-color:rgba(251,191,36,0.28); }
+.alert-warn .alert-title { color:var(--yellow); }
+.alert-danger { background:rgba(255,69,96,0.07); border-color:rgba(255,69,96,0.28); }
+.alert-danger .alert-title { color:var(--red); }
+.alert-ok { background:rgba(0,230,118,0.06); border-color:rgba(0,230,118,0.25); }
+.alert-ok .alert-title { color:var(--green); }
+
+/* ─── 미리보기(목업) 화면 ─── */
+.mockup {
+  background:var(--bg-card2); border:1px solid var(--border);
+  border-radius:14px; overflow:hidden; margin:14px 0;
+  box-shadow:0 6px 20px rgba(0,0,0,0.15);
+}
+.mockup-header {
+  background:var(--bg-modal); padding:8px 14px; display:flex; align-items:center; gap:8px;
+  border-bottom:1px solid var(--border); font-size:0.78rem; color:var(--text-2);
+  font-family:'JetBrains Mono',monospace;
+}
+.dot-r, .dot-y, .dot-g { width:11px; height:11px; border-radius:50%; }
+.dot-r { background:#ff5f57; } .dot-y { background:#febc2e; } .dot-g { background:#28c840; }
+.mockup-url {
+  flex:1; background:var(--bg-card); padding:4px 12px; border-radius:6px;
+  font-size:0.75rem; color:var(--text-2); margin-left:8px;
+  border:1px solid var(--border); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.mockup-body { padding:22px; }
+@media (max-width:600px) { .mockup-body { padding:14px; } }
+
+/* KIS 사이트 mockup */
+.kis-banner {
+  background:linear-gradient(135deg, #1e3a8a, #2563eb); color:#fff;
+  padding:14px 18px; border-radius:10px; display:flex; align-items:center; gap:12px;
+  margin-bottom:16px;
+}
+.kis-logo {
+  width:36px; height:36px; border-radius:8px; background:rgba(255,255,255,0.2);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem;
+}
+.kis-title { font-weight:700; font-size:0.95rem; }
+.kis-sub { font-size:0.78rem; opacity:0.8; }
+
+.menu-row {
+  display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;
+}
+.menu-tab {
+  padding:7px 13px; border-radius:8px; font-size:0.82rem;
+  background:var(--bg-card); border:1px solid var(--border); color:var(--text-2);
+}
+.menu-tab.on { background:var(--accent); color:#040a08; border-color:var(--accent); font-weight:600; }
+[data-theme="light"] .menu-tab.on { color:#fff; }
+
+.form-row {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; display:flex; align-items:center; justify-content:space-between;
+  font-size:0.88rem; margin-bottom:8px; gap:10px; flex-wrap:wrap;
+}
+.form-row-label { color:var(--text-2); flex-shrink:0; }
+.form-row-input {
+  background:var(--bg-card2); border:1px solid var(--border); padding:6px 10px;
+  border-radius:6px; font-family:'JetBrains Mono',monospace; font-size:0.82rem;
+  color:var(--text-1); flex:1; min-width:160px;
+}
+
+/* 키 표시 */
+.key-display {
+  background:var(--code-bg); border:1px dashed var(--accent);
+  padding:14px 16px; border-radius:10px; margin:10px 0;
+  font-family:'JetBrains Mono',monospace; font-size:0.82rem;
+  overflow-x:auto; white-space:nowrap;
+}
+.key-label { color:var(--text-2); font-size:0.78rem; margin-bottom:4px; }
+.key-val { color:var(--accent); }
+
+/* Apps Script mockup */
+.gas-toolbar {
+  background:#1f1f1f; padding:8px 14px; display:flex; gap:8px; align-items:center;
+  border-radius:8px 8px 0 0; color:#e8eaed; font-size:0.85rem;
+}
+.gas-icon { width:24px; height:24px; border-radius:5px; background:#fbbc04; display:flex; align-items:center; justify-content:center; font-size:0.75rem; color:#000; font-weight:700; }
+.gas-btn {
+  background:#3367d6; color:#fff; padding:5px 12px; border-radius:5px;
+  font-size:0.78rem; border:none; margin-left:auto;
+}
+.gas-editor {
+  background:#1e1e1e; color:#d4d4d4; padding:14px;
+  font-family:'JetBrains Mono',monospace; font-size:0.78rem; line-height:1.7;
+  border-radius:0 0 8px 8px; overflow-x:auto;
+}
+.gas-line { display:flex; }
+.gas-ln { color:#858585; width:32px; flex-shrink:0; text-align:right; padding-right:14px; user-select:none; }
+.gas-key { color:#569cd6; }
+.gas-str { color:#ce9178; }
+.gas-fn { color:#dcdcaa; }
+.gas-com { color:#6a9955; }
+
+/* 봇 UI mini mockup */
+.bot-mini {
+  background:#080c12; color:#e8eef6; border-radius:12px; padding:16px;
+  font-family:'Space Grotesk',sans-serif; border:1px solid rgba(255,255,255,0.08);
+}
+.bot-mini-top {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.bot-mini-logo { display:flex; align-items:center; gap:10px; }
+.bot-mini-mark {
+  width:30px; height:30px; border-radius:9px;
+  background:linear-gradient(135deg, rgba(0,240,180,0.2), rgba(59,130,246,0.15));
+  border:1px solid rgba(0,240,180,0.3);
+  display:flex; align-items:center; justify-content:center;
+}
+.bot-mini-mark::after { content:''; width:8px; height:8px; border-radius:50%; background:#00f0b4; box-shadow:0 0 8px #00f0b4; }
+.bot-mini-name { font-weight:700; font-size:0.95rem; }
+.bot-mini-pill {
+  display:flex; align-items:center; gap:6px;
+  padding:4px 10px; border-radius:16px;
+  background:#0d1420; border:1px solid rgba(255,255,255,0.08);
+  font-size:0.74rem;
+}
+.bot-mini-pill .dot { width:7px; height:7px; border-radius:50%; }
+.bot-mini-pill.on  .dot { background:#00e676; box-shadow:0 0 6px #00e676; }
+.bot-mini-pill.off .dot { background:#ff4560; }
+.bot-mini-pill.on  .val { color:#00e676; font-weight:700; }
+.bot-mini-pill.off .val { color:#ff4560; font-weight:700; }
+
+.bot-mini-actions { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+.bot-mini-btn {
+  padding:7px 13px; border-radius:8px; font-size:0.78rem; font-weight:600;
+  border:1px solid; background:transparent;
+}
+.bot-mini-btn.start { background:rgba(0,230,118,0.1); border-color:rgba(0,230,118,0.3); color:#00e676; }
+.bot-mini-btn.stop  { background:rgba(255,69,96,0.1); border-color:rgba(255,69,96,0.3); color:#ff4560; }
+.bot-mini-btn.swap  { background:rgba(59,130,246,0.1); border-color:rgba(59,130,246,0.3); color:#3b82f6; }
+.bot-mini-btn.ghost { border-color:rgba(255,255,255,0.1); color:#7a8fa6; }
+
+.bot-mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:600px) { .bot-mini-grid { grid-template-columns:1fr; } }
+
+.bot-mini-card {
+  background:#0d1420; border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px; padding:12px;
+}
+.bot-mini-card-head {
+  display:flex; align-items:center; gap:8px; margin-bottom:10px;
+  padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.bot-mini-badge {
+  padding:2px 8px; border-radius:14px; font-size:0.68rem; font-weight:700;
+}
+.bot-mini-badge.mid { background:rgba(251,191,36,0.1); color:#fbbf24; border:1px solid rgba(251,191,36,0.22); }
+.bot-mini-badge.end { background:rgba(0,240,180,0.1); color:#00f0b4; border:1px solid rgba(0,240,180,0.22); }
+.bot-mini-stock {
+  font-weight:600; font-size:0.86rem;
+}
+.bot-mini-sn { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:#3d4f62; }
+
+.bot-mini-metric {
+  display:flex; justify-content:space-between; padding:4px 0;
+  font-size:0.76rem;
+}
+.bot-mini-metric .l { color:#7a8fa6; }
+.bot-mini-metric .v { color:#e8eef6; font-family:'JetBrains Mono',monospace; }
+.bot-mini-metric .v.up { color:#00e676; }
+.bot-mini-metric .v.dn { color:#ff4560; }
+
+/* 강조 박스 */
+.callout-grid {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:14px;
+}
+.callout {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:14px; padding:18px; position:relative;
+}
+.callout-ic {
+  width:42px; height:42px; border-radius:11px;
+  background:linear-gradient(135deg, rgba(0,240,180,0.15), rgba(59,130,246,0.1));
+  border:1px solid rgba(0,240,180,0.25);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; margin-bottom:10px;
+}
+.callout-title { font-weight:600; font-size:1rem; margin-bottom:6px; }
+.callout-desc { font-size:0.88rem; color:var(--text-2); line-height:1.5; }
+
+/* 모드 카드 */
+.modes-grid {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+  gap:18px;
+}
+.mode-card {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:16px; padding:22px; box-shadow:var(--shadow-card);
+  display:flex; flex-direction:column; gap:10px;
+  transition:transform .2s, border-color .2s;
+}
+.mode-card:hover { transform:translateY(-3px); border-color:var(--border-hl); }
+.mode-head { display:flex; align-items:center; gap:12px; }
+.mode-num {
+  width:42px; height:42px; border-radius:50%;
+  background:rgba(0,240,180,0.12); border:1px solid rgba(0,240,180,0.3);
+  color:var(--accent); display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-family:'JetBrains Mono',monospace; font-size:1.05rem;
+  flex-shrink:0;
+}
+.mode-name { font-weight:600; font-size:1.05rem; line-height:1.3; }
+.mode-tags { display:flex; gap:6px; flex-wrap:wrap; }
+.mode-tag {
+  font-size:0.72rem; padding:3px 9px; border-radius:14px;
+  background:var(--bg-card2); color:var(--text-2);
+  border:1px solid var(--border);
+}
+.mode-tag.green { background:rgba(0,230,118,0.08); color:var(--green); border-color:rgba(0,230,118,0.25); }
+.mode-tag.blue  { background:rgba(59,130,246,0.08); color:var(--accent2); border-color:rgba(59,130,246,0.25); }
+.mode-tag.amber { background:rgba(251,191,36,0.08); color:var(--yellow); border-color:rgba(251,191,36,0.25); }
+.mode-tag.red   { background:rgba(255,69,96,0.08); color:var(--red); border-color:rgba(255,69,96,0.25); }
+.mode-desc { color:var(--text-2); font-size:0.92rem; line-height:1.55; }
+.mode-when {
+  font-size:0.82rem; padding:9px 12px; border-radius:9px;
+  background:var(--bg-card2); border:1px solid var(--border);
+  margin-top:auto; color:var(--text-2);
+}
+.mode-when b { color:var(--accent); }
+
+/* 모드 상세 섹션 */
+.mode-section {
+  background:var(--bg-card2); border-radius:10px;
+  padding:12px 14px; border:1px solid var(--border);
+}
+.mode-section-title {
+  font-weight:600; font-size:0.92rem; color:var(--text-1);
+  margin-bottom:8px; display:flex; align-items:center; gap:6px;
+}
+.mode-section-body { color:var(--text-2); font-size:0.9rem; line-height:1.6; }
+.mode-section-body strong { color:var(--text-1); }
+.schedule-row {
+  display:flex; align-items:center; gap:10px;
+  padding:5px 0; font-size:0.86rem;
+}
+.schedule-period {
+  background:var(--bg-card); border:1px solid var(--border);
+  padding:3px 10px; border-radius:5px;
+  font-family:'JetBrains Mono',monospace; font-size:0.78rem;
+  color:var(--accent); min-width:96px; text-align:center;
+  flex-shrink:0;
+}
+.schedule-arrow { color:var(--text-3); flex-shrink:0; }
+.schedule-action { color:var(--text-2); flex:1; line-height:1.45; }
+
+/* 비교표 */
+.compare-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:6px 0; }
+.compare-table {
+  width:100%; border-collapse:collapse;
+  font-size:0.88rem; min-width:560px;
+  background:var(--bg-card);
+}
+.compare-table th, .compare-table td {
+  padding:11px 14px; text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.compare-table thead th {
+  background:var(--bg-card2); font-weight:600;
+  font-size:0.78rem; color:var(--text-2);
+  text-transform:uppercase; letter-spacing:0.05em;
+}
+.compare-table tbody tr:last-child td { border-bottom:none; }
+.compare-table tbody tr:hover { background:var(--bg-card2); }
+.compare-table .mn {
+  text-align:center; font-family:'JetBrains Mono',monospace;
+  font-weight:700; color:var(--accent); width:48px;
+}
+.compare-table tbody tr.recommended td:nth-child(2)::after {
+  content:'추천'; display:inline-block; margin-left:8px;
+  background:rgba(0,230,118,0.12); color:var(--green);
+  border:1px solid rgba(0,230,118,0.3);
+  padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:700;
+}
+.cmark {
+  display:inline-block; width:22px; height:22px; border-radius:50%;
+  background:rgba(0,230,118,0.15); border:1px solid rgba(0,230,118,0.4);
+  color:var(--green); font-weight:700; text-align:center;
+  line-height:20px; font-size:0.78rem;
+}
+.cnone {
+  display:inline-block; width:22px; height:22px; border-radius:50%;
+  background:var(--bg-card2); border:1px solid var(--border);
+  color:var(--text-3); font-weight:700; text-align:center;
+  line-height:20px; font-size:0.78rem;
+}
+
+/* FAQ */
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:12px; padding:0; overflow:hidden;
+}
+.faq-q {
+  cursor:pointer; padding:16px 20px; font-weight:600;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px; transition:background .15s;
+  list-style:none;
+}
+.faq-q::-webkit-details-marker { display:none; }
+.faq-q:hover { background:var(--bg-card2); }
+.faq-q::after {
+  content:'+'; font-size:1.4rem; color:var(--accent);
+  font-weight:300; transition:transform .25s;
+}
+details[open] .faq-q::after { content:'−'; }
+.faq-a {
+  padding:0 20px 18px; color:var(--text-2);
+  line-height:1.6;
+}
+.faq-a ul { padding-left:20px; margin-top:6px; display:flex; flex-direction:column; gap:5px; }
+
+/* 인라인 강조 */
+kbd {
+  display:inline-block; padding:1px 8px; border-radius:5px;
+  background:var(--bg-card2); border:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace; font-size:0.84rem;
+  color:var(--accent); white-space:nowrap;
+}
+.hi-1 { color:var(--accent); font-weight:600; }
+.hi-2 { color:var(--accent2); font-weight:600; }
+.hi-r { color:var(--red); font-weight:600; }
+
+/* 워크플로우 화살표 */
+.flow {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  margin:16px 0;
+}
+.flow-step {
+  background:var(--bg-card2); border:1px solid var(--border);
+  border-radius:10px; padding:10px 16px; font-size:0.88rem;
+  display:flex; align-items:center; gap:8px;
+}
+.flow-step b { color:var(--accent); }
+.flow-arrow { color:var(--text-3); font-size:1.2rem; }
+
+/* 푸터 */
+footer {
+  text-align:center; padding:40px 28px;
+  color:var(--text-2); font-size:0.92rem;
+  border-top:1px solid var(--border); margin-top:30px;
+}
+footer a { color:var(--accent); text-decoration:none; }
+
+/* 영상 자리표시 */
+.video-placeholder {
+  background:linear-gradient(135deg, rgba(0,240,180,0.04), rgba(59,130,246,0.04));
+  border:2px dashed var(--border-hl); border-radius:14px;
+  padding:36px 24px; text-align:center; margin:14px 0;
+}
+.video-play {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:72px; height:72px; border-radius:50%;
+  background:var(--accent); color:#040a08;
+  font-size:1.8rem; margin-bottom:12px;
+  box-shadow:0 8px 24px rgba(0,240,180,0.3);
+}
+[data-theme="light"] .video-play { color:#fff; }
+.video-title { font-weight:600; font-size:1.05rem; margin-bottom:4px; }
+.video-sub { color:var(--text-2); font-size:0.85rem; }
+
+/* TOP 버튼 */
+.top-btn {
+  position:fixed; bottom:24px; right:24px;
+  width:48px; height:48px; border-radius:50%;
+  background:var(--accent); color:#040a08;
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; font-weight:700;
+  box-shadow:0 8px 24px rgba(0,240,180,0.3);
+  opacity:0; transform:translateY(20px); transition:opacity .25s, transform .25s;
+  z-index:200;
+}
+[data-theme="light"] .top-btn { color:#fff; }
+.top-btn.show { opacity:1; transform:translateY(0); }
+
+</style>
+</head>
+<body>
+
+<!-- ─── 상단바 ─── -->
+<header class="topbar">
+  <a href="#top" class="logo-link">
+    <div class="logo-mark"></div>
+    <div>
+      <div class="logo-text">OnStock <span>Bot</span></div>
+      <div class="logo-sub">사용자 매뉴얼</div>
+    </div>
+  </a>
+  <div class="topbar-right">
+    <a href="https://t.me/stockonetf" target="_blank" class="btn-sm">텔레그램</a>
+    <button class="theme-btn" id="themeToggle" title="테마 전환">
+      <div class="theme-track">
+        <span class="theme-icon-moon">🌙</span>
+        <span class="theme-icon-sun">☀️</span>
+      </div>
+      <div class="theme-thumb"></div>
+    </button>
+  </div>
+</header>
+
+<div id="top"></div>
+
+<div class="layout">
+
+  <!-- ─── 사이드바 ─── -->
+  <aside class="sidebar">
+    <div class="sidebar-title">목차</div>
+    <ul class="toc">
+      <li><a href="#intro"><span class="toc-num">00</span>처음 오신 분께</a></li>
+      <li><a href="#prepare"><span class="toc-num">01</span>시작 전 준비물</a></li>
+      <li><a href="#kis-api"><span class="toc-num">02</span>한국투자증권 키 발급</a></li>
+      <li><a href="#webapp-setup"><span class="toc-num">03</span>봇 등록 방법</a></li>
+      <li><a href="#ui-guide"><span class="toc-num">04</span>화면 사용법</a></li>
+      <li><a href="#modes"><span class="toc-num">05</span>거래 모드 8가지</a></li>
+      <li><a href="#warnings"><span class="toc-num">06</span>꼭 읽어주세요</a></li>
+      <li><a href="#faq"><span class="toc-num">07</span>자주 묻는 질문</a></li>
+    </ul>
+  </aside>
+
+  <!-- ─── 메인 ─── -->
+  <main>
+
+    <!-- 히어로 -->
+    <div class="hero">
+      <span class="hero-badge">📘 OnStock Bot 사용 안내</span>
+      <h1>처음 봇을 시작하시는 분도<br><span class="hi">차근차근 따라하면 됩니다</span></h1>
+      <p class="hero-desc">
+        OnStock Bot은 두 개의 월배당 ETF를 자동으로 바꿔타며 매매해주는 도구입니다.
+        이 매뉴얼은 컴퓨터를 잘 다루지 않으셔도 누구나 따라할 수 있도록 만들었습니다.
+        한 단계씩 천천히 진행해 주세요.
+      </p>
+    </div>
+
+    <!-- ════════════════════════════════ 0. INTRO ════════════════════════════════ -->
+    <section class="chapter" id="intro">
+      <div class="chap-head">
+        <div class="chap-num">00</div>
+        <div>
+          <div class="chap-title">처음 오신 분께</div>
+          <div class="chap-subtitle">OnStock Bot이 무엇이고, 무엇을 해주나요?</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🤖 OnStock Bot이란?</h3>
+        <p>
+          OnStock Bot은 <strong>한국투자증권 계좌</strong>에 연결해서 <strong>월배당 ETF 두 종목</strong>을
+          24시간 자동으로 사고팔아 주는 매매 도우미입니다. 사용자가 시세를 보면서 직접 주문을
+          넣지 않아도 됩니다. 봇이 알아서 매수·매도 주문을 넣고, 결과를 텔레그램과 앱 알림으로 알려줍니다.
+        </p>
+        <p>
+          가장 큰 특징은 두 종목을 <strong>배당락일(배당을 받는 날) 전에 자동으로 바꿔타는 기능</strong>입니다.
+          이렇게 하면 두 종목의 배당 일정을 합쳐 한 달에 여러 번 배당을 받는 효과를 노릴 수 있습니다.
+        </p>
+      </div>
+
+      <div class="callout-grid">
+        <div class="callout">
+          <div class="callout-ic">📈</div>
+          <div class="callout-title">자동 매수·매도</div>
+          <div class="callout-desc">시세 변동에 맞춰 봇이 일정한 가격 차이로 사고팔기를 반복합니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">🔄</div>
+          <div class="callout-title">자동 갈아타기</div>
+          <div class="callout-desc">월중·월말 배당 종목을 배당락일 전에 자동으로 바꿔서 배당을 챙깁니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">🔔</div>
+          <div class="callout-title">실시간 알림</div>
+          <div class="callout-desc">주문이 체결되면 텔레그램과 스마트폰 앱으로 즉시 알려드립니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">📊</div>
+          <div class="callout-title">잔고 추적</div>
+          <div class="callout-desc">매일 잔고와 수익률이 자동으로 기록되어 차트로 확인할 수 있습니다.</div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">💡</div>
+        <div>
+          <div class="alert-title">이 봇은 누구에게 어울리나요?</div>
+          <div class="alert-body">
+            <ul style="padding-left:20px; margin-top:6px;">
+              <li>월배당 ETF로 꾸준한 현금흐름을 만들고 싶은 분</li>
+              <li>매일 차트를 들여다볼 시간이 없는 분</li>
+              <li>장기 보유보다는 변동성을 활용한 자동매매에 관심 있는 분</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 1. 준비물 ════════════════════════════════ -->
+    <section class="chapter" id="prepare">
+      <div class="chap-head">
+        <div class="chap-num">01</div>
+        <div>
+          <div class="chap-title">시작 전 준비물</div>
+          <div class="chap-subtitle">아래 네 가지가 모두 있어야 봇을 켤 수 있습니다</div>
+        </div>
+      </div>
+
+      <div class="callout-grid">
+        <div class="callout">
+          <div class="callout-ic">🏦</div>
+          <div class="callout-title">한국투자증권 계좌</div>
+          <div class="callout-desc">없으시면 한국투자증권 앱이나 영업점에서 먼저 개설해 주세요.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">🔑</div>
+          <div class="callout-title">한국투자증권 API 키</div>
+          <div class="callout-desc">증권사 홈페이지에서 직접 신청합니다. (다음 단계에서 안내)</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">📧</div>
+          <div class="callout-title">구글 계정 (지메일)</div>
+          <div class="callout-desc">봇 화면에 로그인하고 본인 확인을 할 때 필요합니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">💵</div>
+          <div class="callout-title">매매 자금</div>
+          <div class="callout-desc">최소 1주 이상 살 수 있는 금액이 계좌에 있어야 합니다.</div>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <div class="alert-title">예수금은 충분히 넣어두세요</div>
+          <div class="alert-body">
+            봇은 매수·매도 주문을 동시에 걸어두는 방식으로 작동합니다.
+            예수금이 부족하면 매수 주문이 거절될 수 있으니, <strong>운용 금액보다 10~20% 정도 여유</strong>를 두는 것이 좋습니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 2. KIS API ════════════════════════════════ -->
+    <section class="chapter" id="kis-api">
+      <div class="chap-head">
+        <div class="chap-num">02</div>
+        <div>
+          <div class="chap-title">한국투자증권 키 발급받기</div>
+          <div class="chap-subtitle">봇이 내 계좌에 주문을 넣을 수 있도록 허락하는 "열쇠" 두 개를 만듭니다</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔑 "API 키"가 뭔가요?</h3>
+        <p>
+          API 키는 봇이 내 계좌에 들어와서 주문을 넣을 수 있도록 해주는 <strong>전용 비밀번호</strong>라고 생각하시면 됩니다.
+          평소 쓰는 로그인 비밀번호와는 다른, 봇 전용 비밀번호이며 두 개의 문자열(<span class="hi-1">App Key</span>,
+          <span class="hi-1">App Secret</span>)로 이루어져 있습니다.
+        </p>
+      </div>
+
+      <div class="steps">
+
+        <!-- Step 1 -->
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>한국투자증권 개발자센터 접속</h4>
+            <p>
+              인터넷 주소창에 <kbd>apiportal.koreainvestment.com</kbd> 을 입력하거나
+              "한국투자증권 API 포털"을 검색해서 접속합니다.
+            </p>
+            <div class="mockup">
+              <div class="mockup-header">
+                <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+                <span class="mockup-url">apiportal.koreainvestment.com</span>
+              </div>
+              <div class="mockup-body">
+                <div class="kis-banner">
+                  <div class="kis-logo">KIS</div>
+                  <div>
+                    <div class="kis-title">한국투자증권 API 포털</div>
+                    <div class="kis-sub">국내·해외 주식 자동거래용 개발자 사이트</div>
+                  </div>
+                </div>
+                <div class="menu-row">
+                  <div class="menu-tab">홈</div>
+                  <div class="menu-tab on">API 신청</div>
+                  <div class="menu-tab">사용설명서</div>
+                  <div class="menu-tab">고객센터</div>
+                </div>
+                <p style="font-size:0.88rem; color:var(--text-2);">
+                  상단의 <span class="hi-1">"API 신청"</span> 메뉴를 클릭합니다.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>로그인 및 본인 인증</h4>
+            <p>
+              평소 한국투자증권에서 사용하시던 <strong>홈페이지 로그인 정보</strong>로 들어갑니다.
+              공동인증서(예전 공인인증서)나 휴대폰 인증을 요구할 수 있습니다.
+            </p>
+            <div class="alert alert-info" style="margin-top:6px;">
+              <div class="alert-icon">📱</div>
+              <div>
+                <div class="alert-title">로그인이 안 되시면?</div>
+                <div class="alert-body">
+                  먼저 한국투자증권 일반 홈페이지에서 회원가입 및 공동인증서 등록을 마쳐주세요.
+                  API 포털은 같은 계정을 그대로 사용합니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>"실전 모의투자 신청" 선택</h4>
+            <p>
+              API 신청 페이지에서 <span class="hi-1">"실전투자"</span>를 선택합니다.
+              모의투자는 봇이 동작은 하지만 실제 돈으로 거래되지 않습니다.
+              실전 사용 전에 한 번 모의로 테스트해보는 것도 좋습니다.
+            </p>
+            <div class="mockup">
+              <div class="mockup-header">
+                <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+                <span class="mockup-url">apiportal.koreainvestment.com/intro</span>
+              </div>
+              <div class="mockup-body">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                  <div class="form-row" style="flex-direction:column; align-items:flex-start; gap:8px;">
+                    <div style="font-size:1.4rem;">💰</div>
+                    <div style="font-weight:700; color:var(--accent);">실전투자 신청</div>
+                    <div style="font-size:0.8rem; color:var(--text-2);">실제 내 계좌로 거래</div>
+                  </div>
+                  <div class="form-row" style="flex-direction:column; align-items:flex-start; gap:8px;">
+                    <div style="font-size:1.4rem;">🎯</div>
+                    <div style="font-weight:600;">모의투자 신청</div>
+                    <div style="font-size:0.8rem; color:var(--text-2);">가상 자금으로 연습</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>계좌 선택 및 약관 동의</h4>
+            <p>
+              내 계좌 중 <strong>봇으로 운용할 계좌</strong>를 골라 선택합니다.
+              그리고 약관(개인정보, 서비스 이용)을 읽고 동의에 체크합니다.
+            </p>
+            <div class="mockup">
+              <div class="mockup-body" style="padding:18px;">
+                <div class="form-row">
+                  <span class="form-row-label">사용할 계좌</span>
+                  <span class="form-row-input">50012345-01</span>
+                </div>
+                <div class="form-row">
+                  <span class="form-row-label">계좌 비밀번호</span>
+                  <span class="form-row-input">••••</span>
+                </div>
+                <div style="margin-top:10px; display:flex; align-items:center; gap:10px; font-size:0.88rem; color:var(--text-2);">
+                  <span style="display:inline-block; width:18px; height:18px; border-radius:4px; background:var(--accent); color:#040a08; text-align:center; line-height:18px; font-weight:700; font-size:0.7rem;">✓</span>
+                  서비스 이용 약관 및 개인정보 처리방침에 동의합니다
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>App Key와 App Secret 받기</h4>
+            <p>
+              신청이 완료되면 두 줄의 긴 문자가 나타납니다. 이것이 봇에 입력할 <strong>전용 비밀번호</strong>입니다.
+            </p>
+            <div class="mockup">
+              <div class="mockup-body">
+                <div class="key-display">
+                  <div class="key-label">App Key (앱 키)</div>
+                  <div class="key-val">PSxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+                </div>
+                <div class="key-display">
+                  <div class="key-label">App Secret (앱 시크릿)</div>
+                  <div class="key-val">aBcDeFgHiJkLmNoPqRsTuVwXyZ1234567890xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-danger">
+              <div class="alert-icon">🔒</div>
+              <div>
+                <div class="alert-title">이 두 줄은 절대 다른 사람에게 보여주지 마세요</div>
+                <div class="alert-body">
+                  App Key와 App Secret은 내 계좌를 움직일 수 있는 열쇠입니다.
+                  사진을 찍거나 메모장에 저장할 때 다른 사람이 볼 수 없는 곳에 두세요.
+                  <strong>SNS, 카톡, 공개 게시판에 절대 올리지 마세요.</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>두 줄을 안전한 곳에 복사해 두기</h4>
+            <p>
+              나중에 봇 설정 화면에 입력해야 합니다. 지금은 메모장이나 휴대폰 잠긴 메모에
+              <strong>두 줄을 그대로 복사</strong>해 두세요. 띄어쓰기 한 칸이라도 잘못 들어가면 작동하지 않습니다.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-icon">⏰</div>
+        <div>
+          <div class="alert-title">키는 1년마다 갱신해야 합니다</div>
+          <div class="alert-body">
+            한국투자증권 API 키는 발급 후 약 <strong>1년이 지나면 자동으로 만료</strong>됩니다.
+            봇이 갑자기 멈추면 키 만료 여부를 먼저 확인하시고, 같은 절차로 다시 발급받아 새 키로 교체해 주세요.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 3. WEB APP ════════════════════════════════ -->
+    <section class="chapter" id="webapp-setup">
+      <div class="chap-head">
+        <div class="chap-num">03</div>
+        <div>
+          <div class="chap-title">봇 등록 및 첫 설정</div>
+          <div class="chap-subtitle">운영자에게 안내받은 봇 주소로 들어가서 내 정보와 거래 조건을 입력합니다</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📨 봇 주소가 어디 있나요?</h3>
+        <p>
+          OnStock Bot은 <strong>운영자가 미리 모든 준비를 마쳐 둔 상태로 제공</strong>됩니다.
+          따로 프로그램을 설치하거나 복잡한 설정을 하실 필요가 없습니다.
+          아래 주소를 클릭하시거나 주소창에 입력하시면 바로 봇 화면으로 들어갈 수 있습니다.
+        </p>
+
+        <div class="key-display" style="border-style:solid; background:linear-gradient(135deg, rgba(0,240,180,0.08), rgba(59,130,246,0.05)); padding:20px;">
+          <div class="key-label" style="font-size:0.85rem; margin-bottom:8px;">🚀 OnStock Bot 접속 주소</div>
+          <a href="https://stockon.short.gy" target="_blank" style="color:var(--accent); font-size:1.15rem; font-weight:700; text-decoration:none; font-family:'JetBrains Mono',monospace;">
+            https://stockon.short.gy ↗
+          </a>
+        </div>
+
+        <p style="margin-top:14px;">
+          이 주소는 외우기 쉬운 <strong>단축 주소</strong>입니다. 즐겨찾기에 등록하거나 휴대폰 홈 화면에 추가해 두시면
+          앞으로 봇을 켜고 끌 때마다 한 번의 클릭으로 접속할 수 있습니다.
+        </p>
+
+        <div class="alert alert-info" style="margin-top:10px;">
+          <div class="alert-icon">📱</div>
+          <div>
+            <div class="alert-title">PC 확장 프로그램 &amp; Android 앱으로도 사용 가능합니다</div>
+            <div class="alert-body">
+              <strong>Android 앱 (Google Play 내부 테스트)</strong> — 가입 승인된 구글 계정으로 바로 설치:
+              <a href="https://play.google.com/apps/internaltest/4701705264637563417" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Google Play 다운로드 ↗</a><br>
+              <strong>Chrome 확장 프로그램 (PC · v3.1)</strong> — 크롬 툴바에서 원클릭 모니터링·제어:
+              <a href="https://chromewebstore.google.com/detail/aancdddijlbcfllnncconjamdeaconpm" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">Chrome 웹 스토어 ↗</a><br>
+              <strong>아이폰(iOS)</strong> — 사파리 브라우저에서 <code>stockon.short.gy</code> 접속 후 하단 공유 버튼 → "홈 화면에 추가"
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🚀 전체 흐름 한눈에 보기</h3>
+        <div class="flow">
+          <div class="flow-step"><b>1.</b> 봇 주소 접속</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><b>2.</b> 무료 가입 신청</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><b>3.</b> ⚙ 설정 열기</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><b>4.</b> API 키 입력</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><b>5.</b> 종목·금액 입력</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><b>6.</b> ▶ 시작</div>
+        </div>
+      </div>
+
+      <div class="steps">
+
+        <!-- Step 1 -->
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>봇 주소로 접속하기</h4>
+            <p>
+              브라우저 주소창에 <kbd>https://stockon.short.gy</kbd> 를 입력하거나 위 카드의 링크를 클릭합니다.
+              처음 들어가면 아래와 같은 화면이 보입니다.
+            </p>
+            <div class="mockup">
+              <div class="mockup-header">
+                <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+                <span class="mockup-url">stockon.short.gy</span>
+              </div>
+              <div class="mockup-body">
+                <div class="bot-mini">
+                  <div class="bot-mini-top">
+                    <div class="bot-mini-logo">
+                      <div class="bot-mini-mark"></div>
+                      <div><div class="bot-mini-name">OnStock Bot</div></div>
+                    </div>
+                    <div class="bot-mini-pill off">
+                      <span class="dot"></span>
+                      <span>봇</span>
+                      <span class="val">OFF</span>
+                    </div>
+                  </div>
+                  <div class="bot-mini-actions">
+                    <div class="bot-mini-btn start">▶ 시작</div>
+                    <div class="bot-mini-btn swap">⇄ 갈아타기</div>
+                    <div class="bot-mini-btn ghost">⚙ 설정</div>
+                    <div class="bot-mini-btn ghost">무료 가입</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-danger" style="margin-top:14px;">
+              <div class="alert-icon">⚠️</div>
+              <div>
+                <div class="alert-title">반드시 "가입한 구글 ID"로 접속하셔야 합니다</div>
+                <div class="alert-body">
+                  OnStock Bot은 <strong>구글 계정(지메일)마다 데이터를 따로 보관</strong>합니다.
+                  즉, 처음 무료 가입을 신청한 구글 ID로 접속해야만 내 설정·계좌·매매 기록을 볼 수 있습니다.
+                  <ul style="padding-left:20px; margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+                    <li><strong>다른 구글 ID로 들어가시면 화면이 빈 상태로 보이고 기존 데이터가 나타나지 않습니다.</strong></li>
+                    <li>이는 데이터가 사라진 것이 <strong>아니라</strong>, 다른 계정에서 접근 중이라 보이지 않는 것입니다.</li>
+                    <li>가입 시 사용한 ID로 다시 로그인하시면 기존 설정이 그대로 나타납니다.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-info" style="margin-top:10px;">
+              <div class="alert-icon">💡</div>
+              <div>
+                <div class="alert-title">지금 어떤 구글 계정으로 접속 중인지 확인하는 방법</div>
+                <div class="alert-body">
+                  브라우저 <strong>오른쪽 위 동그란 프로필 아이콘</strong>을 클릭하면 현재 로그인된 구글 계정이 표시됩니다.
+                  여러 구글 계정을 함께 사용하고 계시다면 거기서 가입 시 사용한 ID로 전환한 다음
+                  봇 주소 <kbd>https://stockon.short.gy</kbd> 로 다시 들어가 주세요.
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-ok" style="margin-top:10px;">
+              <div class="alert-icon">📌</div>
+              <div>
+                <div class="alert-title">팁 — 가입한 구글 ID를 메모해 두세요</div>
+                <div class="alert-body">
+                  봇은 가입한 구글 ID에 모든 설정을 저장하므로, 시간이 지나서 ID가 헷갈리지 않도록
+                  메모장이나 휴대폰 메모에 <strong>"OnStock Bot 가입 ID: ○○○@gmail.com"</strong>처럼 적어두시면 좋습니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>무료 가입 신청</h4>
+            <p>
+              <span class="hi-1">"무료 가입"</span> 버튼을 누르면 운영자에게 가입 요청이 전송됩니다.
+              <strong>운영자가 승인해주기 전까지는 매매가 시작되지 않습니다.</strong> 보통 빠르면 몇 분, 늦어도 하루 안에 처리됩니다.
+            </p>
+
+            <div class="alert alert-warn" style="margin-top:10px;">
+              <div class="alert-icon">📢</div>
+              <div>
+                <div class="alert-title">현재 무료 정책은 추후 변동될 수 있습니다</div>
+                <div class="alert-body">
+                  OnStock Bot은 <strong>기본적으로 무료로 제공</strong>되며, 앞으로도 봇의 기본 기능은 무료로 유지될 예정입니다.
+                  다만 서버 운영비와 지속적인 기능 개선을 위해
+                  <strong>화면 일부에 광고가 표시되거나 자발적 기부 항목이 추가</strong>될 수 있습니다.
+                  변경 사항이 생기면 운영자가 텔레그램 채널과 봇 화면 공지를 통해 미리 안내드립니다.
+                  <ul style="padding-left:20px; margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+                    <li><strong>지금:</strong> 모든 기능 완전 무료로 제공</li>
+                    <li><strong>앞으로:</strong> 화면 광고 표시 또는 기부 항목이 추가될 수 있음 (선택 사항)</li>
+                    <li><strong>강제 결제·유료 전환은 계획에 없습니다.</strong> 안심하고 이용하셔도 됩니다.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-info" style="margin-top:10px;">
+              <div class="alert-icon">💬</div>
+              <div>
+                <div class="alert-title">승인 확인은 텔레그램에서</div>
+                <div class="alert-body">
+                  승인되면 운영자가 텔레그램 또는 봇 화면에서 알려드립니다.
+                  운영자 텔레그램 채널: <a href="https://t.me/stockonetf" target="_blank" style="color:var(--accent);">t.me/stockonetf</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>⚙ 설정 화면 열기</h4>
+            <p>
+              화면 위쪽 <span class="hi-1">⚙ 설정</span> 버튼을 누르면 설정 창이 열립니다.
+              여기서 봇에 알려줄 정보를 차례대로 입력합니다.
+            </p>
+            <div class="mockup">
+              <div class="mockup-body">
+                <div style="background:#0d1420; border-radius:12px; padding:18px; color:#e8eef6;">
+                  <div style="font-size:1.05rem; font-weight:700; margin-bottom:12px;">⚙ 계좌 설정</div>
+                  <div style="font-size:0.78rem; color:#7a8fa6; margin-bottom:14px;">거래 계좌 및 봇 파라미터 설정</div>
+
+                  <div style="font-size:0.75rem; color:#3d4f62; text-transform:uppercase; margin-bottom:8px; letter-spacing:0.08em;">거래 계좌 · API</div>
+                  <div class="form-row"><span class="form-row-label">거래 모드</span><span class="form-row-input">월배당 갈아타기 그리드 매매</span></div>
+                  <div class="form-row"><span class="form-row-label">계좌번호 (앞 8자리만)</span><span class="form-row-input">50012345</span></div>
+                  <div class="form-row"><span class="form-row-label">App Key</span><span class="form-row-input">••••••••••••••••</span></div>
+                  <div class="form-row"><span class="form-row-label">App Secret</span><span class="form-row-input">••••••••••••••••</span></div>
+
+                  <div style="font-size:0.75rem; color:#3d4f62; text-transform:uppercase; margin:14px 0 8px; letter-spacing:0.08em;">매매 파라미터</div>
+                  <div class="form-row"><span class="form-row-label">진입금액</span><span class="form-row-input">10,000,000</span></div>
+                  <div class="form-row"><span class="form-row-label">수익청산 (%)</span><span class="form-row-input">2</span></div>
+                  <div class="form-row"><span class="form-row-label">최대갭</span><span class="form-row-input">0.02</span></div>
+                  <div class="form-row"><span class="form-row-label">최소갭</span><span class="form-row-input">0.002</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>설정값 입력 안내</h4>
+            <p>각 항목은 다음과 같이 채워주세요.</p>
+            <ul>
+              <li><strong>거래 모드</strong>: 처음에는 <kbd>월배당 갈아타기 그리드 매매</kbd>가 무난합니다. (모드 설명은 다음 단원 참고)</li>
+              <li><strong>계좌번호</strong>: 한국투자증권에서 사용하는 내 계좌번호 <strong>앞 8자리만</strong> 입력 (예: 한투 화면에 <kbd>50012345-01</kbd>로 표시되면 봇에는 <kbd>50012345</kbd>만 입력)</li>
+              <li><strong>App Key / App Secret</strong>: 한국투자증권 API 포털에서 받은 두 줄을 그대로 붙여넣기</li>
+              <li><strong>진입금액</strong>: 봇이 한 번에 매수할 금액 (예: <kbd>10000000</kbd> = 1천만원)</li>
+              <li><strong>수익청산 (%)</strong>: 이만큼 이익이 나면 자동으로 팔기 (예: <kbd>2</kbd> = 2%)</li>
+              <li><strong>최대갭 / 최소갭</strong>: 매수·매도 가격을 얼마나 멀리 둘지 정하는 값 (기본값 그대로 두기 권장)</li>
+            </ul>
+
+            <div class="alert alert-warn" style="margin-top:10px;">
+              <div class="alert-icon">🔢</div>
+              <div>
+                <div class="alert-title">계좌번호는 "-01"을 빼고 앞 8자리만 입력하세요</div>
+                <div class="alert-body">
+                  한국투자증권 계좌번호는 보통 <kbd>50012345-01</kbd>처럼 <strong>앞 8자리(본 계좌번호) + 뒤 2자리(상품코드)</strong> 형식으로 표시됩니다.
+                  봇에는 <strong>앞 8자리만</strong> 입력하시면 됩니다. 뒤의 <kbd>-01</kbd>은 봇이 자동으로 붙여서 사용하니
+                  하이픈(-)이나 뒤 두 자리는 절대 입력하지 마세요.
+                  <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <div style="background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.35); padding:6px 12px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:0.9rem;">
+                      <span style="color:var(--green); font-weight:700;">✓ 올바른 입력</span> &nbsp; 50012345
+                    </div>
+                    <div style="background:rgba(255,69,96,0.08); border:1px solid rgba(255,69,96,0.3); padding:6px 12px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:0.9rem;">
+                      <span style="color:var(--red); font-weight:700;">✗ 잘못된 입력</span> &nbsp; 50012345-01
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h4>종목 두 개 등록</h4>
+            <p>
+              설정창을 닫고 메인 화면으로 돌아가면 <strong>월중 / 월말</strong> 두 칸이 있습니다.
+              각 칸에 종목 이름과 종목번호 6자리를 입력하고 💾 버튼으로 저장합니다.
+            </p>
+            <div class="mockup">
+              <div class="mockup-body">
+                <div class="bot-mini-grid">
+                  <div class="bot-mini-card">
+                    <div class="bot-mini-card-head">
+                      <span class="bot-mini-badge mid">월중</span>
+                      <div>
+                        <div class="bot-mini-stock">KODEX 위클리커버드콜</div>
+                        <div class="bot-mini-sn">474220</div>
+                      </div>
+                      <span style="margin-left:auto; font-size:0.78rem;">💾</span>
+                    </div>
+                    <div class="bot-mini-metric"><span class="l">현재가</span><span class="v">10,250</span></div>
+                    <div class="bot-mini-metric"><span class="l">보유수량</span><span class="v">487</span></div>
+                    <div class="bot-mini-metric"><span class="l">수익률</span><span class="v up">+1.84%</span></div>
+                  </div>
+                  <div class="bot-mini-card">
+                    <div class="bot-mini-card-head">
+                      <span class="bot-mini-badge end">월말</span>
+                      <div>
+                        <div class="bot-mini-stock">RISE 위클리커버드콜</div>
+                        <div class="bot-mini-sn">487070</div>
+                      </div>
+                      <span style="margin-left:auto; font-size:0.78rem;">💾</span>
+                    </div>
+                    <div class="bot-mini-metric"><span class="l">현재가</span><span class="v">9,820</span></div>
+                    <div class="bot-mini-metric"><span class="l">보유수량</span><span class="v">0</span></div>
+                    <div class="bot-mini-metric"><span class="l">수익률</span><span class="v">—</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-info">
+              <div class="alert-icon">🔍</div>
+              <div>
+                <div class="alert-title">종목번호 찾는 방법</div>
+                <div class="alert-body">
+                  한국투자증권 앱이나 네이버 증권에서 종목을 검색하면 이름 옆에 6자리 숫자가 보입니다.
+                  그 숫자를 그대로 입력하시면 됩니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h4>알림 받을 채널 연결 (선택)</h4>
+            <p>
+              매수·매도 알림을 텔레그램으로 받고 싶으시면 화면 위 <span class="hi-1">"텔레그램 알림"</span> 버튼을 누릅니다.
+              자동으로 텔레그램 앱이 열리고, "시작" 버튼만 누르면 연결이 완료됩니다.
+            </p>
+            <p>
+              안드로이드 휴대폰을 쓰시면 별도의 OnStock Bot 앱(APK)도 설치할 수 있습니다.
+              앱 알림은 더 빠르고 별도 표시가 됩니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="step">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <h4>▶ 봇 시작!</h4>
+            <p>
+              모든 준비가 끝났으면 화면 위 <span class="hi-1">▶ 시작</span> 버튼을 누릅니다.
+              버튼이 빨간색 <span class="hi-r">■ 정지</span>로 바뀌고, 우측 상단 표시등이 초록색으로 깜빡이면 봇이 가동 중입니다.
+            </p>
+            <div class="alert alert-ok">
+              <div class="alert-icon">✅</div>
+              <div>
+                <div class="alert-title">이제 봇이 1분마다 시세를 확인하고 자동으로 주문합니다</div>
+                <div class="alert-body">
+                  컴퓨터를 꺼도, 인터넷을 끊어도 봇은 구글 서버에서 계속 돌아갑니다.
+                  궁금하시면 언제든 봇 주소로 다시 들어가서 현재 상태를 확인하실 수 있습니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 4. 화면 사용법 ════════════════════════════════ -->
+    <section class="chapter" id="ui-guide">
+      <div class="chap-head">
+        <div class="chap-num">04</div>
+        <div>
+          <div class="chap-title">봇 화면 살펴보기</div>
+          <div class="chap-subtitle">각 영역이 무엇을 의미하는지 그림으로 확인합니다</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🖥️ 메인 화면 구성</h3>
+        <p>OnStock Bot 화면은 크게 다섯 가지 영역으로 나뉩니다.</p>
+
+        <div class="mockup">
+          <div class="mockup-body">
+            <div class="bot-mini">
+              <div class="bot-mini-top">
+                <div class="bot-mini-logo">
+                  <div class="bot-mini-mark"></div>
+                  <div>
+                    <div class="bot-mini-name">OnStock Bot</div>
+                    <div style="font-size:0.7rem; color:#7a8fa6;">주식/ETF 갈아타기 그리드 매매</div>
+                  </div>
+                </div>
+                <div class="bot-mini-pill on">
+                  <span class="dot"></span>
+                  <span>봇</span>
+                  <span class="val">ON</span>
+                </div>
+              </div>
+
+              <div class="bot-mini-actions">
+                <div class="bot-mini-btn stop">■ 정지</div>
+                <div class="bot-mini-btn swap">⇄ 갈아타기</div>
+                <div class="bot-mini-btn ghost">⚙ 설정</div>
+                <div style="margin-left:auto; font-size:0.74rem; color:#7a8fa6; padding:6px 10px; border:1px solid rgba(255,255,255,0.08); border-radius:14px;">
+                  <span style="color:#00f0b4;">●</span> 배당진입예정 <b style="color:#00f0b4;">15일 오전9시30분</b>
+                </div>
+              </div>
+
+              <div class="bot-mini-grid">
+                <div class="bot-mini-card">
+                  <div class="bot-mini-card-head">
+                    <span class="bot-mini-badge mid">월중</span>
+                    <div>
+                      <div class="bot-mini-stock">KODEX 위클리커버드콜</div>
+                      <div class="bot-mini-sn">474220</div>
+                    </div>
+                  </div>
+                  <div class="bot-mini-metric"><span class="l">현재가</span><span class="v">10,250</span></div>
+                  <div class="bot-mini-metric"><span class="l">보유수량</span><span class="v">487주</span></div>
+                  <div class="bot-mini-metric"><span class="l">수익률</span><span class="v up">+1.84%</span></div>
+                  <div class="bot-mini-metric"><span class="l">매수주문</span><span class="v">10,200원 × 4주</span></div>
+                  <div class="bot-mini-metric"><span class="l">매도주문</span><span class="v">10,300원 × 4주</span></div>
+                </div>
+                <div class="bot-mini-card">
+                  <div class="bot-mini-card-head">
+                    <span class="bot-mini-badge end">월말</span>
+                    <div>
+                      <div class="bot-mini-stock">RISE 위클리커버드콜</div>
+                      <div class="bot-mini-sn">487070</div>
+                    </div>
+                  </div>
+                  <div class="bot-mini-metric"><span class="l">현재가</span><span class="v">9,820</span></div>
+                  <div class="bot-mini-metric"><span class="l">보유수량</span><span class="v">0주</span></div>
+                  <div class="bot-mini-metric"><span class="l">수익률</span><span class="v">대기 중</span></div>
+                </div>
+              </div>
+
+              <div style="margin-top:14px; padding:10px 12px; background:#0a1018; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:#7a8fa6;">
+                <div>[15:23:14] <span style="color:#00e676;">매수 체결: 10,200원 4주</span></div>
+                <div>[15:18:02] <span style="color:#3b82f6;">매도 주문: 10,350원 4주</span></div>
+                <div>[14:55:48] <span style="color:#7a8fa6;">설정 저장 완료</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 각 영역 상세 -->
+      <div class="callout-grid">
+        <div class="callout">
+          <div class="callout-ic">①</div>
+          <div class="callout-title">상단 표시등</div>
+          <div class="callout-desc">초록불(ON)이면 봇이 돌아가는 중, 빨간불(OFF)이면 멈춰 있는 상태입니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">②</div>
+          <div class="callout-title">동작 버튼</div>
+          <div class="callout-desc">시작/정지, 갈아타기, 설정, 가입, 텔레그램 알림을 한 곳에서 조작합니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">③</div>
+          <div class="callout-title">갈아타기 예정 시각</div>
+          <div class="callout-desc">다음 번 종목을 바꾸기로 예정된 날짜와 시간입니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">④</div>
+          <div class="callout-title">종목 카드 (월중·월말)</div>
+          <div class="callout-desc">각각 한 종목의 현재가, 보유수량, 수익률, 들어간 주문 현황을 보여줍니다.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">⑤</div>
+          <div class="callout-title">실시간 로그</div>
+          <div class="callout-desc">봇이 무엇을 했는지 시간 순서대로 기록됩니다. 문제가 생겼을 때 여기를 먼저 확인하세요.</div>
+        </div>
+        <div class="callout">
+          <div class="callout-ic">⑥</div>
+          <div class="callout-title">인라인 차트 영역 (잔고 · 월중 · 월말)</div>
+          <div class="callout-desc">상단 탭으로 <strong>잔고 추이(총금액·투자금액·현금)</strong>와 <strong>월중·월말 ETF 가격 및 매수·매도 예측선</strong>을 전환하며 바로 확인합니다.</div>
+        </div>
+      </div>
+
+      <!-- 종목 카드 안의 지표 -->
+      <div class="card">
+        <h3>📋 종목 카드 안의 항목 풀이</h3>
+        <ul style="padding-left:20px; color:var(--text-2); line-height:1.9;">
+          <li><strong>현재가</strong> — 지금 시장에서 거래되는 1주 가격</li>
+          <li><strong>보유수량</strong> — 내가 가진 주식 수</li>
+          <li><strong>보유수익률</strong> — "한투" 값은 한국투자증권 기준, "진입" 값은 봇 기준 수익률</li>
+          <li><strong>진입가격 / 진입수량</strong> — 봇이 처음 들어간 가격과 수량 (수동으로도 입력 가능)</li>
+          <li><strong>이전수익률</strong> — 갈아타기 전 종목에서 가져온 누적 수익률</li>
+          <li><strong>매수주문 / 매도주문</strong> — 지금 시장에 걸려있는 봇의 예약 주문</li>
+          <li><strong>배당마감일</strong> — 이 종목을 배당받기 위해 들고 있어야 하는 마지막 날짜</li>
+          <li><strong>갭 ×100%</strong> — 봇이 다음 매매 가격을 얼마나 띄울지 결정하는 값</li>
+          <li><strong>괴리율 %</strong> — ETF 가격과 실제 자산가치(NAV) 사이의 차이</li>
+        </ul>
+      </div>
+
+      <!-- 행동 버튼 -->
+      <div class="card">
+        <h3>🎬 화면 위 버튼들</h3>
+        <ul style="padding-left:20px; color:var(--text-2); line-height:1.9;">
+          <li><kbd>▶ 시작</kbd> / <kbd>■ 정지</kbd> — 봇 가동/중지</li>
+          <li><kbd>⇄ 갈아타기</kbd> — 지금 들고 있는 종목을 즉시 다른 종목으로 바꿉니다 (수동 갈아타기)</li>
+          <li><kbd>⚙ 설정</kbd> — 계좌, API 키, 거래 조건 변경 및 <strong>일일 인증 토큰 재발급 신청</strong></li>
+          <li><kbd>🌙 / ☀️</kbd> — 다크 / 라이트 테마 전환 (브라우저에 자동 저장)</li>
+          <li><kbd>💾 저장</kbd> — 각 종목 카드의 종목번호·종목명·진입가격·진입수량·이전수익률 개별 저장</li>
+          <li><kbd>↑ 진입</kbd> — 종목 카드의 매수 버튼 (수동으로 즉시 매수)</li>
+          <li><kbd>↓ 청산</kbd> — 종목 카드의 매도 버튼 (수동으로 즉시 전부 매도)</li>
+          <li><kbd>↻ 새로고침</kbd> — 화면 데이터를 다시 불러오기</li>
+          <li><kbd>로그아웃</kbd> — 봇 화면에서 빠져나가기 (봇은 계속 돌아갑니다)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 5. 거래 모드 ════════════════════════════════ -->
+    <section class="chapter" id="modes">
+      <div class="chap-head">
+        <div class="chap-num">05</div>
+        <div>
+          <div class="chap-title">거래 모드 8가지 자세히 알아보기</div>
+          <div class="chap-subtitle">상황에 맞는 모드를 골라서 사용할 수 있습니다</div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">🎯</div>
+        <div>
+          <div class="alert-title">처음에는 0번 모드를 권장합니다</div>
+          <div class="alert-body">
+            가장 일반적인 "월배당 갈아타기 그리드 매매"입니다. 봇이 어떻게 동작하는지 익숙해진 다음 다른 모드를 시도해 보세요.
+          </div>
+        </div>
+      </div>
+
+      <!-- 한눈 비교표 -->
+      <div class="card">
+        <h3>📊 한눈에 비교하기</h3>
+        <p>각 모드가 어떤 기능을 사용하는지 표로 정리했습니다.</p>
+        <div class="compare-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="mn">#</th>
+                <th>이름</th>
+                <th style="text-align:center;">갈아타기</th>
+                <th style="text-align:center;">그리드</th>
+                <th style="text-align:center;">NAV 활용</th>
+                <th style="text-align:center;">헷지</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="recommended">
+                <td class="mn">0</td>
+                <td><strong>월배당 갈아타기 그리드</strong></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+              </tr>
+              <tr>
+                <td class="mn">1</td>
+                <td>월중 종목만 그리드</td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+              </tr>
+              <tr>
+                <td class="mn">2</td>
+                <td>월말 종목만 그리드</td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+              </tr>
+              <tr>
+                <td class="mn">3</td>
+                <td>두 종목 모두 그리드</td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+              </tr>
+              <tr>
+                <td class="mn">4</td>
+                <td>월배당 NAV 갈아타기 그리드</td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+              </tr>
+              <tr>
+                <td class="mn">5</td>
+                <td>무배당 NAV 갈아타기 그리드</td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+              </tr>
+              <tr>
+                <td class="mn">6</td>
+                <td>NAV 갭 헷징 인버스</td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+              </tr>
+              <tr>
+                <td class="mn">7</td>
+                <td>NAV 갭 헷징 인버스 그리드</td>
+                <td style="text-align:center;"><span class="cnone">—</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+                <td style="text-align:center;"><span class="cmark">✓</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px; font-size:0.88rem; color:var(--text-2); display:flex; gap:18px; flex-wrap:wrap;">
+          <span><span class="cmark" style="margin-right:6px;">✓</span> 사용함</span>
+          <span><span class="cnone" style="margin-right:6px;">—</span> 사용 안 함</span>
+        </div>
+      </div>
+
+      <!-- 각 모드 상세 카드 -->
+      <div class="modes-grid">
+
+        <!-- ─────────── Mode 0 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">0</div>
+            <div>
+              <div class="mode-name">월배당 갈아타기 그리드 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag green">기본 / 추천</span>
+                <span class="mode-tag">갈아타기 ✓</span>
+                <span class="mode-tag">그리드 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              두 개의 월배당 ETF(월중·월말)를 번갈아 보유하면서 <strong>한 달에 두 번의 배당을 모두 챙기는</strong> 방식입니다.
+              한 종목을 들고 있는 기간 동안에는 그리드 매매로 가격이 오르내릴 때마다 짧게 사고팔며 추가 수익을 노립니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📅 한 달 일정</div>
+            <div class="mode-section-body">
+              <div class="schedule-row">
+                <span class="schedule-period">1일~12일</span>
+                <span class="schedule-arrow">→</span>
+                <span class="schedule-action"><strong>월중 종목 보유</strong> + 그리드 매매</span>
+              </div>
+              <div class="schedule-row">
+                <span class="schedule-period">13일~14일</span>
+                <span class="schedule-arrow">→</span>
+                <span class="schedule-action">배당락 직전, 매수 정지 (그리드만 유지)</span>
+              </div>
+              <div class="schedule-row">
+                <span class="schedule-period">15일~28일</span>
+                <span class="schedule-arrow">→</span>
+                <span class="schedule-action"><strong>월말 종목 보유</strong> + 그리드 매매</span>
+              </div>
+              <div class="schedule-row">
+                <span class="schedule-period">29일~말일</span>
+                <span class="schedule-arrow">→</span>
+                <span class="schedule-action">배당락 직전, 매수 정지 (그리드만 유지)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">💡 매매 예시</div>
+            <div class="mode-section-body">
+              KODEX 위클리커버드콜과 RISE 위클리커버드콜은 각각 다른 날에 배당을 지급합니다.
+              이 모드는 KODEX의 배당락일 직전에 RISE로 갈아탔다가, RISE의 배당락일 직전에 다시 KODEX로 돌아오는 식으로
+              <strong>매월 두 번의 배당을 모두 받게</strong> 해줍니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 월배당 ETF 두 종목으로 매월 배당과 그리드 차익을 모두 얻고 싶은 일반 사용자</div>
+        </div>
+
+        <!-- ─────────── Mode 1 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">1</div>
+            <div>
+              <div class="mode-name">월중 종목만 그리드 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag blue">단독</span>
+                <span class="mode-tag">갈아타기 ✗</span>
+                <span class="mode-tag">그리드 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              갈아타기를 하지 않고 <strong>월중 종목 한 개만</strong> 들고 그리드 매매를 반복합니다.
+              한 종목에만 집중하므로 단순하고 예측하기 쉬운 동작입니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">💡 매매 예시</div>
+            <div class="mode-section-body">
+              월중 칸에 등록한 종목 하나만 계속 들고 있으면서, 가격이 10,000원일 때 9,950원 매수·10,050원 매도 같은 주문을 자동으로 거는 식입니다.
+              체결되면 다시 새 가격을 기준으로 양쪽 주문이 갱신됩니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">⚠️ 알아두실 점</div>
+            <div class="mode-section-body">
+              갈아타기가 없어서 <strong>월 1회만 배당</strong>을 받습니다. 배당락일에 가격이 떨어져도 그대로 보유합니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 종목 하나에만 집중해서 단순한 자동매매만 원하실 때</div>
+        </div>
+
+        <!-- ─────────── Mode 2 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">2</div>
+            <div>
+              <div class="mode-name">월말 종목만 그리드 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag blue">단독</span>
+                <span class="mode-tag">갈아타기 ✗</span>
+                <span class="mode-tag">그리드 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              모드 1과 동일한 방식이며, 다만 <strong>월말 종목 한 개</strong>만 들고 그리드 매매를 합니다.
+              월중 칸에 등록된 종목은 사용하지 않습니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">⚠️ 알아두실 점</div>
+            <div class="mode-section-body">
+              모드 1과 마찬가지로 갈아타기가 없어서 월 1회 배당만 받습니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 월말 배당 종목 하나에만 집중해서 자동매매하고 싶으실 때</div>
+        </div>
+
+        <!-- ─────────── Mode 3 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">3</div>
+            <div>
+              <div class="mode-name">두 종목 모두 그리드 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag blue">양쪽</span>
+                <span class="mode-tag">갈아타기 ✗</span>
+                <span class="mode-tag">그리드 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              갈아타기 없이 <strong>두 종목을 동시에 들고</strong> 각각 그리드 매매를 진행합니다.
+              자금이 두 종목으로 분산되므로 한 종목 위험에 덜 노출됩니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">💡 매매 예시</div>
+            <div class="mode-section-body">
+              월중 KODEX, 월말 RISE를 동시에 들고 있으면서 각 종목에서 따로따로 그리드 매매가 돌아갑니다.
+              한 종목이 떨어져도 다른 종목이 오르면 손실이 상쇄됩니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">⚠️ 알아두실 점</div>
+            <div class="mode-section-body">
+              갈아타기가 없어서 두 종목 모두 <strong>각자 한 번씩만 배당</strong>을 받습니다.
+              모드 0보다 배당 횟수는 같지만 위험은 분산됩니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 자금을 두 종목에 나눠 분산 투자하면서 갈아타기는 원하지 않으실 때</div>
+        </div>
+
+        <!-- ─────────── Mode 4 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">4</div>
+            <div>
+              <div class="mode-name">월배당 NAV 갈아타기 그리드 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag amber">중급</span>
+                <span class="mode-tag">갈아타기 ✓</span>
+                <span class="mode-tag">NAV ✓</span>
+                <span class="mode-tag">그리드 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              모드 0(기본 갈아타기)과 거의 같지만, 추가로 두 종목의 <strong>NAV(실제 자산가치) 차이</strong>를 비교합니다.
+              한쪽 종목이 NAV 대비 더 비싸게 거래되고 있으면 그쪽을 팔고 더 저렴한 쪽을 사는 식으로 갈아타기를 더 자주, 더 유리한 시점에 진행합니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">💡 매매 예시</div>
+            <div class="mode-section-body">
+              월중 종목과 월말 종목의 괴리율 차이가 일정 기준(설정의 "최소갭" 값) 이상 벌어지면 자동으로 갈아탑니다.
+              배당락일 일정을 따르는 동시에 NAV 차이도 활용하므로 모드 0보다 매매 빈도가 살짝 더 많습니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 단순한 일정 외에 NAV 차이까지 활용해서 더 적극적인 갈아타기를 원하실 때</div>
+        </div>
+
+        <!-- ─────────── Mode 5 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">5</div>
+            <div>
+              <div class="mode-name">무배당 NAV 갈아타기 그리드 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag amber">중급</span>
+                <span class="mode-tag">갈아타기 ✓</span>
+                <span class="mode-tag">NAV ✓</span>
+                <span class="mode-tag">무배당</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              <strong>배당락일 일정은 신경 쓰지 않고</strong> NAV 차이만으로 두 종목을 갈아탑니다.
+              한 종목이 NAV 대비 비싸지면 팔고, 다른 종목이 NAV 대비 싸지면 사들이는 방식입니다.
+              배당이 없는 ETF 두 종목에 적합합니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">💡 매매 예시</div>
+            <div class="mode-section-body">
+              비슷한 지수를 따라가는 ETF 두 종목(예: 같은 지수의 다른 운용사 상품)을 등록하면, 두 상품 사이의
+              순간적인 가격 차이를 활용해 NAV 차익만 노릴 수 있습니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 배당이 아닌 NAV 차익을 노리고 싶으실 때, 또는 무배당 ETF를 다루실 때</div>
+        </div>
+
+        <!-- ─────────── Mode 6 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">6</div>
+            <div>
+              <div class="mode-name">NAV 갭 헷징 인버스 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag red">고급</span>
+                <span class="mode-tag">헷지 ✓</span>
+                <span class="mode-tag">NAV ✓</span>
+                <span class="mode-tag">그리드 ✗</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              <strong>반대 방향으로 움직이는 두 종목</strong>(예: 지수와 인버스 지수)을 동시에 들고 있다가,
+              두 종목의 NAV 차이가 크게 벌어지면 동시에 매수, 좁혀지면 동시에 청산하는 방식입니다.
+              시장이 오르든 내리든 한쪽은 이익이고 한쪽은 손실이라 <strong>위험을 줄이면서 작은 차익만 노립니다</strong>.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">💡 매매 예시</div>
+            <div class="mode-section-body">
+              KODEX 200(지수)과 KODEX 200선물인버스(반대방향)를 동시에 1주씩 들고 시작합니다.
+              두 종목의 합산 수익률이 일정 기준에 도달하면 동시에 청산하고, 다시 벌어지면 동시에 매수합니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">⚠️ 알아두실 점</div>
+            <div class="mode-section-body">
+              매매 빈도가 적고 수익도 작지만 위험도 작은 보수적인 전략입니다.
+              그리드 매매가 없어 갑작스러운 변동에는 대응이 늦을 수 있습니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 시장 방향에 베팅하지 않고 변동성만 활용하고 싶은 숙련자</div>
+        </div>
+
+        <!-- ─────────── Mode 7 ─────────── -->
+        <div class="mode-card">
+          <div class="mode-head">
+            <div class="mode-num">7</div>
+            <div>
+              <div class="mode-name">NAV 갭 헷징 인버스 그리드 매매</div>
+              <div class="mode-tags">
+                <span class="mode-tag red">최고급</span>
+                <span class="mode-tag">헷지 ✓</span>
+                <span class="mode-tag">NAV ✓</span>
+                <span class="mode-tag">그리드 ✓</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">📖 어떻게 동작하나요?</div>
+            <div class="mode-section-body">
+              모드 6의 헷지 매매에 <strong>그리드 매매까지 함께 돌아가는</strong> 가장 정교한 모드입니다.
+              두 종목을 헷지로 보유하면서, 동시에 각 종목마다 그리드 매매로 추가 수익을 노립니다.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">💡 매매 예시</div>
+            <div class="mode-section-body">
+              헷지로 위험을 낮추고, 그리드로 매매 빈도를 높여 작은 가격 변동마다 차익을 쌓아갑니다.
+              매매 횟수가 많아 거래 수수료도 함께 늘어나니 수익률 계산 시 참고하세요.
+            </div>
+          </div>
+
+          <div class="mode-section">
+            <div class="mode-section-title">⚠️ 알아두실 점</div>
+            <div class="mode-section-body">
+              가장 복잡한 모드이므로 모드 6의 동작을 충분히 이해한 후에 사용하시는 것이 안전합니다.
+              매매 빈도가 많아 API 호출량도 많아집니다.
+            </div>
+          </div>
+
+          <div class="mode-when"><b>이런 분께 적합</b> — 모드 6을 충분히 이해하고, 헷지+그리드의 적극적 매매를 원하시는 분</div>
+        </div>
+
+      </div>
+
+      <!-- 그리드 매매 / 갈아타기 추가 설명 -->
+      <div class="card">
+        <h3>📚 용어 풀이</h3>
+        <p>
+          <strong>그리드 매매</strong> — 격자(grid)처럼 일정한 가격 간격을 두고 매수·매도를 반복하는 방식입니다.
+          예를 들어 가격이 10,000원일 때 9,950원에 매수, 10,050원에 매도 주문을 동시에 걸어두는 식입니다.
+          어느 한쪽이 체결되면 다시 새 가격을 기준으로 주문이 갱신되어 시세가 오르내릴수록 차익이 쌓입니다.
+        </p>
+        <p>
+          <strong>갈아타기 (스왑)</strong> — 한 종목을 모두 팔고 그 돈으로 다른 종목을 사는 동작입니다.
+          OnStock Bot은 월배당 종목의 <strong>배당락일</strong>(배당받을 권리가 사라지는 날) 전에 자동으로 갈아타서
+          두 종목 모두에서 배당을 챙길 수 있도록 합니다.
+        </p>
+        <p>
+          <strong>NAV (순자산가치)</strong> — ETF가 실제로 들고 있는 자산의 가치입니다.
+          시장에서 거래되는 가격과 NAV 사이의 차이를 <strong>괴리율</strong>이라고 하며, 이 값을 활용해 매매 타이밍을 잡을 수 있습니다.
+        </p>
+        <p>
+          <strong>헷지(헷징)</strong> — 가격이 오를 종목과 내릴 종목을 동시에 들어서 시장 전체가 어느 쪽으로 가든 손실을 줄이는 전략입니다.
+        </p>
+      </div>
+
+      <!-- 부가 토글 -->
+      <div class="card">
+        <h3>⚙️ 추가 옵션</h3>
+        <ul style="padding-left:20px; color:var(--text-2); line-height:1.9;">
+          <li><strong>수익중 2배 수량 주문 (레버리지)</strong> — 수익이 나는 동안 매매 수량을 2배로 늘립니다. 빠르게 수익을 키울 수 있지만 위험도 커집니다.</li>
+          <li><strong>손실중 2배 수량 주문 (인버스)</strong> — 손실 구간에서 수량을 2배로 늘려 회복을 노립니다. <span class="hi-r">손실 폭이 커질 수 있어 주의가 필요합니다.</span></li>
+          <li><strong>앱 알림 ON/OFF</strong> — 스마트폰 앱으로 매매 알림을 받을지 정합니다.</li>
+          <li><strong>텔레그램 알림 ON/OFF</strong> — 텔레그램으로 매매 알림을 받을지 정합니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 6. 주의사항 ════════════════════════════════ -->
+    <section class="chapter" id="warnings">
+      <div class="chap-head">
+        <div class="chap-num">06</div>
+        <div>
+          <div class="chap-title">꼭 읽어주세요 — 주의사항</div>
+          <div class="chap-subtitle">손실을 피하기 위한 안전 수칙입니다</div>
+        </div>
+      </div>
+
+      <div class="alert alert-danger">
+        <div class="alert-icon">🚨</div>
+        <div>
+          <div class="alert-title">투자 손실은 본인 책임입니다</div>
+          <div class="alert-body">
+            OnStock Bot은 매매를 자동화해주는 도구일 뿐, <strong>수익을 보장하지 않습니다.</strong>
+            모든 매매 결과는 사용자 본인의 책임입니다. 시장 상황에 따라 손실이 발생할 수 있으니
+            반드시 <strong>잃어도 괜찮은 금액</strong>으로만 운용해 주세요.
+          </div>
+        </div>
+      </div>
+
+      <!-- ─────────── 갈아타기 1주 보유 필수 안내 ─────────── -->
+      <div class="card" style="border-color:rgba(251,191,36,0.45); background:linear-gradient(180deg, rgba(251,191,36,0.04), transparent 60%);">
+        <h3 style="color:var(--yellow);">📦 가장 중요 — 봇 시작 전 두 종목을 1주씩 미리 매수해 두세요</h3>
+        <p>
+          <strong>거래 모드 0 · 4 · 5 · 6 · 7</strong>처럼 <strong>갈아타기 기능을 사용하는 모드</strong>를 쓰시려면,
+          봇을 처음 켜기 전에 <strong>월중·월말 종목을 각각 1주씩 한국투자증권 앱에서 직접 매수</strong>해 두셔야 합니다.
+          이 1주는 봇이 매매하는 도중에도 <strong>계속 남아 있어야 합니다.</strong>
+        </p>
+
+        <div class="alert alert-info" style="margin-top:14px;">
+          <div class="alert-icon">❓</div>
+          <div>
+            <div class="alert-title">왜 1주를 꼭 가지고 있어야 하나요?</div>
+            <div class="alert-body">
+              두 가지 중요한 이유가 있습니다.
+              <ol style="padding-left:22px; margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+                <li>
+                  <strong>① 내가 얼마에 들어갔는지(진입 가격)를 기억하기 위해서</strong><br>
+                  갈아타기로 보유 수량이 0이 되면, 한국투자증권에서는 그 종목의 평균 매수단가를 더 이상 보여주지 않습니다.
+                  나중에 다시 그 종목으로 돌아왔을 때 "내가 원래 얼마에 들어갔는지"를 비교할 수 없게 되어
+                  정확한 수익률 계산이 어려워집니다.
+                  <strong>1주만 남겨두면 평균 매수단가가 그대로 유지</strong>되어, 청산 후 다시 진입했을 때도 정확한 수익을 따질 수 있습니다.
+                </li>
+                <li>
+                  <strong>② 봇이 증권사에 보내는 신호 횟수를 줄이기 위해서</strong><br>
+                  한국투자증권은 <strong>하루에 사용할 수 있는 통신 횟수에 한도</strong>가 있습니다.
+                  보유 수량이 0이면 봇이 매번 추가로 "지금 가격이 얼마지?", "보유는 그대로지?" 같은 확인을 더 자주 해야 합니다.
+                  1주를 들고 있으면 봇이 <strong>꼭 필요한 통신만 간결하게 처리</strong>할 수 있어, 하루 한도 안에서 안정적으로 작동합니다.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:1.05rem; margin:18px 0 10px;">🛠 처음 시작할 때 이렇게 준비하세요</h4>
+        <div class="steps" style="gap:10px;">
+          <div class="step" style="padding:16px 20px;">
+            <div class="step-num" style="width:36px; height:36px; font-size:0.95rem;">1</div>
+            <div class="step-body">
+              <h4 style="font-size:1rem;">한국투자증권 앱(또는 HTS) 접속</h4>
+              <p style="margin:0;">평소처럼 한국투자증권 앱에 로그인하고 주식 매수 화면을 엽니다.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:16px 20px;">
+            <div class="step-num" style="width:36px; height:36px; font-size:0.95rem;">2</div>
+            <div class="step-body">
+              <h4 style="font-size:1rem;">월중 종목 1주 매수</h4>
+              <p style="margin:0;">봇에 등록할 월중 종목을 검색해서 <strong>딱 1주만</strong> 시장가로 매수합니다.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:16px 20px;">
+            <div class="step-num" style="width:36px; height:36px; font-size:0.95rem;">3</div>
+            <div class="step-body">
+              <h4 style="font-size:1rem;">월말 종목 1주 매수</h4>
+              <p style="margin:0;">봇에 등록할 월말 종목도 마찬가지로 <strong>1주만</strong> 시장가로 매수합니다.</p>
+            </div>
+          </div>
+          <div class="step" style="padding:16px 20px;">
+            <div class="step-num" style="width:36px; height:36px; font-size:0.95rem;">4</div>
+            <div class="step-body">
+              <h4 style="font-size:1rem;">보유 확인 후 봇 ▶ 시작</h4>
+              <p style="margin:0;">두 종목 모두 <strong>"보유수량 1주 이상"</strong>인지 확인한 다음 봇 화면에서 시작 버튼을 누릅니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warn" style="margin-top:16px;">
+          <div class="alert-icon">⚠️</div>
+          <div>
+            <div class="alert-title">화면에 "최소1주 필요"가 보이면 즉시 매수하세요</div>
+            <div class="alert-body">
+              봇 화면의 종목 카드에서 현재가 자리에 <strong>"최소1주 필요"</strong>라는 글자가 보이면
+              그 종목의 보유 수량이 0이 됐다는 뜻입니다. 그 상태에서는 매매가 진행되지 않으니
+              한국투자증권 앱에서 곧바로 <strong>해당 종목 1주를 시장가로 매수</strong>해 주세요.
+              매수가 끝나면 봇이 자동으로 다시 정상 동작합니다.
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-ok" style="margin-top:10px;">
+          <div class="alert-icon">✅</div>
+          <div>
+            <div class="alert-title">처음 한 번만 신경 쓰시면 됩니다</div>
+            <div class="alert-body">
+              봇은 갈아타기를 마친 직후 <strong>자동으로 매수 종목에 1주가 남도록 처리</strong>합니다.
+              따라서 처음 시작할 때 한 번만 두 종목을 1주씩 매수해 두시면, 그 이후로는 봇이 알아서 1주씩 유지합니다.
+              <br><br>
+              <strong>참고</strong> — 거래 모드 1·2·3(갈아타기 안 쓰는 모드)에서는 1주 보유가 필수는 아니지만,
+              그래도 진입가 확인과 통신 절약 효과는 동일하므로 <strong>모든 모드에서 1주는 미리 매수해 두시는 것을 권장</strong>합니다.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout-grid">
+
+        <div class="callout">
+          <div class="callout-ic">🔐</div>
+          <div class="callout-title">API 키 보안</div>
+          <div class="callout-desc">
+            App Key/App Secret이 노출되면 누군가 내 계좌에 주문을 넣을 수 있습니다.
+            SNS·메신저·공개 게시판에 절대 올리지 마세요. 의심이 되면 즉시 한국투자증권에서 재발급 받으세요.
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-ic">💰</div>
+          <div class="callout-title">예수금 부족</div>
+          <div class="callout-desc">
+            매수 주문을 위해 항상 일정 금액의 현금이 필요합니다. 예수금이 모자라면 매수가 거절되어
+            그리드 매매가 한쪽으로만 작동할 수 있습니다.
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-ic">📉</div>
+          <div class="callout-title">하락장 위험</div>
+          <div class="callout-desc">
+            그리드 매매는 횡보장(가격이 위아래로 흔들리는 시장)에서 유리합니다.
+            지속적인 하락장에서는 매수 물량이 쌓이며 손실이 커질 수 있으니 모니터링이 필요합니다.
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-ic">📡</div>
+          <div class="callout-title">API 호출 한도</div>
+          <div class="callout-desc">
+            한국투자증권 API는 하루에 사용할 수 있는 횟수에 한도가 있습니다. 한 계정으로 너무 많은 봇을
+            돌리면 도중에 멈출 수 있습니다.
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-ic">🕐</div>
+          <div class="callout-title">장 시작·마감 시간</div>
+          <div class="callout-desc">
+            봇은 한국 주식 정규 거래시간(보통 오전 9시 ~ 오후 3시 30분)에만 매매합니다.
+            장 마감 후나 휴장일에는 자동으로 대기 상태가 됩니다.
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-ic">🔄</div>
+          <div class="callout-title">갈아타기 비용</div>
+          <div class="callout-desc">
+            한 번 갈아탈 때마다 매도·매수 수수료와 세금이 발생합니다.
+            지나치게 자주 갈아타면 누적 비용이 수익을 갉아먹을 수 있습니다.
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-ic">⏰</div>
+          <div class="callout-title">키 만료</div>
+          <div class="callout-desc">
+            API 키는 약 1년이 지나면 만료됩니다. 갑자기 봇이 멈췄다면 키 만료를 먼저 확인해 보세요.
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-ic">🔔</div>
+          <div class="callout-title">알림 확인</div>
+          <div class="callout-desc">
+            오류 알림이 자주 오면 봇이 정상 작동하지 못하고 있다는 신호입니다.
+            로그 패널을 열어 무슨 문제인지 살펴보세요.
+          </div>
+        </div>
+
+      </div>
+
+      <div class="alert alert-warn">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <div class="alert-title">레버리지(2배 수량) 사용 주의</div>
+          <div class="alert-body">
+            "수익중 2배 수량 주문"과 "손실중 2배 수량 주문"은 수익과 손실을 모두 키웁니다.
+            특히 "손실중 2배"는 하락장에서 손실 폭을 빠르게 키울 수 있으니
+            <strong>충분히 모드 동작을 이해한 후에만</strong> 켜주세요.
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">🛡️</div>
+        <div>
+          <div class="alert-title">자동 안전 보호 및 장중 변동성 재계산</div>
+          <div class="alert-body">
+            • <strong>거래정지·주문거절 자동 보호:</strong> 종목 거래정지나 주문 거절이 감지되면 해당 회차 주문을 즉시 중단하고 로그에 사유를 표시한 뒤, 다음 1분 트리거에서 상태를 자동 재확인합니다.<br>
+            • <strong>장중 변동성 자동 재계산:</strong> 매일 <strong>10:30 · 11:50 · 14:30</strong> 시간대에 최근 일봉 변동성을 자동 재계산해 그리드 매매 간격을 최신 시장에 맞춥니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">📞</div>
+        <div>
+          <div class="alert-title">문제가 생겼을 때 연락처</div>
+          <div class="alert-body">
+            텔레그램 채널: <a href="https://t.me/stockonetf" target="_blank" style="color:var(--accent);">t.me/stockonetf</a><br>
+            이메일: <a href="mailto:ontech@ontechdev.com" style="color:var(--accent);">ontech@ontechdev.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 7. FAQ ════════════════════════════════ -->
+    <section class="chapter" id="faq">
+      <div class="chap-head">
+        <div class="chap-num">07</div>
+        <div>
+          <div class="chap-title">자주 묻는 질문</div>
+          <div class="chap-subtitle">처음 사용하시는 분들이 가장 많이 물어보시는 내용입니다</div>
+        </div>
+      </div>
+
+      <div class="faq-list">
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 봇을 사용하는 데 정말 무료인가요?</summary>
+          <div class="faq-a">
+            네, OnStock Bot 자체는 무료로 제공됩니다. 구글 앱스크립트도 개인 사용 한도 내에서 무료입니다.
+            다만 매매가 발생하면 한국투자증권의 <strong>일반 거래 수수료와 세금</strong>은 별도로 발생합니다.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 내 컴퓨터를 24시간 켜두어야 하나요?</summary>
+          <div class="faq-a">
+            아니요. 봇은 구글 서버에서 작동하므로 내 컴퓨터·스마트폰을 꺼도 됩니다.
+            상태를 확인하고 싶을 때만 봇 주소로 접속하시면 됩니다.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 최소 얼마부터 시작할 수 있나요?</summary>
+          <div class="faq-a">
+            그리드 매매는 최소 1주 이상 매수할 수 있는 금액이 필요합니다.
+            ETF 가격이 1만원이라면 <strong>최소 수만 원</strong>부터도 가능하지만,
+            의미 있는 매매가 이루어지려면 <strong>최소 100만 원 이상</strong>을 권장합니다.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 다른 사람도 내 봇 주소로 들어가면 내 돈이 위험한가요?</summary>
+          <div class="faq-a">
+            안전합니다. 봇은 구글 계정 로그인을 거치므로 <strong>다른 사람의 구글 계정으로는 내 봇에 접근할 수 없습니다.</strong>
+            단, App Key/Secret이 노출되면 봇과 무관하게 외부에서 내 계좌에 주문을 넣을 수 있으니 키 보안에는 항상 주의하세요.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 봇이 갑자기 멈췄어요. 어떻게 하나요?</summary>
+          <div class="faq-a">
+            아래 순서로 확인해 보세요.
+            <ul>
+              <li>화면 아래 <strong>실시간 로그</strong>에 빨간색 오류 메시지가 있는지 본다</li>
+              <li>설정 창을 열어 <strong>토큰 발급일</strong>이 오늘 날짜인지 확인하고, 오류가 있으면 <strong>[일일 인증 토큰 재발급 신청]</strong> 버튼 클릭</li>
+              <li>1년 가까이 사용했다면 한국투자증권에서 키가 만료됐을 수 있음 (재발급 필요)</li>
+              <li>예수금이 충분한지 한국투자증권 앱에서 확인</li>
+              <li>그래도 안 되면 텔레그램 채널로 문의</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 거래 모드를 도중에 바꿔도 되나요?</summary>
+          <div class="faq-a">
+            네, 언제든지 설정에서 모드를 변경할 수 있습니다.
+            단, 모드를 바꾸기 전에 <strong>현재 들고 있는 종목을 어떻게 처리할지</strong> 미리 결정하시는 게 좋습니다.
+            필요하다면 ⇄ 갈아타기 또는 ↓ 청산 버튼을 먼저 누르세요.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 봇이 매도만 하고 매수를 안 해요</summary>
+          <div class="faq-a">
+            대부분 <strong>예수금 부족</strong>이 원인입니다. 한국투자증권 앱에서 현금 잔고를 확인하시고
+            필요하면 입금하세요. 매수 주문 한도(증거금) 설정이 영향을 줄 때도 있으니 증권사 앱의 주문 설정도 확인해 보세요.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 갈아타기 후에 손실이 생기면 어떻게 되나요?</summary>
+          <div class="faq-a">
+            갈아탄 직후 가격이 하락하면 일시적으로 손실이 보일 수 있습니다.
+            봇은 <strong>"수익청산 %" 값</strong>을 넘기 전까지는 자동으로 다시 팔지 않고,
+            그리드 매매로 평균 단가를 낮추며 회복을 시도합니다.
+            너무 자주 손절하지 않도록 청산 기준을 적절히 설정하세요.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 두 종목을 다른 ETF로 바꿔도 되나요?</summary>
+          <div class="faq-a">
+            가능합니다. 다만 봇은 <strong>월중·월말로 배당락일이 나뉘는 두 종목</strong>을 전제로 만들어졌습니다.
+            전혀 다른 일정의 ETF를 넣으면 갈아타기가 의도와 다르게 작동할 수 있으니 모드 1~5 중에서 선택해 사용하세요.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 봇을 잠시 쉬게 하고 싶어요</summary>
+          <div class="faq-a">
+            화면 위 <kbd>■ 정지</kbd> 버튼을 누르면 봇이 멈춥니다. 가지고 있던 종목은 그대로 남아있고,
+            걸려있던 예약 주문도 그대로 유지되니 필요하면 한국투자증권 앱에서 직접 취소해 주세요.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 봇이 한 번에 너무 많이 사면 어떻게 하나요?</summary>
+          <div class="faq-a">
+            설정의 <strong>"진입금액"</strong> 값을 줄이면 한 번에 매수하는 금액이 줄어듭니다.
+            또한 <strong>"최대갭"·"최소갭"</strong> 값으로 매매 간격을 조정하면 매매 빈도와 1회 매매량을 조절할 수 있습니다.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. 알림이 너무 많이 오는데 줄일 수 있나요?</summary>
+          <div class="faq-a">
+            설정 창에서 <strong>"앱 알림"</strong> 또는 <strong>"텔레그램 알림"</strong>을 OFF로 끄면 됩니다.
+            둘 다 끄면 매매는 계속 진행되지만 알림만 안 옵니다.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-q">Q. Android 앱이나 크롬 확장 프로그램은 어떻게 설치하나요?</summary>
+          <div class="faq-a">
+            • <strong>Android 앱:</strong> 가입 승인된 구글 계정으로 <a href="https://play.google.com/apps/internaltest/4701705264637563417" target="_blank" rel="noopener" style="color:var(--accent);">Google Play 내부 테스트 링크</a>에 접속해 테스트 참여를 누르면 바로 설치할 수 있습니다.<br>
+            • <strong>Chrome 확장 프로그램:</strong> PC 크롬에서 <a href="https://chromewebstore.google.com/detail/aancdddijlbcfllnncconjamdeaconpm" target="_blank" rel="noopener" style="color:var(--accent);">Chrome 웹 스토어</a>에서 무료 설치 후 바로 제어할 수 있습니다.
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════ 마무리 ════════════════════════════════ -->
+    <div class="hero" style="margin-top:20px;">
+      <span class="hero-badge">🎉 매뉴얼 끝</span>
+      <h1>이제 <span class="hi">자동매매</span>의 세계로<br>한 걸음 들어가 보세요</h1>
+      <p class="hero-desc">
+        궁금한 점이 생기면 언제든 텔레그램 채널이나 이메일로 문의해 주세요.
+        매뉴얼은 계속 업데이트되니 주기적으로 다시 한 번 읽어보시는 것도 좋습니다.
+      </p>
+      <div style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="https://stockon.short.gy" target="_blank" class="btn-sm" style="background:var(--accent); color:#040a08; border-color:var(--accent); font-weight:700; padding:12px 22px; font-size:1rem; box-shadow:0 6px 18px rgba(0,240,180,0.25);">🚀 OnStock Bot 바로가기</a>
+        <a href="https://play.google.com/apps/internaltest/4701705264637563417" target="_blank" rel="noopener" class="btn-sm" style="padding:12px 18px;">📱 앱 다운로드 (Google Play)</a>
+        <a href="https://chromewebstore.google.com/detail/aancdddijlbcfllnncconjamdeaconpm" target="_blank" rel="noopener" class="btn-sm" style="padding:12px 18px;">🧩 크롬 확장 프로그램</a>
+        <a href="https://t.me/stockonetf" target="_blank" class="btn-sm" style="padding:12px 18px;">💬 텔레그램 채널</a>
+        <a href="mailto:ontech@ontechdev.com" class="btn-sm" style="padding:12px 18px;">📧 운영자 이메일</a>
+      </div>
+      <div style="margin-top:14px; font-size:0.88rem; color:var(--text-2);">
+        봇 단축 주소 · <a href="https://stockon.short.gy" target="_blank" style="color:var(--accent); font-family:'JetBrains Mono',monospace;">https://stockon.short.gy</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer>
+  OnTechnology · <a href="mailto:ontech@ontechdev.com">ontech@ontechdev.com</a> ·
+  <a href="https://t.me/stockonetf" target="_blank">텔레그램 채널</a> ·
+  <a href="https://ontechnologyco.github.io/onstockbot/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+</footer>
+
+<button class="top-btn" id="topBtn" title="맨 위로">↑</button>
+
+<script>
+/* 테마 토글 */
+const html = document.documentElement;
+const saved = localStorage.getItem('onstock-manual-theme') || 'dark';
+html.setAttribute('data-theme', saved);
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('onstock-manual-theme', next);
+});
+
+/* 사이드바 활성화 */
+const sections = document.querySelectorAll('section.chapter, #intro');
+const tocLinks = document.querySelectorAll('.toc a');
+function highlightTOC() {
+  const scrollY = window.scrollY + 120;
+  let activeId = null;
+  sections.forEach(sec => {
+    if (sec.offsetTop <= scrollY) activeId = sec.id;
+  });
+  tocLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
+  });
+}
+window.addEventListener('scroll', highlightTOC, { passive: true });
+highlightTOC();
+
+/* 맨 위 버튼 */
+const topBtn = document.getElementById('topBtn');
+window.addEventListener('scroll', () => {
+  topBtn.classList.toggle('show', window.scrollY > 600);
+}, { passive: true });
+topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+
+</body>
+</html>
